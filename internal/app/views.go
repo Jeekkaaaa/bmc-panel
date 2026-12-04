@@ -30,7 +30,7 @@ func (p *Panel) State() State {
 	p.mu.RLock()
 	ch, raw, inv, last, errText := p.chassis, p.raw, p.inventory, p.lastOK, p.lastErr
 	p.mu.RUnlock()
-	st := State{BMC: BMCInfo{Host: p.opt.Host(), Error: errText, Fake: p.opt.Fake}, Power: "unknown", Chassis: ch}
+	st := State{BMC: BMCInfo{Host: p.opt.Host(), Error: errText, Fake: p.opt.Fake && !p.opt.Demo}, Power: "unknown", Chassis: ch}
 	if !last.IsZero() {
 		st.BMC.LastOK = &last
 		// Один медленный опрос (sensor у BMC идёт до 30 с) не должен давать «нет связи».

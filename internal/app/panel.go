@@ -19,6 +19,7 @@ type Options struct {
 	Rediscover   func(ctx context.Context) (string, error) // найти BMC заново; nil — не умеем (заглушка)
 	PanelBMCUser func() string                             // учётка, через которую работает панель: её нельзя выключить
 	Fake         bool
+	Demo         bool // заглушка для снимков экрана: интерфейс не помечает её как заглушку
 	Poll         time.Duration
 	HistoryDays  int
 	KVM          *kvm.Stack // nil — экран KVM выключен

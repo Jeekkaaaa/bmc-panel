@@ -116,7 +116,7 @@ func (p *Panel) PanelAccount() (user, hash string) {
 
 func (p *Panel) SetupStatus(envAccount bool) SetupStatus {
 	_, hash := p.PanelAccount()
-	s := SetupStatus{Account: envAccount || hash != "", Fake: p.opt.Fake}
+	s := SetupStatus{Account: envAccount || hash != "", Fake: p.opt.Fake && !p.opt.Demo}
 	if b := p.opt.Setup; b != nil {
 		s.BMC = b.BMCConfigured()
 		s.Subnets = b.Subnets()

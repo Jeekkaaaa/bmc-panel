@@ -1,0 +1,8 @@
+.field { display: flex; flex-direction: column; gap: 4px; }
+.inline { display: flex; align-items: center; gap: 8px; }
+.label { font-size: 12px; color: var(--muted); }
+.hint { font-size: 12px; color: var(--muted); }
+.field input:not([type="checkbox"]):not([type="radio"]), .field select, .inline input:not([type="checkbox"]):not([type="radio"]), .inline select {
+  height: var(--control-h); border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 0 8px;
+}
+.field input:disabled, .field select:disabled { opacity: 0.6; }

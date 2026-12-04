@@ -1,0 +1,1 @@
+export { BmcLogPage } from "./BmcLogPage";

@@ -1,0 +1,5 @@
+.banner { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.empty { padding: 14px; }
+.form { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; padding: 14px; }
+.share { padding: 14px; display: grid; gap: 10px; line-height: 1.5; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }

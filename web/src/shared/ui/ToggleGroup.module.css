@@ -1,0 +1,5 @@
+.group { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.group button { height: 26px; padding: 0 10px; border: 0; background: transparent; color: var(--muted); }
+.group button + button { border-left: 1px solid var(--border); }
+.group button:disabled { opacity: 0.5; }
+.group .on { background: var(--accent); color: #fff; }

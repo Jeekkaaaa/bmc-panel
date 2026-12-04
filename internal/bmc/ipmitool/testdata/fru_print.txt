@@ -1,0 +1,31 @@
+ Unknown FRU header version 0xff
+FRU Device Description : Builtin FRU Device (ID 0)
+ Chassis Type          : Rack Mount Chassis
+ Chassis Part Number   : 000000000001
+ Chassis Serial        : AB12CD34                                
+ Chassis Extra         : 00
+ Board Mfg Date        : Tue Jan  2 08:48:00 2018 UTC
+ Board Mfg             : Lenovo
+ Board Product         : RD450X
+ Board Serial          : 8SSB20L22674V2SZ7CV00D4
+ Board Part Number     : 1.3
+ Board Extra           : 0000
+ Product Manufacturer  : Lenovo
+ Product Name          : RD450X
+ Product Part Number   : 00000001
+ Product Version       : 70T50022CN          
+ Product Serial        : AB12CD34                    
+ Product Asset Tag     :                                         
+ Product Extra         : 020000
+
+FRU Device Description : FBP_FRU (ID 1)
+ Device not present (Requested sensor, data, or record not found)
+
+FRU Device Description : RBP_FRU (ID 2)
+ Device not present (Requested sensor, data, or record not found)
+
+FRU Device Description : PSU1_FRU (ID 3)
+ Device not present (Requested sensor, data, or record not found)
+
+FRU Device Description : PSU2_FRU (ID 4)
+

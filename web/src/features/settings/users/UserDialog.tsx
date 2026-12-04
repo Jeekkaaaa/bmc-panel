@@ -1,0 +1,91 @@
+import { useState } from "react";
+import type { BmcUser, UserPrivilege } from "@/shared/api/types";
+import { Button, Dialog, Field, ToggleGroup } from "@/shared/ui";
+import { apiPut } from "@/platform/api/client";
+import { checkPassword, PASSWORD_HINT } from "./password";
+import styles from "./Users.module.css";
+
+export const PRIVILEGES: Array<{ value: UserPrivilege; label: string }> = [
+  { value: "administrator", label: "Администратор" },
+  { value: "operator", label: "Оператор" },
+  { value: "user", label: "Пользователь (только чтение)" },
+  { value: "no access", label: "Нет доступа" },
+];
+
+interface Props {
+  /** существующий пользователь или null — тогда создаём в один из свободных номеров */
+  user: BmcUser | null;
+  free: number[];
+  onDone: () => void;
+  onCancel: () => void;
+}
+
+export function UserDialog({ user, free, onDone, onCancel }: Props) {
+  const isNew = user === null;
+  const locked = user?.usedByPanel ?? false;
+  const [id, setId] = useState<number>(user?.id ?? free[0] ?? 0);
+  const [name, setName] = useState(user?.name ?? "");
+  const [enabled, setEnabled] = useState(user?.enabled ?? true);
+  const [privilege, setPrivilege] = useState<UserPrivilege>(user?.privilege ?? "user");
+  const [pw, setPw] = useState("");
+  const [pw2, setPw2] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const save = async () => {
+    const pwError = checkPassword(pw, pw2, isNew);
+    if (isNew && !name.trim()) return setError("Укажите имя");
+    if (isNew && !id) return setError("Нет свободных номеров");
+    if (pwError) return setError(pwError);
+    const body: Record<string, unknown> = {};
+    if (isNew || name !== user.name) body.name = name.trim();
+    if (isNew || enabled !== user.enabled) body.enabled = enabled;
+    if (isNew || privilege !== user.privilege) body.privilege = privilege;
+    if (pw) body.password = pw;
+    if (Object.keys(body).length === 0) return onCancel();
+    setBusy(true);
+    setError(null);
+    try {
+      await apiPut(`/api/users/${id}`, body);
+      onDone();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog
+      title={isNew ? "Новый пользователь BMC" : `Пользователь ${user.name || user.id}`}
+      onClose={onCancel}
+      footer={<><Button onClick={onCancel}>Отмена</Button><Button variant="primary" disabled={busy} onClick={() => void save()}>{busy ? "Сохраняется…" : "Сохранить"}</Button></>}
+    >
+      {locked && <span className={styles.warn}>Через эту учётку панель работает с BMC, поэтому её нельзя выключить или понизить в правах. Имя и пароль менять можно, но пароль придётся поменять и в настройках панели.</span>}
+      {isNew && (
+        <Field label="Номер (свободный слот)">
+          <select value={id} onChange={(e) => setId(Number(e.target.value))}>
+            {free.map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+        </Field>
+      )}
+      <Field label="Имя"><input value={name} maxLength={16} autoComplete="off" onChange={(e) => setName(e.target.value)} /></Field>
+      <Field label="Права">
+        <select value={privilege} disabled={locked} onChange={(e) => setPrivilege(e.target.value as UserPrivilege)}>
+          {PRIVILEGES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+        </select>
+      </Field>
+      <div className={styles.row}>
+        <span className="muted">Состояние</span>
+        <ToggleGroup label="Состояние учётки" value={enabled ? "on" : "off"} disabled={locked} options={[{ value: "on", label: "Включена" }, { value: "off", label: "Выключена" }]} onChange={(v) => setEnabled(v === "on")} />
+      </div>
+      <Field label={isNew ? "Пароль" : "Новый пароль"} hint={isNew ? PASSWORD_HINT : `${PASSWORD_HINT}. Пусто — не менять`}>
+        <input type="password" autoComplete="new-password" maxLength={16} value={pw} onChange={(e) => setPw(e.target.value)} />
+      </Field>
+      <Field label="Пароль ещё раз">
+        <input type="password" autoComplete="new-password" maxLength={16} value={pw2} onChange={(e) => setPw2(e.target.value)} />
+      </Field>
+      {error && <span role="alert" style={{ color: "var(--crit)" }}>{error}</span>}
+    </Dialog>
+  );
+}

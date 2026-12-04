@@ -1,0 +1,4 @@
+.banner { padding: 8px 14px; border-radius: var(--radius); border: 1px solid var(--border); border-left-width: 3px; line-height: 1.5; background: var(--panel); }
+.crit { border-color: var(--crit); background: rgba(217, 83, 79, 0.12); }
+.warn { border-color: var(--warn); background: rgba(209, 154, 58, 0.1); }
+.info { border-left-color: var(--off); }

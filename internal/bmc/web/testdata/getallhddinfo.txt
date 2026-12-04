@@ -1,0 +1,8 @@
+//Dynamic Data Begin
+ WEBVAR_JSONVAR_GETALLHDDINFO = 
+ { 
+ WEBVAR_STRUCTNAME_GETALLHDDINFO : 
+ [ 
+ { 'HDD_enable' : 0,'HDD_vendor' : '','HDD_serial' : '','HDD_model' : '' },  { 'HDD_enable' : 0,'HDD_vendor' : '','HDD_serial' : '','HDD_model' : '' },  { 'HDD_enable' : 1,'HDD_vendor' : 'Seagate ','HDD_serial' : '            Z1D5NVPP','HDD_model' : 'ST1000VX000-1CU162  ' },  { 'HDD_enable' : 1,'HDD_vendor' : 'WD      ','HDD_serial' : '     WD-WCC1P0994097','HDD_model' : 'WDC WD2002FAEX-00MJR' },  { 'HDD_enable' : 1,'HDD_vendor' : 'MB2000EB','HDD_serial' : 'YGGDSRXC            ','HDD_model' : 'MB2000EBUCF         ' },  { 'HDD_enable' : 1,'HDD_vendor' : 'Seagate ','HDD_serial' : '            Z840KD69','HDD_model' : 'ST8000AS0002-1NA17Z ' },  { 'HDD_enable' : 0,'HDD_vendor' : '','HDD_serial' : '','HDD_model' : '' },  { 'HDD_enable' : 0,'HDD_vendor' : '','HDD_serial' : '','HDD_model' : '' },  { 'HDD_enable' : 0,'HDD_vendor' : '','HDD_serial' : '','HDD_model' : '' },  { 'HDD_enable' : 0,'HDD_vendor' : '','HDD_serial' : '','HDD_model' : '' },  { 'HDD_enable' : 0,'HDD_vendor' : '','HDD_serial' : '','HDD_model' : '' },  { 'HDD_enable' : 0,'HDD_vendor' : '','HDD_serial' : '','HDD_model' : '' },  { 'HDD_enable' : 0,'HDD_vendor' : '','HDD_serial' : '','HDD_model' : '' },  { 'HDD_enable' : 0,'HDD_vendor' : '','HDD_serial' : '','HDD_model' : '' },  {} ],  
+ HAPI_STATUS:0 }; 
+//Dynamic data end

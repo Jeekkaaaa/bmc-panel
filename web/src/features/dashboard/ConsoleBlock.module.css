@@ -1,0 +1,5 @@
+.panel { display: flex; flex-direction: column; }
+.body { padding: 14px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.text { margin: 0; line-height: 1.5; color: var(--muted); }
+.open { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: var(--radius); background: var(--accent); color: #fff; text-decoration: none; font-weight: 500; }
+.open:hover { background: #4d8bd4; }

@@ -1,0 +1,8 @@
+//Dynamic Data Begin
+ WEBVAR_JSONVAR_GETDATETIME = 
+ { 
+ WEBVAR_STRUCTNAME_GETDATETIME : 
+ [ 
+ { 'SECONDS' : 1796384078,'UTCMINUTES' : 240,'TIMEZONE' : 'GMT+4' },  {} ],  
+ HAPI_STATUS:0 }; 
+//Dynamic data end

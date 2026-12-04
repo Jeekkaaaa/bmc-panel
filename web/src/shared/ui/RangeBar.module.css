@@ -1,0 +1,3 @@
+.bar { position: relative; height: 6px; min-width: 120px; border-radius: 1px; background: var(--grid); overflow: visible; }
+.zone { position: absolute; top: 0; bottom: 0; opacity: 0.35; }
+.mark { position: absolute; top: -4px; width: 2px; height: 14px; background: var(--text); transform: translateX(-1px); }

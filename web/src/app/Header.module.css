@@ -1,0 +1,6 @@
+.header { min-height: 52px; background: var(--head); color: var(--head-text); display: flex; align-items: center; gap: 18px; padding: 8px 18px; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
+.name { font-weight: 600; font-size: 15px; }
+.status { display: inline-flex; gap: 6px; align-items: center; }
+.dim { opacity: 0.8; }
+.fake { font-size: 11px; color: var(--muted); border: 1px solid var(--head-border); border-radius: var(--radius); padding: 1px 6px; }
+.spacer { flex: 1; }

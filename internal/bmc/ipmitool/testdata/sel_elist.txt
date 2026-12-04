@@ -1,0 +1,39 @@
+ 700 | 12/03/26 | 00:14:09 UTC | Event Logging Disabled SEL Sensor | Log area reset/cleared | Asserted
+ 701 | 12/03/26 | 00:15:25 UTC | Power Unit SYS PWR Status | Power off/down | Asserted
+ 702 | 12/03/26 | 00:20:11 UTC | Power Unit SYS PWR Status | Power off/down | Deasserted
+ 703 | 12/03/26 | 00:23:08 UTC | Power Unit SYS PWR Status | Power off/down | Asserted
+   1 |  Pre-Init  |0000014461| System Event #0xff | Timestamp Clock Sync | Asserted
+   2 | 03/02/29 | 23:00:52 UTC | System Event #0xff | Timestamp Clock Sync | Asserted
+   3 | 03/02/29 | 23:01:21 UTC | Temperature Inlet Amb Temp | Lower Non-critical going low  | Asserted | Reading 0 < Threshold 7 degrees C
+   4 | 03/02/29 | 23:01:21 UTC | Fan System Fan1 | Lower Non-critical going low  | Asserted | Reading 0 < Threshold 820 RPM
+   5 | 03/02/29 | 23:01:21 UTC | Fan System Fan1 | Lower Critical going low  | Asserted | Reading 0 < Threshold 492 RPM
+   6 | 03/02/29 | 23:01:21 UTC | Voltage PSU2_VIN | Lower Critical going low  | Asserted | Reading 0 < Threshold 85.40 Volts
+   7 | 03/02/29 | 23:01:21 UTC | Voltage PSU2_VIN | Lower Non-recoverable going low  | Asserted | Reading 0 < Threshold 81.74 Volts
+   8 | 03/02/29 | 23:01:21 UTC | Voltage PSU2_VOUT | Lower Non-recoverable going low  | Asserted | Reading 0 < Threshold 10.50 Volts
+   9 | 12/03/26 | 00:32:35 UTC | Watchdog2 Watchdog | Timer expired | Asserted
+   a | 12/03/26 | 00:33:44 UTC | Power Unit SYS PWR Status | Power off/down | Asserted
+   b | 12/03/26 | 00:35:42 UTC | Power Unit SYS PWR Status | Power off/down | Deasserted
+   c | 12/03/26 | 00:35:44 UTC | System Event #0xff | Timestamp Clock Sync | Asserted
+   d | 12/03/26 | 00:35:44 UTC | System Event #0xff | Timestamp Clock Sync | Asserted
+   e | 12/03/26 | 00:37:55 UTC | Drive Slot / Bay HDD3 Present | Device Present | Asserted
+   f | 12/03/26 | 00:37:55 UTC | Drive Slot / Bay HDD4 Present | Device Present | Asserted
+  10 | 12/03/26 | 00:37:56 UTC | Drive Slot / Bay HDD5 Present | Device Present | Asserted
+  11 | 12/03/26 | 00:37:56 UTC | Drive Slot / Bay HDD6 Present | Device Present | Asserted
+  12 | 12/03/26 | 00:44:07 UTC | Power Unit SYS PWR Status | Power off/down | Asserted
+  13 |  Pre-Init  |0000014472| System Event #0xff | Timestamp Clock Sync | Asserted
+  14 | 06/12/11 | 04:00:47 UTC | System Event #0xff | Timestamp Clock Sync | Asserted
+  15 | 06/12/11 | 04:01:05 UTC | Fan System Fan1 | Lower Non-critical going low  | Asserted | Reading 0 < Threshold 820 RPM
+  16 | 06/12/11 | 04:01:05 UTC | Fan System Fan1 | Lower Critical going low  | Asserted | Reading 0 < Threshold 492 RPM
+  17 | 06/12/11 | 04:01:05 UTC | Voltage PSU2_VIN | Lower Critical going low  | Asserted | Reading 0 < Threshold 85.40 Volts
+  18 | 06/12/11 | 04:01:05 UTC | Voltage PSU2_VIN | Lower Non-recoverable going low  | Asserted | Reading 0 < Threshold 81.74 Volts
+  19 | 06/12/11 | 04:01:05 UTC | Voltage PSU2_VOUT | Lower Non-recoverable going low  | Asserted | Reading 0 < Threshold 10.50 Volts
+  1a | 12/03/26 | 00:55:35 UTC | System Firmwares | Unrecoverable video controller failure | Asserted
+  1b | 12/03/26 | 00:56:55 UTC | Drive Slot / Bay HDD3 Present | Device Present | Asserted
+  1c | 12/03/26 | 00:56:55 UTC | Drive Slot / Bay HDD4 Present | Device Present | Asserted
+  1d | 12/03/26 | 00:56:55 UTC | Drive Slot / Bay HDD5 Present | Device Present | Asserted
+  1e | 12/03/26 | 00:56:55 UTC | Drive Slot / Bay HDD6 Present | Device Present | Asserted
+  1f | 12/04/26 | 13:51:08 UTC | Power Unit SYS PWR Status | Power off/down | Asserted
+  20 | 12/04/26 | 13:57:58 UTC | Power Unit SYS PWR Status | Power off/down | Deasserted
+  21 | 12/04/26 | 13:58:01 UTC | System Event #0xff | Timestamp Clock Sync | Asserted
+  22 | 12/04/26 | 09:58:01 UTC | System Event #0xff | Timestamp Clock Sync | Asserted
+  23 | 12/04/26 | 09:59:42 UTC | System Firmwares | Unrecoverable video controller failure | Asserted

@@ -1,0 +1,92 @@
+Maximum User IDs     : 10
+Enabled User IDs     : 1
+
+User ID              : 1
+User Name            : 
+Fixed Name           : Yes
+Access Available     : callback
+Link Authentication  : disabled
+IPMI Messaging       : enabled
+Privilege Level      : ADMINISTRATOR
+Enable Status        : disabled
+
+User ID              : 2
+User Name            : bmcadmin
+Fixed Name           : No
+Access Available     : callback
+Link Authentication  : disabled
+IPMI Messaging       : enabled
+Privilege Level      : ADMINISTRATOR
+Enable Status        : enabled
+
+User ID              : 3
+User Name            : 
+Fixed Name           : No
+Access Available     : call-in / callback
+Link Authentication  : disabled
+IPMI Messaging       : disabled
+Privilege Level      : NO ACCESS
+Enable Status        : disabled
+
+User ID              : 4
+User Name            : 
+Fixed Name           : No
+Access Available     : call-in / callback
+Link Authentication  : disabled
+IPMI Messaging       : disabled
+Privilege Level      : NO ACCESS
+Enable Status        : disabled
+
+User ID              : 5
+User Name            : 
+Fixed Name           : No
+Access Available     : call-in / callback
+Link Authentication  : disabled
+IPMI Messaging       : disabled
+Privilege Level      : NO ACCESS
+Enable Status        : disabled
+
+User ID              : 6
+User Name            : 
+Fixed Name           : No
+Access Available     : call-in / callback
+Link Authentication  : disabled
+IPMI Messaging       : disabled
+Privilege Level      : NO ACCESS
+Enable Status        : disabled
+
+User ID              : 7
+User Name            : 
+Fixed Name           : No
+Access Available     : call-in / callback
+Link Authentication  : disabled
+IPMI Messaging       : disabled
+Privilege Level      : NO ACCESS
+Enable Status        : disabled
+
+User ID              : 8
+User Name            : 
+Fixed Name           : No
+Access Available     : call-in / callback
+Link Authentication  : disabled
+IPMI Messaging       : disabled
+Privilege Level      : NO ACCESS
+Enable Status        : disabled
+
+User ID              : 9
+User Name            : 
+Fixed Name           : No
+Access Available     : call-in / callback
+Link Authentication  : disabled
+IPMI Messaging       : disabled
+Privilege Level      : NO ACCESS
+Enable Status        : disabled
+
+User ID              : 10
+User Name            : 
+Fixed Name           : No
+Access Available     : call-in / callback
+Link Authentication  : disabled
+IPMI Messaging       : disabled
+Privilege Level      : NO ACCESS
+Enable Status        : disabled

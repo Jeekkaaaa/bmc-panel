@@ -1,0 +1,4 @@
+.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.tab, .active { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; text-decoration: none; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tab:hover { color: var(--text); }
+.active { color: var(--text); font-weight: 500; border-bottom-color: var(--accent); }

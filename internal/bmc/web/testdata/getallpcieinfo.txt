@@ -1,0 +1,8 @@
+//Dynamic Data Begin
+ WEBVAR_JSONVAR_GETALLPCIEINFO = 
+ { 
+ WEBVAR_STRUCTNAME_GETALLPCIEINFO : 
+ [ 
+ { 'PCIE_enable' : 0,'PECI_vendorid' : 0,'PECI_productid' : 0 },  { 'PCIE_enable' : 0,'PECI_vendorid' : 0,'PECI_productid' : 0 },  { 'PCIE_enable' : 1,'PECI_vendorid' : 9798,'PECI_productid' : 20488 },  { 'PCIE_enable' : 1,'PECI_vendorid' : 32902,'PECI_productid' : 52 },  { 'PCIE_enable' : 0,'PECI_vendorid' : 0,'PECI_productid' : 0 },  { 'PCIE_enable' : 1,'PECI_vendorid' : 4318,'PECI_productid' : 7171 },  {} ],  
+ HAPI_STATUS:0 }; 
+//Dynamic data end

@@ -1,0 +1,128 @@
+CPU1 Temp        | 41.000     | degrees C  | ok    | na        | na        | na        | 103.000   | 110.000   | 115.000   
+CPU2 Temp        | 42.000     | degrees C  | ok    | na        | na        | na        | 103.000   | 110.000   | 115.000   
+PCH Temp         | 46.000     | degrees C  | ok    | na        | na        | na        | 100.000   | 105.000   | 110.000   
+System Temp      | 45.000     | degrees C  | ok    | na        | na        | na        | na        | na        | na        
+Inlet Amb Temp   | na         | degrees C  | na    | na        | na        | 7.000     | 40.000    | 41.000    | 45.000    
+CPU1 VR Temp     | 48.000     | degrees C  | ok    | na        | na        | na        | 113.000   | 123.000   | 133.000   
+CPU2 VR Temp     | 41.000     | degrees C  | ok    | na        | na        | na        | 113.000   | 123.000   | 133.000   
+CPU1 DIMM-AB VR  | 46.000     | degrees C  | ok    | na        | na        | na        | 113.000   | 123.000   | 133.000   
+CPU1 DIMM-CD VR  | 40.000     | degrees C  | ok    | na        | na        | na        | 113.000   | 123.000   | 133.000   
+CPU2 DIMM-AB VR  | 37.000     | degrees C  | ok    | na        | na        | na        | 113.000   | 123.000   | 133.000   
+CPU2 DIMM-CD VR  | 38.000     | degrees C  | ok    | na        | na        | na        | 113.000   | 123.000   | 133.000   
+HDD Temp         | 50.000     | degrees C  | ok    | na        | na        | na        | 60.000    | 65.000    | 68.000    
+Outlet Temp      | 46.000     | degrees C  | ok    | na        | na        | na        | na        | na        | na        
+SSD Temp         | 0.000      | degrees C  | ok    | na        | na        | na        | 70.000    | 75.000    | 78.000    
+CPU1 DIMM A0     | 40.000     | degrees C  | ok    | na        | na        | na        | 100.000   | 105.000   | 110.000   
+CPU1 DIMM A1     | 40.000     | degrees C  | ok    | na        | na        | na        | 100.000   | 105.000   | 110.000   
+CPU1 DIMM B0     | 40.000     | degrees C  | ok    | na        | na        | na        | 100.000   | 105.000   | 110.000   
+CPU1 DIMM B1     | 38.000     | degrees C  | ok    | na        | na        | na        | 100.000   | 105.000   | 110.000   
+CPU1 DIMM C0     | 40.000     | degrees C  | ok    | na        | na        | na        | 100.000   | 105.000   | 110.000   
+CPU1 DIMM C1     | 40.000     | degrees C  | ok    | na        | na        | na        | 100.000   | 105.000   | 110.000   
+CPU1 DIMM D0     | 39.000     | degrees C  | ok    | na        | na        | na        | 100.000   | 105.000   | 110.000   
+CPU1 DIMM D1     | 0.000      | degrees C  | ok    | na        | na        | na        | 100.000   | 105.000   | 110.000   
+CPU2 DIMM A0     | 34.000     | degrees C  | ok    | na        | na        | na        | 100.000   | 105.000   | 110.000   
+CPU2 DIMM A1     | 0.000      | degrees C  | ok    | na        | na        | na        | 100.000   | 105.000   | 110.000   
+CPU2 DIMM B0     | 0.000      | degrees C  | ok    | na        | na        | na        | 100.000   | 105.000   | 110.000   
+CPU2 DIMM B1     | 0.000      | degrees C  | ok    | na        | na        | na        | 100.000   | 105.000   | 110.000   
+CPU2 DIMM C0     | 0.000      | degrees C  | ok    | na        | na        | na        | 100.000   | 105.000   | 110.000   
+CPU2 DIMM C1     | 0.000      | degrees C  | ok    | na        | na        | na        | 100.000   | 105.000   | 110.000   
+CPU2 DIMM D0     | 0.000      | degrees C  | ok    | na        | na        | na        | 100.000   | 105.000   | 110.000   
+CPU2 DIMM D1     | 0.000      | degrees C  | ok    | na        | na        | na        | 100.000   | 105.000   | 110.000   
+System Fan1      | 0.000      | RPM        | cr    | na        | 492.000   | 820.000   | na        | na        | na        
+System Fan2      | 2050.000   | RPM        | ok    | na        | 492.000   | 820.000   | na        | na        | na        
+System Fan3      | 2050.000   | RPM        | ok    | na        | 492.000   | 820.000   | na        | na        | na        
+System Fan4      | na         |            | na    | na        | 492.000   | 820.000   | na        | na        | na        
+CPU Fan1         | na         |            | na    | na        | na        | na        | na        | na        | na        
+Airflow rate     | 7.000      | CFM        | ok    | na        | na        | na        | na        | na        | na        
+SB3V             | 3.200      | Volts      | ok    | 2.600     | 2.900     | 3.000     | 3.500     | 3.600     | 4.000     
+P5V_AUX          | 4.900      | Volts      | ok    | 4.000     | 4.500     | 4.800     | 5.300     | 5.500     | 6.000     
+P3V3             | 3.300      | Volts      | ok    | 2.600     | 2.900     | 3.000     | 3.500     | 3.600     | 4.000     
+P5               | 5.000      | Volts      | ok    | 4.000     | 4.500     | 4.800     | 5.300     | 5.500     | 6.000     
+P12V5            | 11.920     | Volts      | ok    | 9.600     | 10.200    | 10.800    | 13.200    | 13.760    | 14.400    
+CPU1 Vcore       | 1.763      | Volts      | ok    | 0.905     | 1.357     | 1.404     | 1.856     | 1.981     | 2.246     
+CPU2 Vcore       | 1.747      | Volts      | ok    | 0.905     | 1.357     | 1.404     | 1.856     | 1.981     | 2.246     
+PSU1_VIN         | na         |            | na    | 81.740    | 85.400    | na        | na        | 274.500   | 292.800   
+PSU1_IIN         | na         |            | na    | na        | na        | na        | na        | na        | 12.750    
+PSU1_VOUT        | na         |            | na    | 10.500    | na        | na        | na        | na        | 14.400    
+PSU1_IOUT        | na         |            | na    | na        | na        | na        | na        | 73.150    | 77.000    
+PSU1_TEMP        | na         |            | na    | na        | na        | na        | 85.000    | 95.000    | 100.000   
+PSU1_PIN         | na         |            | na    | na        | na        | na        | na        | na        | 1043.000  
+PSU1_POUT        | na         |            | na    | na        | na        | na        | na        | na        | 940.000   
+PSU2_VIN         | 0.000      | Volts      | nr    | 81.740    | 85.400    | na        | na        | 274.500   | 292.800   
+PSU2_IIN         | 0.000      | Amps       | ok    | na        | na        | na        | na        | na        | 12.750    
+PSU2_VOUT        | 0.000      | Volts      | nr    | 10.500    | na        | na        | na        | na        | 14.400    
+PSU2_IOUT        | 0.000      | Amps       | ok    | na        | na        | na        | na        | 73.150    | 77.000    
+PSU2_TEMP        | 0.000      | degrees C  | ok    | na        | na        | na        | 85.000    | 95.000    | 100.000   
+PSU2_PIN         | 0.000      | Watts      | ok    | na        | na        | na        | na        | na        | 1043.000  
+PSU2_POUT        | 0.000      | Watts      | ok    | na        | na        | na        | na        | na        | 940.000   
+CPU Power        | 114.000    | Watts      | ok    | na        | na        | na        | 348.000   | 579.000   | 636.000   
+DIMM Power       | 14.000     | Watts      | ok    | na        | na        | na        | 260.000   | 286.000   | 312.000   
+HDD Power        | 0.000      | Watts      | ok    | na        | na        | na        | 470.000   | na        | na        
+Fan Power        | 2.000      | Watts      | ok    | na        | na        | na        | 118.000   | 130.000   | 141.000   
+MB Power         | 0.000      | Watts      | ok    | na        | na        | na        | 255.000   | na        | na        
+System Power     | 0.000      | Watts      | ok    | na        | na        | na        | 1785.000  | na        | na        
+Power Supply 1   | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+Power Supply 2   | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+Power Unit       | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+CPU1             | 0x80       | discrete   | 0x8080| na        | na        | na        | na        | na        | na        
+CPU2             | 0x80       | discrete   | 0x8080| na        | na        | na        | na        | na        | na        
+HDD1 Present     | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+HDD2 Present     | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+HDD3 Present     | 0x2        | discrete   | 0x0280| na        | na        | na        | na        | na        | na        
+HDD4 Present     | 0x2        | discrete   | 0x0280| na        | na        | na        | na        | na        | na        
+HDD5 Present     | 0x2        | discrete   | 0x0280| na        | na        | na        | na        | na        | na        
+HDD6 Present     | 0x2        | discrete   | 0x0280| na        | na        | na        | na        | na        | na        
+HDD7 Present     | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+HDD8 Present     | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+HDD9 Present     | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+HDD10 Present    | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+HDD11 Present    | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+HDD12 Present    | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+HDD13 Present    | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+HDD14 Present    | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+DIMM CPU1A0      | 0x40       | discrete   | 0x4080| na        | na        | na        | na        | na        | na        
+DIMM CPU1A1      | 0x40       | discrete   | 0x4080| na        | na        | na        | na        | na        | na        
+DIMM CPU1B0      | 0x40       | discrete   | 0x4080| na        | na        | na        | na        | na        | na        
+DIMM CPU1B1      | 0x40       | discrete   | 0x4080| na        | na        | na        | na        | na        | na        
+DIMM CPU1C0      | 0x40       | discrete   | 0x4080| na        | na        | na        | na        | na        | na        
+DIMM CPU1C1      | 0x40       | discrete   | 0x4080| na        | na        | na        | na        | na        | na        
+DIMM CPU1D0      | 0x40       | discrete   | 0x4080| na        | na        | na        | na        | na        | na        
+DIMM CPU1D1      | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+DIMM CPU2A0      | 0x40       | discrete   | 0x4080| na        | na        | na        | na        | na        | na        
+DIMM CPU2A1      | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+DIMM CPU2B0      | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+DIMM CPU2B1      | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+DIMM CPU2C0      | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+DIMM CPU2C1      | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+DIMM CPU2D0      | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+DIMM CPU2D1      | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+MB PCIe Status   | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+VGA Status       | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+DMI Status       | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+X540_I350_OP     | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+PCIe Slot1       | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+PCIe Slot2       | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+PCIe Slot22      | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+PCIe Slot3       | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+PCIe Slot32      | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+PCIe Slot4       | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+PCIe Slot42      | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+PCIe Slot5       | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+PCIe Slot52      | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+PCIe Slot6       | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+PCIe Slot62      | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+PCIe Slot7       | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+PCIe Slot72      | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+SYS PWR Status   | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+Watchdog         | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+SEL Sensor       | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+CPU1 ThermTrip   | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+CPU2 ThermTrip   | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+CPU1 PROCHOT     | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+CPU2 PROCHOT     | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+CPU1 FIVR Fault  | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+CPU2 FIVR Fault  | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+CPU ERR2         | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+CPU_IERR         | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+DIMM Event       | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+CPU_MCERR        | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        

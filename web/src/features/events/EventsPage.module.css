@@ -1,0 +1,6 @@
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
+@media (max-width: 1000px) { .split { grid-template-columns: 1fr; } }
+.footer { display: flex; justify-content: space-between; width: 100%; font-size: 12px; color: var(--muted); }
+.link { display: inline-flex; align-items: center; height: var(--control-h); padding: 0 14px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); text-decoration: none; }
+.link:hover { background: var(--nav-sel); }
+.more { padding: 8px 14px; border-top: 1px solid var(--border-2); }

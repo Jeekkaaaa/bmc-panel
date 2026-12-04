@@ -1,0 +1,31 @@
+/* Токены темы. Только тёмная (значения dark из эскиза). */
+:root {
+  --bg: #1b1f24;
+  --panel: #22272d;
+  --nav: #1f2429;
+  --head: #14171b;
+  --head-text: #e3e7eb;
+  --head-border: #3d454e;
+  --text: #d9dee3;
+  --muted: #97a1ab;
+  --border: #323940;
+  --border-2: #2b3137;
+  --accent: #3d7bc4;
+  --accent-text: #7fb0ea;
+  --nav-sel: #2a3440;
+  --ok: #4e9e6b;
+  --warn: #d19a3a;
+  --crit: #d9534f;
+  --off: #5e6872;
+  --grid: #2d3339;
+  --gap: #2a2f35;
+  --s1: #6fa8e8;
+  --s2: #c39be8;
+  --focus: #7fb0ea;
+  --overlay: rgba(0, 0, 0, 0.55);
+
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Roboto Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --radius: 3px;
+  --control-h: 32px;
+}

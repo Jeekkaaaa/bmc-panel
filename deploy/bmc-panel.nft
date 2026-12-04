@@ -1,0 +1,14 @@
+# /etc/nftables.conf в LXC bmc-panel: к панели (8095) пускать только машину с прокси редактора,
+# к Samba с образами (445) — только сеть BMC. NetBIOS (139) не нужен никому.
+flush ruleset
+table inet filter {
+  chain input {
+    type filter hook input priority 0; policy accept;
+    # Подставьте адреса, откуда открывают панель (обратный прокси, ваша сеть).
+    tcp dport 8095 ip saddr { 127.0.0.1, 192.168.0.0/24 } accept
+    tcp dport 8095 drop
+    tcp dport 445 ip saddr { 127.0.0.1, 10.0.0.0/24 } accept
+    tcp dport { 139, 445 } counter drop
+    udp dport { 137, 138 } drop
+  }
+}

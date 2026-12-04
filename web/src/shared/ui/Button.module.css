@@ -1,0 +1,9 @@
+.button { height: var(--control-h); padding: 0 14px; border-radius: var(--radius); border: 1px solid var(--border); background: transparent; color: var(--text); white-space: nowrap; }
+.button:hover:not(:disabled) { background: var(--nav-sel); }
+.button:disabled { opacity: 0.5; }
+.small { height: 26px; padding: 0 10px; }
+.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+.primary:hover:not(:disabled) { background: #4d8bd4; }
+.danger { background: var(--crit); border-color: var(--crit); color: #fff; font-weight: 500; }
+.danger:hover:not(:disabled) { background: #e5645f; }
+.head { border-color: var(--head-border); color: var(--head-text); padding: 0 12px; }

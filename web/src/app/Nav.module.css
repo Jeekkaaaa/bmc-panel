@@ -1,0 +1,6 @@
+.nav { flex: 0 0 230px; background: var(--nav); border-right: 1px solid var(--border); padding: 10px 0; }
+.group { padding: 10px 16px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--muted); }
+.link, .active { display: block; padding: 7px 16px 7px 24px; text-decoration: none; color: var(--muted); border-left: 3px solid transparent; }
+.link:hover { color: var(--text); background: var(--bg); }
+.active { color: var(--text); background: var(--nav-sel); border-left-color: var(--accent); }
+@media (max-width: 800px) { .nav { flex-basis: 100%; border-right: 0; border-bottom: 1px solid var(--border); } }

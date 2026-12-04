@@ -1,0 +1,33 @@
+Copyright (c) 2026 Jeekkaaaa. Все права защищены.
+
+Исходный код bmc-panel открыт только для ознакомления. Разрешается:
+
+  - читать исходный код;
+  - устанавливать панель официальным установщиком из выпусков этого репозитория
+    и пользоваться ею для управления своими серверами.
+
+Без письменного разрешения правообладателя запрещается копировать исходный код
+или его части, изменять его, создавать производные работы, распространять,
+публиковать, продавать, сдавать в аренду или предоставлять панель как услугу.
+
+Программа предоставляется «как есть», без каких-либо гарантий. Правообладатель
+не отвечает за ущерб, возникший при её использовании, в том числе за последствия
+действий с питанием сервера и настройками BMC.
+
+---
+
+Copyright (c) 2026 Jeekkaaaa. All rights reserved.
+
+The bmc-panel source code is published for reference only. You may:
+
+  - read the source code;
+  - install the panel with the official installer from this repository's releases
+    and use it to manage your own servers.
+
+Without the copyright holder's written permission you may not copy the source code
+or any part of it, modify it, create derivative works, distribute, publish, sell,
+rent it out or offer the panel as a service.
+
+The software is provided "as is", without warranty of any kind. The copyright holder
+is not liable for any damage arising from its use, including the consequences of
+server power actions and BMC configuration changes.

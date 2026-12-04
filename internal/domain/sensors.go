@@ -1,0 +1,114 @@
+package domain
+
+import (
+	"strings"
+
+	"bmc-panel/internal/bmc"
+)
+
+// Kind — вид датчика для группировки в интерфейсе.
+type Kind string
+
+const (
+	KindTemp    Kind = "temp"
+	KindFan     Kind = "fan"
+	KindVolt    Kind = "volt"
+	KindPower   Kind = "power"
+	KindCurrent Kind = "current"
+	KindOther   Kind = "other"
+)
+
+// Sensor — датчик с оценкой панели.
+type Sensor struct {
+	Name       string         `json:"name"`
+	Kind       Kind           `json:"kind"`
+	Value      *float64       `json:"value"`
+	Unit       string         `json:"unit"`
+	Status     Status         `json:"status"`
+	Hidden     bool           `json:"hidden"`
+	Note       string         `json:"note"`
+	Thresholds bmc.Thresholds `json:"thresholds"`
+}
+
+var units = map[string]struct {
+	kind Kind
+	unit string
+}{
+	"degrees C": {KindTemp, "°C"},
+	"RPM":       {KindFan, "об/мин"},
+	"Volts":     {KindVolt, "В"},
+	"Watts":     {KindPower, "Вт"},
+	"Amps":      {KindCurrent, "А"},
+	"CFM":       {KindOther, "CFM"},
+}
+
+// atxNote — почему датчик ложный в корпусе ATX. Пусто — датчик настоящий.
+func atxNote(name string, value *float64) string {
+	switch {
+	case strings.HasPrefix(name, "PSU1_"), strings.HasPrefix(name, "PSU2_"):
+		return "серверного блока питания нет, стоит ATX"
+	case name == "System Fan1":
+		return "разъём пустой"
+	case name == "System Fan4", name == "CPU Fan1":
+		return "вентилятора нет"
+	case name == "Inlet Amb Temp":
+		return "датчика воздуха на входе нет"
+	}
+	return ""
+}
+
+// emptyNote — датчик пустого слота: так у любой платы, не только в ATX-сборке.
+func emptyNote(name string, value *float64) string {
+	switch {
+	case strings.Contains(name, "DIMM") && !strings.Contains(name, "VR") && value != nil && *value == 0:
+		return "слот пустой"
+	case name == "SSD Temp" && value != nil && *value == 0:
+		return "SSD в отсеке нет"
+	}
+	return ""
+}
+
+func ipmiStatus(s string) Status {
+	switch s {
+	case "ok":
+		return StatusOK
+	case "nc":
+		return StatusWarn
+	case "cr", "nr":
+		return StatusCrit
+	}
+	return StatusOff
+}
+
+// Classify превращает датчики BMC в датчики панели. hiddenByUser — скрытые вручную (true)
+// или показанные вручную, хотя они ложные (false).
+func Classify(list []bmc.Sensor, hiddenByUser map[string]bool, atx bool) []Sensor {
+	out := make([]Sensor, 0, len(list))
+	for _, s := range list {
+		u, ok := units[s.Unit]
+		if !ok {
+			u.kind, u.unit = KindOther, s.Unit
+		}
+		note := emptyNote(s.Name, s.Value)
+		if note == "" && atx {
+			note = atxNote(s.Name, s.Value)
+		}
+		hidden := note != ""
+		if h, ok := hiddenByUser[s.Name]; ok {
+			hidden = h
+			if h && note == "" {
+				note = "скрыт вручную"
+			}
+		}
+		st := ipmiStatus(s.Status)
+		if s.Value == nil {
+			st = StatusOff
+		}
+		if hidden {
+			st = StatusOff
+		}
+		out = append(out, Sensor{Name: s.Name, Kind: u.kind, Value: s.Value, Unit: u.unit,
+			Status: st, Hidden: hidden, Note: note, Thresholds: s.Thresholds})
+	}
+	return out
+}

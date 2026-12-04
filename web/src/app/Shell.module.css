@@ -1,0 +1,4 @@
+.shell { min-height: 100vh; display: flex; flex-direction: column; }
+.alert { padding: 8px 18px 0; }
+.body { flex: 1; display: flex; flex-wrap: wrap; min-height: 0; }
+.main { flex: 1 1 760px; min-width: 0; padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 14px; }

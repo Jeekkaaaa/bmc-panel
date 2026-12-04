@@ -1,0 +1,8 @@
+//Dynamic Data Begin
+ WEBVAR_JSONVAR_GETALLCPUINFO = 
+ { 
+ WEBVAR_STRUCTNAME_GETALLCPUINFO : 
+ [ 
+ { 'CPU_enable' : 1,'CPU_family' : 'Xeon  ','CPU_model' : 'E5-2698 v4  ','CPU_freqency' : 2200 },  { 'CPU_enable' : 1,'CPU_family' : 'Xeon  ','CPU_model' : 'E5-2698 v4  ','CPU_freqency' : 2200 },  {} ],  
+ HAPI_STATUS:0 }; 
+//Dynamic data end

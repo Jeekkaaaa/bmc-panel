@@ -1,0 +1,17 @@
+[Unit]
+Description=bmc-panel: панель управления BMC сервера
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Настройки и пароли — в /etc/bmc-panel.env (права 600), список переменных в README.
+EnvironmentFile=/etc/bmc-panel.env
+ExecStart=/opt/bmc-panel/bmc-panel
+# Панель гасит экран KVM (Xvfb, java, x11vnc) сама по SIGTERM, остатки добивает systemd.
+KillMode=mixed
+TimeoutStopSec=15
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

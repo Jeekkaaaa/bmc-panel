@@ -1,0 +1,8 @@
+//Dynamic Data Begin
+ WEBVAR_JSONVAR_GETFWINFO = 
+ { 
+ WEBVAR_STRUCTNAME_GETFWINFO : 
+ [ 
+ { 'CompletionCode' : 0,'DeviceID' : 32,'DevRevision' : 1,'FirmwareRevision1' : 2,'FirmwareRevision2' : 54,'IPMIVersion' : 2,'DevSupport' : 191,'MfgID_0' : 0,'MfgID_1' : 0,'MfgID_2' : 0,'ProdID' : 502,'AuxFirmwareRevision' : 4885,'FirmwareBuildDate' : 'Nov 27 2018','FirmwareBuildTime' : '15:42:02 CST' },  {} ],  
+ HAPI_STATUS:0 }; 
+//Dynamic data end

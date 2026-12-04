@@ -434,3 +434,18 @@ export interface RemoteMediaView {
   panelShare: MediaShare | null;
   usingPanel: boolean;
 }
+
+/** GET /api/update */
+export interface UpdateInfo {
+  current: string;
+  latest: { version: string; notes: string; published: string; url: string } | null;
+  available: boolean;
+  checked: string | null;
+  error: string;
+  auto: boolean;
+  /** сборка для разработки: обновлений не получает */
+  dev: boolean;
+  state: "idle" | "downloading" | "installing" | "restarting" | "failed";
+  done: number;
+  total: number;
+}

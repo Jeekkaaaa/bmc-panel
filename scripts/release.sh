@@ -24,6 +24,7 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w -X main
 cp deploy/install/install.sh deploy/install/proxmox-lxc.sh deploy/bmc-panel.service deploy/bmc-panel.env.example LICENSE "$out/"
 cp deploy/install/README.md "$out/УСТАНОВКА.md"
 tar -czf "dist/$ASSET" -C dist bmc-panel
+(cd dist && sha256sum "$ASSET" >"$ASSET.sha256")
 echo "собран dist/$ASSET ($("$out/bmc-panel" version))"
 [ "$LOCAL" = --local ] && exit 0
 
@@ -31,11 +32,15 @@ TOKEN=${GITLAB_TOKEN:-$(cat ~/.gitlab-api-token)}
 API="$GITLAB/api/v4/projects/$PROJECT"
 git tag -a "$V" -m "Выпуск $V"
 git push -q origin "$V"
-curl -fsS -H "PRIVATE-TOKEN: $TOKEN" --upload-file "dist/$ASSET" "$API/packages/generic/bmc-panel/$V/$ASSET" >/dev/null
+for f in "$ASSET" "$ASSET.sha256"; do
+	curl -fsS -H "PRIVATE-TOKEN: $TOKEN" --upload-file "dist/$f" "$API/packages/generic/bmc-panel/$V/$f" >/dev/null
+done
 notes=$(awk -v v="$V" '$0 ~ "^## " v {f=1; next} /^## / && f {exit} f' CHANGELOG.md)
 curl -fsS -H "PRIVATE-TOKEN: $TOKEN" -H "Content-Type: application/json" -X POST "$API/releases" -d "$(
 	V="$V" NOTES="${notes:-Выпуск $V}" URL="$API/packages/generic/bmc-panel/$V/$ASSET" ASSET="$ASSET" python3 -c '
 import json, os
-print(json.dumps({"tag_name": os.environ["V"], "name": os.environ["V"], "description": os.environ["NOTES"],
-  "assets": {"links": [{"name": os.environ["ASSET"], "url": os.environ["URL"], "direct_asset_path": "/" + os.environ["ASSET"], "link_type": "package"}]}}))')" >/dev/null
+a, u = os.environ["ASSET"], os.environ["URL"]
+links = [{"name": a, "url": u, "direct_asset_path": "/" + a, "link_type": "package"},
+         {"name": a + ".sha256", "url": u + ".sha256", "direct_asset_path": "/" + a + ".sha256", "link_type": "other"}]
+print(json.dumps({"tag_name": os.environ["V"], "name": os.environ["V"], "description": os.environ["NOTES"], "assets": {"links": links}}))')" >/dev/null
 echo "выпуск $V выложен: $GITLAB/root/bmc-panel/-/releases/$V"

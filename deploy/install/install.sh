@@ -55,6 +55,9 @@ if [ -z "$TARBALL" ]; then
 	url="$REPO/-/releases/permalink/latest/downloads/$ASSET"
 	say "Скачиваю последний выпуск"
 	curl -fsSL "$url" -o "$tmp/$ASSET" || die "не скачался $url"
+	if curl -fsSL "$url.sha256" -o "$tmp/$ASSET.sha256" 2>/dev/null; then
+		(cd "$tmp" && sha256sum -c --quiet "$ASSET.sha256") || die "сумма архива не совпала: скачалось не то или с ошибками"
+	fi
 	TARBALL=$tmp/$ASSET
 fi
 tar -xzf "$TARBALL" -C "$tmp"

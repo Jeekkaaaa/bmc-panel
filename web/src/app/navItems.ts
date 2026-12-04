@@ -39,6 +39,7 @@ export const NAV: NavGroup[] = [
       { to: ROUTES.media, label: "Образы и приводы" },
       { to: ROUTES.bmc, label: "BMC: маяк и перезапуск" },
       { to: ROUTES.bmcBackups, label: "Копии настроек BMC" },
+      { to: ROUTES.update, label: "Обновление панели" },
     ],
   },
 ];

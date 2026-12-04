@@ -192,3 +192,14 @@ HTTP + JSON, всё под `/api`. Вход — cookie `bmcpanel_session` (HttpO
 ## Консоль
 
 `GET /api/sol` — WebSocket. Сервер → клиент: двоичные кадры с выводом консоли. Клиент → сервер: двоичные или текстовые кадры с нажатиями. Один сеанс на панель: второй получает закрытие с кодом 4409.
+
+## Обновление панели
+
+| Метод | Адрес | Тело | Ответ |
+|---|---|---|---|
+| GET | `/api/update` | — | `{"current", "latest": {"version", "notes", "published", "url"}, "available", "checked", "error", "auto", "dev", "state", "done", "total"}`; `state`: idle, downloading, installing, restarting, failed |
+| POST | `/api/update/check` | `{}` | то же после проверки; 502 — сервер выпусков не ответил |
+| POST | `/api/update/install` | `{"version"}` | 204, обновление пошло; 409 — нет нового выпуска, выпуск сменился или уже идёт |
+| PUT | `/api/update/auto` | `{"auto": bool}` | 204 |
+
+После установки панель выходит с кодом 75, systemd поднимает её уже новым файлом. Страница ждёт, пока `current` станет новой версией, и перезагружается.

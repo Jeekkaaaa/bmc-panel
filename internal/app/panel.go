@@ -19,7 +19,11 @@ type Options struct {
 	Rediscover   func(ctx context.Context) (string, error) // найти BMC заново; nil — не умеем (заглушка)
 	PanelBMCUser func() string                             // учётка, через которую работает панель: её нельзя выключить
 	Fake         bool
-	Demo         bool // заглушка для снимков экрана: интерфейс не помечает её как заглушку
+	Demo         bool
+	Version      string  // версия сборки, «dev» — для разработки
+	Updates      Updater // nil — обновления выключены
+	Executable   string  // какой файл подменять при обновлении; пусто — свой
+	Restart      func()  // перезапуск после обновления (выход, systemd поднимет заново) // заглушка для снимков экрана: интерфейс не помечает её как заглушку
 	Poll         time.Duration
 	HistoryDays  int
 	KVM          *kvm.Stack // nil — экран KVM выключен
@@ -70,6 +74,7 @@ type Panel struct {
 	lanWait time.Duration // срок подтверждения; 0 — lanWindow
 
 	setup setupState
+	upd   updateState
 
 	bkMu   sync.Mutex
 	bkTask *BackupTask // идущая или последняя операция с копиями настроек

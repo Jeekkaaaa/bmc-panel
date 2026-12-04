@@ -18,6 +18,7 @@ export const ROUTES = {
   bmc: "/bmc",
   bmcBackups: "/bmc-backups",
   media: "/media",
+  update: "/update",
 } as const;
 
 /** Ключ подсистемы из /api/state → раздел, где смотреть подробности. */

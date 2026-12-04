@@ -8,6 +8,7 @@ package main
 
 import (
 	"bufio"
+	"cmp"
 	"context"
 	"crypto/rand"
 	"encoding/base32"
@@ -20,6 +21,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -35,11 +37,18 @@ import (
 	"bmc-panel/internal/kvm"
 	"bmc-panel/internal/platform/config"
 	"bmc-panel/internal/platform/store"
+	"bmc-panel/internal/platform/update"
 	webui "bmc-panel/web"
 )
 
 // version задаётся при сборке выпуска: -ldflags "-X main.version=v1.0.0".
 var version = "dev"
+
+// errRestart — run завершился, чтобы панель перезапустилась новым файлом после обновления.
+var errRestart = errors.New("перезапуск")
+
+// defaultUpdateURL — откуда брать выпуски; UPDATE_URL=off выключает обновления из панели.
+const defaultUpdateURL = "https://gitlab.jeekkaaaa.com/api/v4/projects/root%2Fbmc-panel"
 
 func main() {
 	if len(os.Args) > 1 {
@@ -50,7 +59,11 @@ func main() {
 		return
 	}
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
-	if err := run(log); err != nil {
+	if err := run(log); errors.Is(err, errRestart) {
+		// Ненулевой код: systemd (Restart=on-failure) поднимет уже новый файл.
+		log.Info("перезапуск после обновления")
+		os.Exit(75)
+	} else if err != nil {
 		log.Error("панель остановлена", "err", err)
 		os.Exit(1)
 	}
@@ -110,7 +123,10 @@ func run(log *slog.Logger) error {
 	defer st.Close()
 
 	cr := loadCreds(cfg, st)
-	opt := app.Options{PanelBMCUser: cr.User, Fake: cfg.Fake, Poll: cfg.Poll, HistoryDays: cfg.HistoryDays}
+	opt := app.Options{PanelBMCUser: cr.User, Fake: cfg.Fake, Poll: cfg.Poll, HistoryDays: cfg.HistoryDays, Version: version}
+	if u := cmp.Or(os.Getenv("UPDATE_URL"), defaultUpdateURL); u != "off" {
+		opt.Updates = update.Source{API: u}
+	}
 	opt.MediaDir = filepath.Join(cfg.DataDir, "media")
 	if cfg.MediaShareHost != "" {
 		opt.PanelShare = bmc.MediaShare{Enabled: true, Type: "cifs", Server: cfg.MediaShareHost, Path: cfg.MediaSharePath,
@@ -160,8 +176,12 @@ func run(log *slog.Logger) error {
 		return err
 	}
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	ctx, quit := context.WithCancel(sigCtx)
+	defer quit()
+	var restart atomic.Bool
+	panel.SetRestart(func() { restart.Store(true); quit() })
 	go panel.Run(ctx)
 
 	srv := &http.Server{Addr: cfg.Listen, Handler: api.New(panel, st, auth, ui, cfg.BasePath, log).Handler(),
@@ -175,6 +195,9 @@ func run(log *slog.Logger) error {
 	log.Info("панель запущена", "version", version, "listen", cfg.Listen, "base", cfg.BasePath, "bmc", host, "totp", auth.TOTP != nil)
 	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		return err
+	}
+	if restart.Load() {
+		return errRestart
 	}
 	return nil
 }

@@ -5,6 +5,7 @@ import { Button, StatusIcon } from "@/shared/ui";
 import { useSession } from "@/platform/session/SessionProvider";
 import { usePanelState } from "@/platform/state/StateProvider";
 import { PowerMenu } from "@/features/power";
+import { UpdateBadge } from "@/features/update";
 import styles from "./Header.module.css";
 
 export function Header() {
@@ -22,6 +23,7 @@ export function Header() {
       {state && <span className={`${styles.dim} mono`}>BMC {state.bmc.host}</span>}
       {state?.bmc.fake && <span className={styles.fake}>заглушка BMC</span>}
       <span className={styles.spacer} />
+      <UpdateBadge />
       <Button variant="head" onClick={() => navigate(ROUTES.console)}>Виртуальная консоль</Button>
       <PowerMenu />
       <span className={styles.dim}>{user}</span>

@@ -5,6 +5,7 @@ import { BmcPage } from "@/features/bmc-maintenance";
 import { BmcLogPage } from "@/features/bmc-log";
 import { BackupsPage } from "@/features/bmc-backups";
 import { MediaPage } from "@/features/media";
+import { UpdatePage } from "@/features/update";
 import { ConsolePage, KvmTab } from "@/features/console";
 import { DashboardPage } from "@/features/dashboard";
 import { EventsPage } from "@/features/events";
@@ -29,6 +30,7 @@ export function AppRoutes() {
       <Route path="bmc-log" element={<BmcLogPage />} />
       <Route path="bmc-backups" element={<BackupsPage />} />
       <Route path="media" element={<MediaPage />} />
+      <Route path="update" element={<UpdatePage />} />
       <Route path="settings" element={<SettingsLayout />}>
         <Route index element={<Navigate to="boot" replace />} />
         <Route path="boot" element={<BootPage />} />

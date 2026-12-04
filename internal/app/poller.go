@@ -22,6 +22,7 @@ func (p *Panel) Run(ctx context.Context) {
 	// раз в час смотрим, не пора ли суточной копии настроек; при старте не трогаем BMC лишний раз
 	backupEvery := time.NewTicker(time.Hour)
 	defer backupEvery.Stop()
+	go p.updateLoop(ctx)
 	p.poll(ctx)
 	go p.clock(ctx) //nolint:errcheck // сдвиг часов для журнала
 	for {

@@ -83,6 +83,7 @@ cd web && pnpm lint && pnpm test && pnpm build
 | `KVM` | `1` (по умолчанию) — экран KVM включён; нужны `Xvfb`, `x11vnc`, `xdotool` и Java с поддержкой окон (`openjdk-21-jre`, не headless) |
 | `KVM_JAVA` | путь к java для JViewer, по умолчанию `java` |
 | `KVM_DISPLAY`, `KVM_VNC_PORT` | номер виртуального экрана (77) и порт VNC на 127.0.0.1 (5977) |
+| `UPDATE_URL` | откуда панель берёт свои выпуски (API проекта GitLab); `off` — не проверять и не обновляться из панели |
 | `BMC_FAKE=1` | заглушка вместо BMC; `BMC_FAKE_DEMO=1` — без пометок «заглушка», для снимков экрана |
 | `BMC_LAN_CHANNEL` | IPMI-канал выделенного порта, по умолчанию 4 |
 | `PANEL_USER` | имя для входа, по умолчанию `admin` |

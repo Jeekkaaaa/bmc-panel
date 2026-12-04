@@ -51,8 +51,8 @@ pct status "$CTID" >/dev/null 2>&1 && die "контейнер $CTID уже ес�
 
 say "Ищу шаблон Debian"
 pveam update >/dev/null || true
-tmpl=$(pveam available --section system | awk '{print $2}' | grep -E '^debian-13-standard' | sort -V | tail -1)
-[ -n "$tmpl" ] || tmpl=$(pveam available --section system | awk '{print $2}' | grep -E '^debian-12-standard' | sort -V | tail -1)
+tmpl=$(pveam available --section system | awk '{print $2}' | grep -E '^debian-13-standard_.*_amd64' | sort -V | tail -1)
+[ -n "$tmpl" ] || tmpl=$(pveam available --section system | awk '{print $2}' | grep -E '^debian-12-standard_.*_amd64' | sort -V | tail -1)
 [ -n "$tmpl" ] || die "не нашёл шаблон Debian 12/13 (pveam available)"
 if ! pveam list "$CT_TEMPLATE_STORAGE" | grep -q "$tmpl"; then
 	say "Скачиваю шаблон $tmpl"

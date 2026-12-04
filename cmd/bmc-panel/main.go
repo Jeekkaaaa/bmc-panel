@@ -126,6 +126,10 @@ func run(log *slog.Logger) error {
 	if cfg.Fake {
 		client, closeBMC = newBMC(cfg, cr, nil)
 		opt.Host = func() string { return "заглушка" }
+		if os.Getenv("BMC_FAKE_DEMO") == "1" { // для снимков экрана: без пометок «заглушка»
+			opt.Demo = true
+			opt.Host = func() string { return "10.0.0.107" }
+		}
 		opt.Setup = &fakeSetup{cfg: cfg, creds: cr}
 	} else {
 		loc := newLocator(cfg, cr, st, log)

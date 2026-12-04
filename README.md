@@ -2,6 +2,25 @@
 
 Понятная веб-панель для BMC сервера. Одна панель — один сервер. Сделана и проверена на Lenovo ThinkServer RD450x с AMI MegaRAC SP 2.36: родной интерфейс такого BMC неудобный, а экран сервера в нём открывается только старым Java-клиентом. Панель собирает всё нужное на одной странице и ничего не требует ставить на компьютер. С другими BMC на AMI MegaRAC работает большая часть функций, с прочими — то, что даёт обычный IPMI: питание, датчики, журнал событий, загрузка.
 
+## Как выглядит
+
+![Панель: состояние подсистем, сведения о сервере, графики](docs/screenshots/01-panel.png)
+
+| | |
+|---|---|
+| ![Охлаждение](docs/screenshots/02-cooling.png) | ![Процессоры и память](docs/screenshots/03-cpu-memory.png) |
+| ![События BMC](docs/screenshots/04-events.png) | ![Входы в BMC](docs/screenshots/05-bmc-logins.png) |
+| ![Копии настроек BMC](docs/screenshots/06-bmc-backups.png) | ![Снятие питания с вводом имени сервера](docs/screenshots/08-power-confirm.png) |
+
+Мастер первичной настройки: учётка панели, поиск BMC, проверка доступа на глазах, итог.
+
+| | |
+|---|---|
+| ![Учётка панели](docs/screenshots/10-setup-account.png) | ![Поиск BMC](docs/screenshots/11-setup-search.png) |
+| ![Проверка доступа](docs/screenshots/12-setup-check.png) | ![Готово](docs/screenshots/13-setup-done.png) |
+
+Снимки сделаны на встроенной заглушке BMC (`BMC_FAKE=1 BMC_FAKE_DEMO=1`), данные в них примерные.
+
 ## Установка
 
 На хосте Proxmox VE одна команда создаёт контейнер и ставит панель, дальше всё настраивает мастер в браузере:
@@ -64,7 +83,7 @@ cd web && pnpm lint && pnpm test && pnpm build
 | `KVM` | `1` (по умолчанию) — экран KVM включён; нужны `Xvfb`, `x11vnc`, `xdotool` и Java с поддержкой окон (`openjdk-21-jre`, не headless) |
 | `KVM_JAVA` | путь к java для JViewer, по умолчанию `java` |
 | `KVM_DISPLAY`, `KVM_VNC_PORT` | номер виртуального экрана (77) и порт VNC на 127.0.0.1 (5977) |
-| `BMC_FAKE=1` | заглушка вместо BMC |
+| `BMC_FAKE=1` | заглушка вместо BMC; `BMC_FAKE_DEMO=1` — без пометок «заглушка», для снимков экрана |
 | `BMC_LAN_CHANNEL` | IPMI-канал выделенного порта, по умолчанию 4 |
 | `PANEL_USER` | имя для входа, по умолчанию `admin` |
 | `PANEL_PASSWORD_HASH` | bcrypt пароля входа (пусто вместе с `PANEL_PASSWORD` — учётку создаст мастер): `echo 'пароль' \| bmc-panel hash-password` |

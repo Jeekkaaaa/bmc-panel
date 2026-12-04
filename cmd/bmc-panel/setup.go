@@ -180,8 +180,13 @@ type fakeSetup struct {
 	creds *creds
 }
 
-func (s *fakeSetup) Subnets() []string   { return s.cfg.BMCSubnets }
-func (s *fakeSetup) BMCConfigured() bool { return s.creds.configured() }
+func (s *fakeSetup) Subnets() []string { return s.cfg.BMCSubnets }
+
+// BMCConfigured: заглушка с паролем панели в окружении (обычный запуск для разработки) сразу «настроена»;
+// без него мастер проходится целиком.
+func (s *fakeSetup) BMCConfigured() bool {
+	return s.creds.configured() || s.cfg.PanelPass != "" || s.cfg.PanelHash != ""
+}
 
 func (s *fakeSetup) Scan(ctx context.Context, progress func(done, total int), found func(app.SetupCandidate)) error {
 	const total = 508

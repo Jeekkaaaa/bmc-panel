@@ -38,6 +38,7 @@ net_of() {
 }
 
 export DEBIAN_FRONTEND=noninteractive
+export LC_ALL=C.UTF-8 # в свежем контейнере нет локали из SSH-сессии, иначе Perl в apt сыплет предупреждениями
 say "Ставлю пакеты"
 apt-get update -qq
 pkgs=(ipmitool ca-certificates curl tar iproute2)

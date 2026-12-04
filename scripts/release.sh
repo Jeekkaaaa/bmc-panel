@@ -26,6 +26,7 @@ rm -rf dist && mkdir -p "$out"
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w -X main.version=$V" -o "$out/bmc-panel" ./cmd/bmc-panel
 cp deploy/install/install.sh deploy/install/proxmox-lxc.sh deploy/bmc-panel.service deploy/bmc-panel.env.example LICENSE "$out/"
 cp deploy/install/README.md "$out/УСТАНОВКА.md"
+cp deploy/install/README.en.md "$out/INSTALL.md"
 tar -czf "dist/$ASSET" -C dist bmc-panel
 (cd dist && sha256sum "$ASSET" >"$ASSET.sha256")
 echo "собран dist/$ASSET ($("$out/bmc-panel" version))"

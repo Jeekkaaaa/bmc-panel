@@ -28,7 +28,13 @@ ask() { # ask ПЕРЕМЕННАЯ "Вопрос" ЗНАЧЕНИЕ_ПО_УМОЛ
 	printf -v "$var" '%s' "${v:-$def}"
 }
 
-def_storage=$(pvesm status -content rootdir 2>/dev/null | awk 'NR>1 && $3=="active" {print $1; exit}')
+# Хранилище по умолчанию: сначала тонкие тома и ZFS, потом обычные каталоги; сетевые (NFS, CIFS) не берём.
+def_storage=$(pvesm status -content rootdir 2>/dev/null | awk '
+	NR > 1 && $3 == "active" {
+		r = ($2 ~ /^(zfspool|lvmthin|lvm|rbd)$/) ? 1 : ($2 ~ /^(dir|btrfs)$/) ? 2 : 0
+		if (r && (!best || r < best)) { best = r; name = $1 }
+	}
+	END { print name }')
 ask CTID "Номер контейнера" "$(pvesh get /cluster/nextid)"
 ask CT_HOSTNAME "Имя контейнера" "bmc-panel"
 ask CT_STORAGE "Хранилище диска" "${def_storage:-local-lvm}"

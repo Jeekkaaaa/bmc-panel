@@ -25,7 +25,7 @@ type stubSetup struct {
 	user string
 }
 
-func (s *stubSetup) Subnets() []string { return []string{"10.0.0.0/24"} }
+func (s *stubSetup) Subnets() []string { return []string{"192.0.2.0/24"} }
 func (s *stubSetup) BMCConfigured() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -33,7 +33,7 @@ func (s *stubSetup) BMCConfigured() bool {
 }
 func (s *stubSetup) Scan(ctx context.Context, progress func(int, int), found func(app.SetupCandidate)) error {
 	progress(128, 256)
-	found(app.SetupCandidate{IP: "10.0.0.107", Vendor: "AMI MegaRAC", Web: true})
+	found(app.SetupCandidate{IP: "192.0.2.107", Vendor: "AMI MegaRAC", Web: true})
 	progress(256, 256)
 	return nil
 }
@@ -121,12 +121,12 @@ func TestSetupWizard(t *testing.T) {
 	if code, _ := call(t, c, "POST", u+"/api/setup/scan", "{}"); code != 204 {
 		t.Fatalf("старт поиска: %d", code)
 	}
-	waitFor(t, c, u+"/api/setup/scan", `"10.0.0.107"`)
+	waitFor(t, c, u+"/api/setup/scan", `"192.0.2.107"`)
 
 	if code, _ := call(t, c, "POST", u+"/api/setup/bmc", "{}"); code != 409 {
 		t.Fatalf("сохранение без проверки: %d", code)
 	}
-	if code, _ := call(t, c, "POST", u+"/api/setup/check", `{"host":"10.0.0.107","user":"ADMIN","password":"bad"}`); code != 204 {
+	if code, _ := call(t, c, "POST", u+"/api/setup/check", `{"host":"192.0.2.107","user":"ADMIN","password":"bad"}`); code != 204 {
 		t.Fatalf("старт проверки: %d", code)
 	}
 	b := waitFor(t, c, u+"/api/setup/check", `"running":false`)
@@ -136,7 +136,7 @@ func TestSetupWizard(t *testing.T) {
 	if code, _ := call(t, c, "POST", u+"/api/setup/bmc", "{}"); code != 409 {
 		t.Fatalf("сохранение после провала: %d", code)
 	}
-	call(t, c, "POST", u+"/api/setup/check", `{"host":"10.0.0.107","user":"ADMIN","password":"good"}`)
+	call(t, c, "POST", u+"/api/setup/check", `{"host":"192.0.2.107","user":"ADMIN","password":"good"}`)
 	if b := waitFor(t, c, u+"/api/setup/check", `"running":false`); !strings.Contains(b, `"ok":true`) {
 		t.Fatalf("удачная проверка: %s", b)
 	}

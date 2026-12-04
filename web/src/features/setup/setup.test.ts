@@ -10,9 +10,9 @@ describe("мастер настройки", () => {
     expect(passwordStrength("Пароль-на-русском-1").score).toBe(3);
   });
   it("проверяет адрес", () => {
-    expect(isIPv4("10.0.0.107")).toBe(true);
-    expect(isIPv4(" 10.0.0.107 ")).toBe(true);
-    expect(isIPv4("10.0.0.300")).toBe(false);
+    expect(isIPv4("192.0.2.107")).toBe(true);
+    expect(isIPv4(" 192.0.2.107 ")).toBe(true);
+    expect(isIPv4("192.0.2.300")).toBe(false);
     expect(isIPv4("bmc.local")).toBe(false);
   });
   it("называет найденное", () => {

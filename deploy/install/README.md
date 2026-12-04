@@ -1,6 +1,6 @@
 # Установка bmc-panel
 
-Панель ставится в отдельный контейнер LXC на хосте Proxmox VE или в любой Debian 12/13 на x86_64.
+Панель ставится в отдельный контейнер LXC на хосте Proxmox VE или в готовую систему Linux на x86_64 с systemd.
 После установки откройте адрес панели: мастер создаст учётку панели, найдёт BMC и проверит доступ к нему.
 Одна панель — один сервер.
 
@@ -19,13 +19,16 @@ bash -c "$(curl -fsSL https://gitlab.jeekkaaaa.com/root/bmc-panel/-/raw/main/dep
 tar -xzf bmc-panel-linux-amd64.tar.gz && bash bmc-panel/proxmox-lxc.sh
 ```
 
-Без вопросов: `BMC_PANEL_YES=1 CT_IP=10.0.0.50/24 CT_GW=10.0.0.1 bash proxmox-lxc.sh`.
+Без вопросов: `BMC_PANEL_YES=1 CT_IP=192.0.2.50/24 CT_GW=192.0.2.1 bash proxmox-lxc.sh`.
 Все переменные перечислены в начале скрипта.
 
 Контейнеру нужен доступ к BMC: UDP 623 (IPMI), TCP 443 (веб) и 7578/7582 (экран KVM).
 Удобнее всего поставить контейнер в ту же сеть, что и BMC. Тогда поиск увидит и MAC-адрес BMC.
 
-## В готовом Debian
+## В готовой системе Linux
+
+Проверено на Debian 12/13, Ubuntu 24.04, Fedora 44, Rocky Linux 9 и Arch Linux; подходят и родственные им системы
+(AlmaLinux, RHEL, Linux Mint и так далее). Пакеты ставятся через apt, dnf или pacman, смотря что есть в системе.
 
 ```bash
 curl -fsSL https://gitlab.jeekkaaaa.com/root/bmc-panel/-/raw/main/deploy/install/install.sh | bash
@@ -33,9 +36,10 @@ curl -fsSL https://gitlab.jeekkaaaa.com/root/bmc-panel/-/raw/main/deploy/install
 
 или из распакованного выпуска: `BMC_PANEL_TARBALL=bmc-panel-linux-amd64.tar.gz bash bmc-panel/install.sh`.
 
-Установщик ставит `ipmitool`, для экрана KVM — Java, Xvfb, x11vnc и xdotool (`BMC_PANEL_KVM=0` — без экрана),
+Установщик ставит `ipmitool`, для экрана KVM — Java, Xvfb, x11vnc и xdotool (`BMC_PANEL_KVM=0` — без экрана;
+на RHEL-подобных системах для них подключается EPEL, а в Fedora без Java 21 берётся более новая — экран KVM проверялся на Java 21),
 кладёт панель в `/opt/bmc-panel`, данные — в `/var/lib/bmc-panel`, настройки — в `/etc/bmc-panel.env`,
-включает службу `bmc-panel`. Сети для поиска BMC берутся из адресов машины (`BMC_PANEL_SUBNETS` — задать свои).
+включает службу `bmc-panel` и открывает порт в firewalld или ufw, если они включены. Сети для поиска BMC берутся из адресов машины (`BMC_PANEL_SUBNETS` — задать свои).
 
 ## После установки
 

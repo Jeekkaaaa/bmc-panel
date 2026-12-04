@@ -38,7 +38,7 @@ HTTP + JSON, всё под `/api`. Вход — cookie `bmcpanel_session` (HttpO
 
 ```json
 {
-  "bmc": {"host": "10.0.0.107", "reachable": true, "lastOk": "2026-12-04T11:40:00Z", "error": "", "fake": false},
+  "bmc": {"host": "192.0.2.107", "reachable": true, "lastOk": "2026-12-04T11:40:00Z", "error": "", "fake": false},
   "power": "on",
   "chassis": {"powerOn": true, "policy": "always-on", "lastEvent": "command", "intrusion": false,
               "driveFault": false, "fanFault": true, "powerFault": false, "powerOnHours": 56716},
@@ -131,7 +131,7 @@ HTTP + JSON, всё под `/api`. Вход — cookie `bmcpanel_session` (HttpO
 
 `PUT /api/network/lan` — `{"source": "static", "ip": "…", "mask": "…", "gateway": "…", "vlan": 0, "confirm": "yes"}`. Панель запоминает старые настройки и ищет BMC по новым; если смену не подтвердить за 2 минуты, возвращает старые. Пока смена не закрыта, вторая — 409.
 
-`GET /api/network/lan/change` → `null` или `{"state": "waiting", "old": {…}, "new": {…}, "host": "10.0.0.50", "deadline": "…", "message": ""}`. `state`: `checking` — ищем BMC по новым настройкам, `waiting` — найден, ждём подтверждения, `reverting` — возвращаем старые, `confirmed`, `reverted`, `failed` — вернуть не получилось (BMC не найден по новым настройкам: ipmitool ходит на текущий адрес BMC, вернуть нечем).
+`GET /api/network/lan/change` → `null` или `{"state": "waiting", "old": {…}, "new": {…}, "host": "192.0.2.50", "deadline": "…", "message": ""}`. `state`: `checking` — ищем BMC по новым настройкам, `waiting` — найден, ждём подтверждения, `reverting` — возвращаем старые, `confirmed`, `reverted`, `failed` — вернуть не получилось (BMC не найден по новым настройкам: ipmitool ходит на текущий адрес BMC, вернуть нечем).
 `POST /api/network/lan/confirm` — оставить новые; только в `waiting`, иначе 409.
 `POST /api/network/lan/revert` — вернуть старые сейчас.
 
@@ -152,9 +152,9 @@ HTTP + JSON, всё под `/api`. Вход — cookie `bmcpanel_session` (HttpO
 
 ## BMC
 
-`GET /api/bmc/log?fresh=1` → `{"items": [{"time": "…", "channel": "веб", "action": "вход", "ip": "10.0.0.222", "user": "bmcadmin", "severity": "ok", "raw": "…"}], "syncedAt": "…", "error": ""}`. Журнал входов (`getauditlog.asp` веба BMC). BMC держит его в памяти и стирает при перезапуске, поэтому панель забирает его раз в 15 минут и перед `POST /api/bmc/reset` и копит в таблице `bmc_log`; отдаются последние 500. `channel`: веб, SSH, IPMI, KVM; `action`: вход, выход, сеанс истёк, неудачный вход (`severity: warn`). `fresh` — забрать у BMC сейчас; если не вышло, `error` с причиной, а записи — сохранённые.
+`GET /api/bmc/log?fresh=1` → `{"items": [{"time": "…", "channel": "веб", "action": "вход", "ip": "192.0.2.222", "user": "bmcadmin", "severity": "ok", "raw": "…"}], "syncedAt": "…", "error": ""}`. Журнал входов (`getauditlog.asp` веба BMC). BMC держит его в памяти и стирает при перезапуске, поэтому панель забирает его раз в 15 минут и перед `POST /api/bmc/reset` и копит в таблице `bmc_log`; отдаются последние 500. `channel`: веб, SSH, IPMI, KVM; `action`: вход, выход, сеанс истёк, неудачный вход (`severity: warn`). `fresh` — забрать у BMC сейчас; если не вышло, `error` с причиной, а записи — сохранённые.
 
-`POST /api/bmc/discover` — найти BMC: проверить сохранённый адрес, при неудаче перебрать подсети. Ответ `{"host": "10.0.0.107"}`; 502 с текстом, если не нашёлся; на заглушке 409.
+`POST /api/bmc/discover` — найти BMC: проверить сохранённый адрес, при неудаче перебрать подсети. Ответ `{"host": "192.0.2.107"}`; 502 с текстом, если не нашёлся; на заглушке 409.
 `POST /api/bmc/reset` — `{"confirm": "yes"}`. Перезапуск контроллера, сервер работает дальше; панель теряет связь на 1–2 минуты.
 
 ## Копии настроек BMC

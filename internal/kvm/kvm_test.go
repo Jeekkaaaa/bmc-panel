@@ -24,13 +24,13 @@ func TestParseJNLP(t *testing.T) {
 	if l.MainClass != "" {
 		t.Errorf("main-class %q", l.MainClass)
 	}
-	if !slices.Equal(l.Jars, []string{"https://10.0.0.107:443/Java/release/JViewer.jar", "https://10.0.0.107:443/Java/release/JViewer-SOC.jar"}) {
+	if !slices.Equal(l.Jars, []string{"https://192.0.2.107:443/Java/release/JViewer.jar", "https://192.0.2.107:443/Java/release/JViewer-SOC.jar"}) {
 		t.Errorf("jars %v", l.Jars)
 	}
-	if !slices.Equal(l.Native, []string{"https://10.0.0.107:443/Java/release/Linux_x86_64.jar"}) {
+	if !slices.Equal(l.Native, []string{"https://192.0.2.107:443/Java/release/Linux_x86_64.jar"}) {
 		t.Errorf("native %v", l.Native)
 	}
-	if len(l.Args) < 10 || l.Args[3] != "10.0.0.107" || l.Args[9] != "7582" {
+	if len(l.Args) < 10 || l.Args[3] != "192.0.2.107" || l.Args[9] != "7582" {
 		t.Errorf("args %v", l.Args)
 	}
 }
@@ -129,8 +129,8 @@ func TestClipFor(t *testing.T) {
 
 func TestParseFPS(t *testing.T) {
 	cases := map[string]int{
-		"JViewer [10.0.0.107] - 12 fps": 12,
-		"JViewer [10.0.0.107] - 0 fps":  0,
+		"JViewer [192.0.2.107] - 12 fps": 12,
+		"JViewer [192.0.2.107] - 0 fps":  0,
 		"JViewer [null] - 0 fps":        0,
 		"xclock":                        -1,
 	}

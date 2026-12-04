@@ -4,7 +4,7 @@
 #
 # Переменные (все необязательны):
 #   CTID, CT_HOSTNAME, CT_STORAGE, CT_DISK (ГБ), CT_CORES, CT_MEMORY (МБ),
-#   CT_BRIDGE, CT_IP (dhcp или 10.0.0.50/24), CT_GW, CT_VLAN, CT_TEMPLATE_STORAGE
+#   CT_BRIDGE, CT_IP (dhcp или 192.0.2.50/24), CT_GW, CT_VLAN, CT_TEMPLATE_STORAGE
 #   и переменные install.sh: BMC_PANEL_SUBNETS, BMC_PANEL_KVM, BMC_PANEL_PORT, BMC_PANEL_REPO
 set -euo pipefail
 
@@ -42,7 +42,7 @@ ask CT_DISK "Диск, ГБ" 8
 ask CT_CORES "Ядер" 2
 ask CT_MEMORY "Память, МБ" 1024
 ask CT_BRIDGE "Сетевой мост" vmbr0
-ask CT_IP "Адрес (dhcp или 10.0.0.50/24)" dhcp
+ask CT_IP "Адрес (dhcp или 192.0.2.50/24)" dhcp
 if [ "$CT_IP" != dhcp ]; then ask CT_GW "Шлюз" ""; fi
 ask CT_VLAN "VLAN (пусто — без VLAN)" ""
 ask CT_TEMPLATE_STORAGE "Хранилище шаблонов" local

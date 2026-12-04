@@ -76,7 +76,7 @@ func (s *Stack) SetChrome(on bool) {
 	}
 }
 
-// fpsRe — счётчик кадров в заголовке окна JViewer: «JViewer [10.0.0.107] - 12 fps».
+// fpsRe — счётчик кадров в заголовке окна JViewer: «JViewer [192.0.2.107] - 12 fps».
 var fpsRe = regexp.MustCompile(`- (\d+) fps`)
 
 // parseFPS достаёт кадры в секунду из заголовка; -1 — в заголовке их нет.

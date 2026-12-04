@@ -3,7 +3,7 @@ import { isIPv4, isNetmask } from "./ipv4";
 
 describe("адреса IPv4", () => {
   it("принимает и отвергает адреса", () => {
-    expect(isIPv4("10.0.0.107")).toBe(true);
+    expect(isIPv4("192.0.2.107")).toBe(true);
     expect(isIPv4("256.0.0.1")).toBe(false);
     expect(isIPv4("10.0.0")).toBe(false);
   });

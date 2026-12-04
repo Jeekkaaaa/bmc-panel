@@ -188,11 +188,11 @@ func (c *Client) AuditLog(ctx context.Context) ([]string, error) {
 		return now.Add(-ago).Format("Jan _2 15:04:05") + " AB12CD34 lighttpd[4956]: [4956 INFO]" + msg
 	}
 	return []string{
-		line(55*time.Minute, "https Login from IP:10.0.0.92 user:bmcadmin"),
-		line(50*time.Minute, "HTTPS logout from IP:10.0.0.92 user:bmcadmin"),
-		line(30*time.Minute, "https Login Failed from IP:10.0.0.92 user:admin"),
-		line(20*time.Minute, "sshd Login from IP:10.0.0.222 user:bmcadmin"),
-		line(10*time.Minute, "SSHD session timeout from IP:10.0.0.222 user:bmcadmin"),
+		line(55*time.Minute, "https Login from IP:192.0.2.92 user:bmcadmin"),
+		line(50*time.Minute, "HTTPS logout from IP:192.0.2.92 user:bmcadmin"),
+		line(30*time.Minute, "https Login Failed from IP:192.0.2.92 user:admin"),
+		line(20*time.Minute, "sshd Login from IP:192.0.2.222 user:bmcadmin"),
+		line(10*time.Minute, "SSHD session timeout from IP:192.0.2.222 user:bmcadmin"),
 	}, nil
 }
 

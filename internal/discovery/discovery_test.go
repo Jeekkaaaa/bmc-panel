@@ -9,11 +9,11 @@ import (
 )
 
 func TestHosts(t *testing.T) {
-	h, err := hosts("10.0.0.0/24")
-	if err != nil || len(h) != 254 || h[0] != "10.0.0.1" || h[253] != "10.0.0.254" {
+	h, err := hosts("192.0.2.0/24")
+	if err != nil || len(h) != 254 || h[0] != "192.0.2.1" || h[253] != "192.0.2.254" {
 		t.Fatalf("%d %v", len(h), err)
 	}
-	if _, err := hosts("10.0.0.0/16"); err == nil {
+	if _, err := hosts("192.0.0.0/16"); err == nil {
 		t.Fatal("/16 сканировать нельзя")
 	}
 }
@@ -30,13 +30,13 @@ func TestFinderKnownFirst(t *testing.T) {
 	calls := 0
 	f := Finder{Subnets: []string{"127.0.0.0/30"}, Timeout: 50 * time.Millisecond, Verify: func(ctx context.Context, h string) error {
 		calls++
-		if h == "10.0.0.107" {
+		if h == "192.0.2.107" {
 			return nil
 		}
 		return errors.New("не наш")
 	}}
-	h, err := f.Find(context.Background(), "10.0.0.107")
-	if err != nil || h != "10.0.0.107" || calls != 1 {
+	h, err := f.Find(context.Background(), "192.0.2.107")
+	if err != nil || h != "192.0.2.107" || calls != 1 {
 		t.Fatalf("%q %v %d", h, err, calls)
 	}
 	if _, err := f.Find(context.Background(), "192.0.2.1"); err == nil {

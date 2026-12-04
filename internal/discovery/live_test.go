@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// Живой скан по сети: BMC_SCAN_LIVE=10.0.0.0/24 go test -run Live ./internal/discovery
+// Живой скан по сети: BMC_SCAN_LIVE=192.0.2.0/24 go test -run Live ./internal/discovery
 func TestLiveScan(t *testing.T) {
 	cidr := os.Getenv("BMC_SCAN_LIVE")
 	if cidr == "" {

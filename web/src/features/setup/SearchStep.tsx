@@ -117,7 +117,7 @@ export function SearchStep({ subnets, picked, onPick }: Props) {
           onSubmit={(e) => { e.preventDefault(); if (isIPv4(manual)) onPick({ ip: manual.trim() }); }}
         >
           <Field label="Нет в списке? Адрес вручную">
-            <input className="mono" placeholder="10.0.0.107" value={manual} onChange={(e) => setManual(e.target.value)} />
+            <input className="mono" placeholder="192.168.1.20" value={manual} onChange={(e) => setManual(e.target.value)} />
           </Field>
           <Button type="submit" disabled={!isIPv4(manual)}>Дальше с этим адресом</Button>
         </form>

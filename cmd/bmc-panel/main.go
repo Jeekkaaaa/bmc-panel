@@ -48,7 +48,7 @@ var version = "dev"
 var errRestart = errors.New("перезапуск")
 
 // defaultUpdateURL — откуда брать выпуски; UPDATE_URL=off выключает обновления из панели.
-const defaultUpdateURL = "https://gitlab.jeekkaaaa.com/api/v4/projects/root%2Fbmc-panel"
+const defaultUpdateURL = "https://api.github.com/repos/Jeekkaaaa/bmc-panel"
 
 func main() {
 	if len(os.Args) > 1 {

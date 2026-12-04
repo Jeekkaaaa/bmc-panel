@@ -8,7 +8,7 @@
 #   и переменные install.sh: BMC_PANEL_SUBNETS, BMC_PANEL_KVM, BMC_PANEL_PORT, BMC_PANEL_REPO
 set -euo pipefail
 
-REPO=${BMC_PANEL_REPO:-https://gitlab.jeekkaaaa.com/root/bmc-panel}
+REPO=${BMC_PANEL_REPO:-https://github.com/Jeekkaaaa/bmc-panel}
 here=$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || echo .)
 
 say() { printf '\n\033[1;32m==>\033[0m %s\n' "$*"; }
@@ -83,7 +83,11 @@ trap 'rm -rf "$tmp"' EXIT
 if [ -f "$here/install.sh" ]; then
 	cp "$here/install.sh" "$tmp/install.sh"
 else
-	curl -fsSL "$REPO/-/raw/main/deploy/install/install.sh" -o "$tmp/install.sh" || die "не скачался install.sh"
+	case $REPO in
+	https://github.com/*) raw="https://raw.githubusercontent.com/${REPO#https://github.com/}/main" ;;
+	*) raw="$REPO/-/raw/main" ;;
+	esac
+	curl -fsSL "$raw/deploy/install/install.sh" -o "$tmp/install.sh" || die "не скачался install.sh"
 fi
 pct push "$CTID" "$tmp/install.sh" /root/bmc-panel-install.sh --perms 700
 

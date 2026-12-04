@@ -10,7 +10,7 @@
 скачает шаблон Debian, создаст непривилегированный контейнер (2 ядра, 1 ГБ, 8 ГБ диска) и поставит в него панель.
 
 ```bash
-bash -c "$(curl -fsSL https://gitlab.jeekkaaaa.com/root/bmc-panel/-/raw/main/deploy/install/proxmox-lxc.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/Jeekkaaaa/bmc-panel/main/deploy/install/proxmox-lxc.sh)"
 ```
 
 Из скачанного выпуска — то же без интернета для самой панели:
@@ -31,7 +31,7 @@ tar -xzf bmc-panel-linux-amd64.tar.gz && bash bmc-panel/proxmox-lxc.sh
 (AlmaLinux, RHEL, Linux Mint и так далее). Пакеты ставятся через apt, dnf или pacman, смотря что есть в системе.
 
 ```bash
-curl -fsSL https://gitlab.jeekkaaaa.com/root/bmc-panel/-/raw/main/deploy/install/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Jeekkaaaa/bmc-panel/main/deploy/install/install.sh | bash
 ```
 
 или из распакованного выпуска: `BMC_PANEL_TARBALL=bmc-panel-linux-amd64.tar.gz bash bmc-panel/install.sh`.
@@ -52,5 +52,6 @@ curl -fsSL https://gitlab.jeekkaaaa.com/root/bmc-panel/-/raw/main/deploy/install
 
 ## Выпуск (для разработчика)
 
-`scripts/release.sh v1.2.3` собирает архив и выкладывает выпуск в GitLab; `--local` — только архив в `dist/`.
+`scripts/release.sh v1.2.3` собирает архив и выкладывает выпуск в GitLab и на GitHub; `--local` — только архив в `dist/`.
+Разработка идёт в GitLab, GitHub — его зеркало: ветка main и теги приходят туда сами.
 Установщик качает архив по постоянной ссылке последнего выпуска, поэтому новых действий после выпуска не нужно.

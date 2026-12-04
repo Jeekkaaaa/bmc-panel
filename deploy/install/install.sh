@@ -5,13 +5,13 @@
 #
 # Переменные (все необязательны):
 #   BMC_PANEL_TARBALL  готовый архив выпуска; пусто — скачать последний выпуск
-#   BMC_PANEL_REPO     адрес репозитория, откуда качать выпуск
+#   BMC_PANEL_REPO     адрес репозитория на GitHub или GitLab, откуда качать выпуск
 #   BMC_PANEL_PORT     порт панели, по умолчанию 8095
 #   BMC_PANEL_SUBNETS  где искать BMC, через запятую; пусто — сети этой машины
 #   BMC_PANEL_KVM      1 — ставить экран KVM (Java, Xvfb, x11vnc), 0 — без него
 set -euo pipefail
 
-REPO=${BMC_PANEL_REPO:-https://gitlab.jeekkaaaa.com/root/bmc-panel}
+REPO=${BMC_PANEL_REPO:-https://github.com/Jeekkaaaa/bmc-panel}
 TARBALL=${BMC_PANEL_TARBALL:-}
 PORT=${BMC_PANEL_PORT:-8095}
 SUBNETS=${BMC_PANEL_SUBNETS:-}
@@ -103,7 +103,10 @@ esac
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 if [ -z "$TARBALL" ]; then
-	url="$REPO/-/releases/permalink/latest/downloads/$ASSET"
+	case $REPO in
+	https://github.com/*) url="$REPO/releases/latest/download/$ASSET" ;;
+	*) url="$REPO/-/releases/permalink/latest/downloads/$ASSET" ;;
+	esac
 	say "Скачиваю последний выпуск"
 	curl -fsSL "$url" -o "$tmp/$ASSET" || die "не скачался $url"
 	if curl -fsSL "$url.sha256" -o "$tmp/$ASSET.sha256" 2>/dev/null; then

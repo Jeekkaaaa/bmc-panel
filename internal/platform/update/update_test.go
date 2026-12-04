@@ -47,14 +47,14 @@ func tarball(t *testing.T, body string) []byte {
 	return buf.Bytes()
 }
 
-func TestLatestAndDownload(t *testing.T) {
+func TestLatestAndDownloadGitLab(t *testing.T) {
 	arc := tarball(t, "новая панель")
 	sum := sha256.Sum256(arc)
 	badSum := false
 	var srv *httptest.Server
 	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case "/releases":
+		case "/api/v4/projects/1/releases":
 			fmt.Fprintf(w, `[{"tag_name":"v0.3.0","upcoming_release":true},
 			  {"tag_name":"v0.2.0","description":"Что нового","released_at":"2026-12-05T10:00:00Z","_links":{"self":"%[1]s/r"},
 			   "assets":{"links":[{"name":"%[2]s","url":"%[1]s/a"},{"name":"%[2]s.sha256","url":"%[1]s/s"}]}}]`, srv.URL, Asset)
@@ -69,7 +69,7 @@ func TestLatestAndDownload(t *testing.T) {
 		}
 	}))
 	defer srv.Close()
-	s := Source{API: srv.URL}
+	s := Source{API: srv.URL + "/api/v4/projects/1"}
 	rel, err := s.Latest(context.Background())
 	if err != nil || rel.Version != "v0.2.0" || rel.Notes != "Что нового" {
 		t.Fatalf("Latest: %+v %v", rel, err)
@@ -86,5 +86,39 @@ func TestLatestAndDownload(t *testing.T) {
 	badSum = true
 	if _, err := s.Download(context.Background(), rel, dir, nil); err == nil {
 		t.Fatal("архив с чужой суммой ставить нельзя")
+	}
+}
+
+func TestLatestGitHub(t *testing.T) {
+	arc := tarball(t, "с гитхаба")
+	sum := sha256.Sum256(arc)
+	var srv *httptest.Server
+	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/repos/o/bmc-panel/releases":
+			if r.Header.Get("Accept") != "application/vnd.github+json" {
+				t.Errorf("Accept: %q", r.Header.Get("Accept"))
+			}
+			fmt.Fprintf(w, `[{"tag_name":"v0.4.0","draft":true},{"tag_name":"v0.3.1","prerelease":true},
+			  {"tag_name":"v0.3.0","body":"Что нового","published_at":"2026-12-05T10:00:00Z","html_url":"%[1]s/r",
+			   "assets":[{"name":"%[2]s","browser_download_url":"%[1]s/a"},{"name":"%[2]s.sha256","browser_download_url":"%[1]s/s"}]}]`, srv.URL, Asset)
+		case "/a":
+			_, _ = w.Write(arc)
+		case "/s":
+			fmt.Fprintf(w, "%s  %s\n", hex.EncodeToString(sum[:]), Asset)
+		}
+	}))
+	defer srv.Close()
+	s := Source{API: srv.URL + "/repos/o/bmc-panel"}
+	rel, err := s.Latest(context.Background())
+	if err != nil || rel.Version != "v0.3.0" || rel.Notes != "Что нового" || rel.URL != srv.URL+"/r" {
+		t.Fatalf("Latest: %+v %v", rel, err)
+	}
+	p, err := s.Download(context.Background(), rel, t.TempDir(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(p); string(b) != "с гитхаба" {
+		t.Fatalf("распаковано не то: %q", b)
 	}
 }

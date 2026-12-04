@@ -26,7 +26,7 @@
 На хосте Proxmox VE одна команда создаёт контейнер и ставит панель, дальше всё настраивает мастер в браузере:
 
 ```bash
-bash -c "$(curl -fsSL https://gitlab.jeekkaaaa.com/root/bmc-panel/-/raw/main/deploy/install/proxmox-lxc.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/Jeekkaaaa/bmc-panel/main/deploy/install/proxmox-lxc.sh)"
 ```
 
 Подробно, в том числе установка в готовый Linux (Debian, Ubuntu, Fedora, Rocky, Arch) и обновление, — [deploy/install/README.md](deploy/install/README.md).
@@ -83,7 +83,7 @@ cd web && pnpm lint && pnpm test && pnpm build
 | `KVM` | `1` (по умолчанию) — экран KVM включён; нужны `Xvfb`, `x11vnc`, `xdotool` и Java с поддержкой окон (`openjdk-21-jre`, не headless) |
 | `KVM_JAVA` | путь к java для JViewer, по умолчанию `java` |
 | `KVM_DISPLAY`, `KVM_VNC_PORT` | номер виртуального экрана (77) и порт VNC на 127.0.0.1 (5977) |
-| `UPDATE_URL` | откуда панель берёт свои выпуски (API проекта GitLab); `off` — не проверять и не обновляться из панели |
+| `UPDATE_URL` | откуда панель берёт свои выпуски: по умолчанию `https://api.github.com/repos/Jeekkaaaa/bmc-panel`, подойдёт и API проекта GitLab (`https://gitlab.example.com/api/v4/projects/группа%2Fbmc-panel`); `off` — не проверять и не обновляться из панели |
 | `BMC_FAKE=1` | заглушка вместо BMC; `BMC_FAKE_DEMO=1` — без пометок «заглушка», для снимков экрана |
 | `BMC_LAN_CHANNEL` | IPMI-канал выделенного порта, по умолчанию 4 |
 | `PANEL_USER` | имя для входа, по умолчанию `admin` |
@@ -113,7 +113,7 @@ cd web && pnpm lint && pnpm test && pnpm build
 | [CHANGELOG.md](CHANGELOG.md) | изменения |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | правила разработки |
 
-Задачи и доска: https://gitlab.jeekkaaaa.com/root/bmc-panel/-/boards
+Разработка, задачи и доска — в GitLab: https://gitlab.jeekkaaaa.com/root/bmc-panel. Зеркало и выпуски — на GitHub: https://github.com/Jeekkaaaa/bmc-panel.
 
 ## Лицензия
 

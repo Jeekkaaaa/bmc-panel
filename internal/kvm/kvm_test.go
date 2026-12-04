@@ -131,8 +131,8 @@ func TestParseFPS(t *testing.T) {
 	cases := map[string]int{
 		"JViewer [192.0.2.107] - 12 fps": 12,
 		"JViewer [192.0.2.107] - 0 fps":  0,
-		"JViewer [null] - 0 fps":        0,
-		"xclock":                        -1,
+		"JViewer [null] - 0 fps":         0,
+		"xclock":                         -1,
 	}
 	for in, want := range cases {
 		if got := parseFPS(in); got != want {

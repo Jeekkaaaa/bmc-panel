@@ -33,8 +33,9 @@ type Release struct {
 	sumURL    string
 }
 
-// Source — выпуски в GitLab: API — адрес проекта, например
-// https://gitlab.example.com/api/v4/projects/root%2Fbmc-panel.
+// Source — откуда брать выпуски. API — адрес репозитория в API GitHub
+// (https://api.github.com/repos/owner/bmc-panel) или проекта GitLab
+// (https://gitlab.example.com/api/v4/projects/root%2Fbmc-panel).
 type Source struct {
 	API    string
 	Client *http.Client
@@ -53,6 +54,9 @@ func (s Source) get(ctx context.Context, url string) (*http.Response, error) {
 		return nil, err
 	}
 	req.Header.Set("User-Agent", "bmc-panel-updater")
+	if s.github() && strings.HasPrefix(url, s.API) {
+		req.Header.Set("Accept", "application/vnd.github+json")
+	}
 	resp, err := s.client().Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("нет связи с сервером выпусков: %w", err)
@@ -64,13 +68,44 @@ func (s Source) get(ctx context.Context, url string) (*http.Response, error) {
 	return resp, nil
 }
 
-// Latest — последний выпуск с архивом для Linux.
+// github — API GitHub; у GitLab в адресе всегда /api/v4/.
+func (s Source) github() bool { return !strings.Contains(s.API, "/api/v4/") }
+
+// Latest — последний выпуск с архивом для Linux и суммой SHA-256.
 func (s Source) Latest(ctx context.Context) (Release, error) {
 	resp, err := s.get(ctx, strings.TrimRight(s.API, "/")+"/releases?per_page=5")
 	if err != nil {
 		return Release{}, err
 	}
 	defer resp.Body.Close()
+	body := io.LimitReader(resp.Body, 1<<20)
+	var list []Release
+	if s.github() {
+		list, err = decodeGitHub(body)
+	} else {
+		list, err = decodeGitLab(body)
+	}
+	if err != nil {
+		return Release{}, fmt.Errorf("непонятный ответ сервера выпусков: %w", err)
+	}
+	for _, rel := range list {
+		if parse(rel.Version) != nil && rel.assetURL != "" && rel.sumURL != "" {
+			return rel, nil // выпуск без архива или без суммы не ставим
+		}
+	}
+	return Release{}, fmt.Errorf("выпусков с архивом для Linux нет")
+}
+
+func (r *Release) asset(name, url string) {
+	switch name {
+	case Asset:
+		r.assetURL = url
+	case Asset + ".sha256":
+		r.sumURL = url
+	}
+}
+
+func decodeGitLab(body io.Reader) ([]Release, error) {
 	var list []struct {
 		Tag      string    `json:"tag_name"`
 		Desc     string    `json:"description"`
@@ -86,28 +121,51 @@ func (s Source) Latest(ctx context.Context) (Release, error) {
 			} `json:"links"`
 		} `json:"assets"`
 	}
-	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&list); err != nil {
-		return Release{}, fmt.Errorf("непонятный ответ сервера выпусков: %w", err)
+	if err := json.NewDecoder(body).Decode(&list); err != nil {
+		return nil, err
 	}
+	out := []Release{}
 	for _, r := range list {
-		if r.Upcoming || parse(r.Tag) == nil {
+		if r.Upcoming {
 			continue
 		}
 		rel := Release{Version: r.Tag, Notes: strings.TrimSpace(r.Desc), Published: r.Released, URL: r.Links.Self}
 		for _, l := range r.Assets.Links {
-			switch l.Name {
-			case Asset:
-				rel.assetURL = l.URL
-			case Asset + ".sha256":
-				rel.sumURL = l.URL
-			}
+			rel.asset(l.Name, l.URL)
 		}
-		if rel.assetURL == "" || rel.sumURL == "" {
-			continue // выпуск без архива или без суммы не ставим
-		}
-		return rel, nil
+		out = append(out, rel)
 	}
-	return Release{}, fmt.Errorf("выпусков с архивом для Linux нет")
+	return out, nil
+}
+
+func decodeGitHub(body io.Reader) ([]Release, error) {
+	var list []struct {
+		Tag        string    `json:"tag_name"`
+		Body       string    `json:"body"`
+		Published  time.Time `json:"published_at"`
+		Draft      bool      `json:"draft"`
+		Prerelease bool      `json:"prerelease"`
+		HTML       string    `json:"html_url"`
+		Assets     []struct {
+			Name string `json:"name"`
+			URL  string `json:"browser_download_url"`
+		} `json:"assets"`
+	}
+	if err := json.NewDecoder(body).Decode(&list); err != nil {
+		return nil, err
+	}
+	out := []Release{}
+	for _, r := range list {
+		if r.Draft || r.Prerelease {
+			continue
+		}
+		rel := Release{Version: r.Tag, Notes: strings.TrimSpace(r.Body), Published: r.Published, URL: r.HTML}
+		for _, a := range r.Assets {
+			rel.asset(a.Name, a.URL)
+		}
+		out = append(out, rel)
+	}
+	return out, nil
 }
 
 // parse — «v1.2.3» → [1 2 3]; иное — nil.

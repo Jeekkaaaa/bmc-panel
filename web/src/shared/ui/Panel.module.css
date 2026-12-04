@@ -1,6 +1,7 @@
 .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); min-width: 0; }
-.head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); min-height: 41px; }
-.title { font-size: 13px; font-weight: 600; }
-.actions { display: flex; align-items: center; gap: 10px; font-weight: 400; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); min-height: 41px; }
+.title { font-size: 13px; font-weight: 600; white-space: nowrap; }
+/* Кнопки не сжимаются, а переносятся строкой ниже: на узком экране надписи не обрезаются. */
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px 10px; font-weight: 400; min-width: 0; }
 .padded { padding: 10px 14px; }
 .footer { padding: 10px 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }

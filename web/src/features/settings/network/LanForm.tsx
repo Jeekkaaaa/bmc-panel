@@ -10,9 +10,9 @@ import styles from "./Network.module.css";
 
 function validate(l: LanConfig): string | null {
   if (l.source !== "static") return null;
-  if (!isIPv4(l.ip)) return "Адрес IP: нужен вид 10.0.0.107";
+  if (!isIPv4(l.ip)) return "Адрес IP: нужен вид 192.168.1.20";
   if (!isNetmask(l.mask)) return "Маска подсети указана неверно";
-  if (l.gateway && !isIPv4(l.gateway)) return "Шлюз: нужен вид 10.0.0.1";
+  if (l.gateway && !isIPv4(l.gateway)) return "Шлюз: нужен вид 192.168.1.1";
   if (!Number.isInteger(l.vlan) || l.vlan < 0 || l.vlan > 4094) return "VLAN: число от 0 до 4094, 0 — выключен";
   return null;
 }

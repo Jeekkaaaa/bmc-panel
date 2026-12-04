@@ -17,7 +17,7 @@ func sampleBackup(ntp, lan string) []byte {
 }
 
 func TestParseBackup(t *testing.T) {
-	b, err := ParseBackup(sampleBackup("ok", "10.0.0.107"))
+	b, err := ParseBackup(sampleBackup("ok", "192.0.2.107"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,9 +33,9 @@ func TestParseBackup(t *testing.T) {
 }
 
 func TestBackupFingerprintIgnoresVolatile(t *testing.T) {
-	a, _ := ParseBackup(sampleBackup("ok", "10.0.0.107"))
-	b, _ := ParseBackup(sampleBackup("synced 3", "10.0.0.107"))
-	c, _ := ParseBackup(sampleBackup("ok", "10.0.0.108"))
+	a, _ := ParseBackup(sampleBackup("ok", "192.0.2.107"))
+	b, _ := ParseBackup(sampleBackup("synced 3", "192.0.2.107"))
+	c, _ := ParseBackup(sampleBackup("ok", "192.0.2.108"))
 	if a.Fingerprint != b.Fingerprint {
 		t.Fatal("состояние NTP не должно менять отпечаток")
 	}

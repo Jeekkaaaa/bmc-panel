@@ -18,7 +18,7 @@ type BMCLogin struct {
 	Raw      string    `json:"raw"`
 }
 
-// «Dec  4 22:24:30 AB12CD34 lighttpd[4956]: [4956 INFO]https Login from IP:10.0.0.222 user:bmcadmin»
+// «Dec  4 22:24:30 AB12CD34 lighttpd[4956]: [4956 INFO]https Login from IP:192.0.2.222 user:bmcadmin»
 var (
 	logHead = regexp.MustCompile(`^([A-Z][a-z]{2}) +(\d{1,2}) (\d{2}:\d{2}:\d{2}) \S+ [^:]+: (?:\[[^\]]*\])?\s*(.*)$`)
 	logBody = regexp.MustCompile(`^(\S+) (.+?) from IP:(\S+?)(?: user:(\S+))?$`)

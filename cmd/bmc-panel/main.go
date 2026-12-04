@@ -144,7 +144,7 @@ func run(log *slog.Logger) error {
 		opt.Host = func() string { return "заглушка" }
 		if os.Getenv("BMC_FAKE_DEMO") == "1" { // для снимков экрана: без пометок «заглушка»
 			opt.Demo = true
-			opt.Host = func() string { return "10.0.0.107" }
+			opt.Host = func() string { return "192.0.2.107" }
 		}
 		opt.Setup = &fakeSetup{cfg: cfg, creds: cr}
 	} else {

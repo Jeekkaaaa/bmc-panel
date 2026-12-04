@@ -15,7 +15,7 @@ describe("media", () => {
     expect(slotText({ ...slot, state: "error", code: 5 })).toBe("не подключился, код BMC 5");
   });
   it("адрес папки", () => {
-    expect(shareAddress("cifs", "192.168.0.142", "media")).toBe("//192.168.0.142/media");
-    expect(shareAddress("nfs", "10.0.0.5", "/srv/iso")).toBe("10.0.0.5:/srv/iso");
+    expect(shareAddress("cifs", "198.51.100.10", "media")).toBe("//198.51.100.10/media");
+    expect(shareAddress("nfs", "192.0.2.5", "/srv/iso")).toBe("192.0.2.5:/srv/iso");
   });
 });

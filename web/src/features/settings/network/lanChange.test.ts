@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { LanConfig } from "@/shared/api/types";
 import { isOpen, lanText, leftText } from "./lanChange";
 
-const lan = (p: Partial<LanConfig>): LanConfig => ({ channel: 4, source: "static", ip: "10.0.0.50", mask: "255.255.255.0", gateway: "", mac: "", vlan: 0, ...p });
+const lan = (p: Partial<LanConfig>): LanConfig => ({ channel: 4, source: "static", ip: "192.0.2.50", mask: "255.255.255.0", gateway: "", mac: "", vlan: 0, ...p });
 
 describe("смена сети", () => {
   it("остаток времени", () => {
@@ -17,6 +17,6 @@ describe("смена сети", () => {
   });
   it("описание настроек", () => {
     expect(lanText(lan({ source: "dhcp" }))).toBe("DHCP");
-    expect(lanText(lan({ vlan: 401 }))).toBe("10.0.0.50 / 255.255.255.0, VLAN 401");
+    expect(lanText(lan({ vlan: 401 }))).toBe("192.0.2.50 / 255.255.255.0, VLAN 401");
   });
 });

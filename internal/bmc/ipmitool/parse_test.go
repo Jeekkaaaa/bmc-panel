@@ -89,18 +89,18 @@ func TestParseBoot(t *testing.T) {
 
 func TestParseLan(t *testing.T) {
 	l := parseLan(sample(t, "lan_print_4.txt"), 4)
-	if l.Source != "dhcp" || l.IP != "10.0.0.107" || l.MAC != "00:00:5E:00:53:01" || l.Gateway != "10.0.0.1" || l.VLAN != 0 {
+	if l.Source != "dhcp" || l.IP != "192.0.2.107" || l.MAC != "00:00:5E:00:53:01" || l.Gateway != "192.0.2.1" || l.VLAN != 0 {
 		t.Fatalf("сеть: %+v", l)
 	}
-	if _, _, err := lanCommands(4, bmc.LanConfig{Source: "static", IP: "10.0.0.999", Mask: "255.255.255.0"}); err == nil {
+	if _, _, err := lanCommands(4, bmc.LanConfig{Source: "static", IP: "192.0.2.999", Mask: "255.255.255.0"}); err == nil {
 		t.Fatal("ждали ошибку адреса")
 	}
-	cmds, breaks, err := lanCommands(4, bmc.LanConfig{Source: "static", IP: "10.0.0.50", Mask: "255.255.255.0", Gateway: "10.0.0.1", VLAN: 401})
+	cmds, breaks, err := lanCommands(4, bmc.LanConfig{Source: "static", IP: "192.0.2.50", Mask: "255.255.255.0", Gateway: "192.0.2.1", VLAN: 401})
 	if err != nil || len(cmds) != 5 || breaks != 3 {
 		t.Fatalf("команды %v %d %v", cmds, breaks, err)
 	}
 	// адрес меняется последним: после него BMC на старом адресе уже не ответит
-	if last := cmds[len(cmds)-1]; last[3] != "ipaddr" || last[4] != "10.0.0.50" {
+	if last := cmds[len(cmds)-1]; last[3] != "ipaddr" || last[4] != "192.0.2.50" {
 		t.Fatalf("последняя команда %v", last)
 	}
 	if cmds, breaks, _ := lanCommands(4, bmc.LanConfig{Source: "dhcp"}); breaks != 0 || cmds[len(cmds)-1][4] != "dhcp" {

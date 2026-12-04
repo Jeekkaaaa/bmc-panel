@@ -25,10 +25,10 @@ func lanPanel(t *testing.T, found *atomic.Bool) (*Panel, *fake.Client) {
 	f := fake.New()
 	f.Delay = 0
 	opt := Options{
-		Host: func() string { return "10.0.0.107" },
+		Host: func() string { return "192.0.2.107" },
 		Rediscover: func(context.Context) (string, error) {
 			if found.Load() {
-				return "10.0.0.50", nil
+				return "192.0.2.50", nil
 			}
 			return "", errors.New("не найден")
 		},
@@ -54,7 +54,7 @@ func waitLan(t *testing.T, p *Panel, state string) *LanChange {
 	return nil
 }
 
-var newLan = bmc.LanConfig{Source: "static", IP: "10.0.0.50", Mask: "255.255.255.0", Gateway: "10.0.0.1"}
+var newLan = bmc.LanConfig{Source: "static", IP: "192.0.2.50", Mask: "255.255.255.0", Gateway: "192.0.2.1"}
 
 func TestLanConfirm(t *testing.T) {
 	var found atomic.Bool
@@ -67,7 +67,7 @@ func TestLanConfirm(t *testing.T) {
 		t.Fatal("вторая смена до подтверждения должна быть отклонена")
 	}
 	c := waitLan(t, p, LanWaiting)
-	if c.Host != "10.0.0.50" || c.Old.Source != "dhcp" {
+	if c.Host != "192.0.2.50" || c.Old.Source != "dhcp" {
 		t.Fatalf("смена: %+v", c)
 	}
 	if err := p.ConfirmLan("admin"); err != nil {

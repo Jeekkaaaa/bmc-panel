@@ -199,9 +199,9 @@ func (s *fakeSetup) Scan(ctx context.Context, progress func(done, total int), fo
 		progress(min(i, total), total)
 		switch i {
 		case 104:
-			found(app.SetupCandidate{IP: "10.0.0.107", Title: "Megarac SP", Vendor: "AMI MegaRAC", Web: true, KVM: true, MS: 2})
+			found(app.SetupCandidate{IP: "192.0.2.107", Title: "Megarac SP", Vendor: "AMI MegaRAC", Web: true, KVM: true, MS: 2})
 		case 248:
-			found(app.SetupCandidate{IP: "10.0.0.61", Title: "заглушка", Vendor: "Supermicro", Web: true, MS: 5})
+			found(app.SetupCandidate{IP: "192.0.2.61", Title: "заглушка", Vendor: "Supermicro", Web: true, MS: 5})
 		}
 	}
 	progress(total, total)

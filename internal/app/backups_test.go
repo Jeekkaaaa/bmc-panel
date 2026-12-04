@@ -22,7 +22,7 @@ func backupPanel(t *testing.T) (*Panel, *fake.Client) {
 	t.Cleanup(func() { st.Close() })
 	f := fake.New()
 	f.Delay = 0
-	opt := Options{Host: func() string { return "10.0.0.107" }}
+	opt := Options{Host: func() string { return "192.0.2.107" }}
 	return New(f, st, opt, slog.New(slog.NewTextHandler(io.Discard, nil))), f
 }
 
@@ -50,7 +50,7 @@ func TestConfigBackupAndDiff(t *testing.T) {
 		t.Fatalf("первая копия: %+v", first)
 	}
 	// смена сети на «BMC» должна попасть в следующую копию как изменение
-	if err := f.SetLan(context.Background(), bmc.LanConfig{Channel: 4, Source: "static", IP: "10.0.0.50", Mask: "255.255.255.0", Gateway: "10.0.0.1"}); err != nil {
+	if err := f.SetLan(context.Background(), bmc.LanConfig{Channel: 4, Source: "static", IP: "192.0.2.50", Mask: "255.255.255.0", Gateway: "192.0.2.1"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := p.StartConfigBackup("admin"); err != nil {

@@ -34,7 +34,7 @@ func New() *Client {
 		start:   time.Now(),
 		chassis: bmc.Chassis{PowerOn: true, Policy: "always-on", LastEvent: "command", FanFault: true, PowerOnHours: 56716},
 		boot:    bmc.BootConfig{Device: bmc.BootNone},
-		lan:     bmc.LanConfig{Channel: 4, Source: "dhcp", IP: "10.0.0.107", Mask: "255.255.255.0", Gateway: "10.0.0.1", MAC: "00:00:5E:00:53:01"},
+		lan:     bmc.LanConfig{Channel: 4, Source: "dhcp", IP: "192.0.2.107", Mask: "255.255.255.0", Gateway: "192.0.2.1", MAC: "00:00:5E:00:53:01"},
 		ntp:     bmc.NTP{Enabled: true, Server1: "192.168.0.1", Server2: "192.168.0.1"},
 		thresh:  map[string]bmc.Thresholds{},
 		Delay:   150 * time.Millisecond,

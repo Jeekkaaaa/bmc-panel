@@ -22,9 +22,9 @@ func TestCheckPanelPassword(t *testing.T) {
 }
 
 func TestSortCandidates(t *testing.T) {
-	c := []SetupCandidate{{IP: "10.0.0.9"}, {IP: "10.0.0.107", Vendor: "AMI MegaRAC"}, {IP: "10.0.0.10"}}
+	c := []SetupCandidate{{IP: "192.0.2.9"}, {IP: "192.0.2.107", Vendor: "AMI MegaRAC"}, {IP: "192.0.2.10"}}
 	sortCandidates(c)
-	if c[0].IP != "10.0.0.107" {
+	if c[0].IP != "192.0.2.107" {
 		t.Fatalf("опознанный BMC должен быть первым: %+v", c)
 	}
 }

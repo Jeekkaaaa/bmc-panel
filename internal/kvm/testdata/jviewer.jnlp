@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<jnlp spec="1.0+" codebase="https://10.0.0.107:443/Java">
+<jnlp spec="1.0+" codebase="https://192.0.2.107:443/Java">
      <information>
         <title>JViewer</title>
         <vendor>American Megatrends, Inc.</vendor>
@@ -58,7 +58,7 @@
        <argument>-apptype</argument>
 <argument>JViewer</argument>
 <argument>-hostname</argument>
-<argument>10.0.0.107</argument>
+<argument>192.0.2.107</argument>
 <argument>-kvmtoken</argument>
 <argument>TOKEN</argument>
 <argument>-kvmsecure</argument>

@@ -29,7 +29,7 @@
 bash -c "$(curl -fsSL https://gitlab.jeekkaaaa.com/root/bmc-panel/-/raw/main/deploy/install/proxmox-lxc.sh)"
 ```
 
-Подробно, в том числе установка в готовый Debian и обновление, — [deploy/install/README.md](deploy/install/README.md).
+Подробно, в том числе установка в готовый Linux (Debian, Ubuntu, Fedora, Rocky, Arch) и обновление, — [deploy/install/README.md](deploy/install/README.md).
 
 ## Что умеет
 

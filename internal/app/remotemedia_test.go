@@ -10,7 +10,7 @@ import (
 
 func TestRemoteMediaFlow(t *testing.T) {
 	p, _ := backupPanel(t)
-	p.opt.PanelShare = bmc.MediaShare{Enabled: true, Type: "cifs", Server: "192.168.0.142", Path: "/media", User: "bmcmedia", Password: "p"}
+	p.opt.PanelShare = bmc.MediaShare{Enabled: true, Type: "cifs", Server: "198.51.100.10", Path: "/media", User: "bmcmedia", Password: "p"}
 	ctx := context.Background()
 	v, err := p.RemoteMedia(ctx)
 	if err != nil || v.Share.Enabled || v.PanelShare == nil || v.PanelShare.Password != "" {
@@ -41,7 +41,7 @@ func TestRemoteMediaFlow(t *testing.T) {
 		t.Fatal(err)
 	}
 	// папку панели можно пересохранить без пароля
-	if err := p.SetMediaShare(ctx, "admin", bmc.MediaShare{Enabled: true, Type: "cifs", Server: "192.168.0.142", Path: "/media", User: "bmcmedia"}); err != nil {
+	if err := p.SetMediaShare(ctx, "admin", bmc.MediaShare{Enabled: true, Type: "cifs", Server: "198.51.100.10", Path: "/media", User: "bmcmedia"}); err != nil {
 		t.Fatal(err)
 	}
 	var in ErrInput

@@ -47,7 +47,7 @@ export function UpdatePage() {
 
   return (
     <>
-      <PageHeader path="Обслуживание / Обновление панели" title="Обновление панели" />
+      <PageHeader path="Панель / Обновление" title="Обновление" />
       <DataState loading={info.loading} error={restarting ? null : info.error} hasData={!!u} />
       {u && (
         <Panel

@@ -27,8 +27,8 @@ export function DashboardPage() {
   return (
     <>
       <PageHeader
-        path="Система / Панель"
-        title="Панель"
+        path="Сервер / Обзор"
+        title="Обзор"
         actions={<ToggleGroup label="Период графиков" value={period} options={PERIODS} onChange={setPeriod} />}
       />
       <HealthGrid items={state?.health} />

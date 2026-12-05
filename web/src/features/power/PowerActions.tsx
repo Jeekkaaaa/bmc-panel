@@ -4,7 +4,7 @@ import { PowerDialog } from "./PowerDialog";
 import { usePowerController } from "./usePowerController";
 import styles from "./PowerActions.module.css";
 
-/** Блок действий с питанием (тот же набор, что в меню, для страницы «Питание и напряжения»). */
+/** Блок действий с питанием (тот же набор, что в меню, для страницы «Питание»). */
 export function PowerActions() {
   const c = usePowerController();
   return (

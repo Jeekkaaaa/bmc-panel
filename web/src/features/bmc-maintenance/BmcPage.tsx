@@ -6,7 +6,7 @@ import { DiscoverPanel } from "./DiscoverPanel";
 export function BmcPage() {
   return (
     <>
-      <PageHeader path="Обслуживание / BMC" title="BMC: маяк, перезапуск, адрес" />
+      <PageHeader path="BMC / Маяк и перезапуск" title="Маяк и перезапуск" />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: 14, alignItems: "start" }}>
         <BeaconPanel />
         <ResetBmcPanel />

@@ -75,6 +75,10 @@ func Open(dir string) (*Store, error) {
 		db.Close()
 		return nil, err
 	}
+	if err := migrateSessions(db); err != nil {
+		db.Close()
+		return nil, err
+	}
 	return &Store{db: db}, nil
 }
 
@@ -91,5 +95,10 @@ func (s *Store) Get(k string) (string, error) {
 
 func (s *Store) Set(k, v string) error {
 	_, err := s.db.Exec(`INSERT INTO kv(k, v) VALUES(?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v`, k, v)
+	return err
+}
+
+func (s *Store) Delete(k string) error {
+	_, err := s.db.Exec(`DELETE FROM kv WHERE k = ?`, k)
 	return err
 }

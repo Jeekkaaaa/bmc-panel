@@ -4,3 +4,5 @@
 .dim { opacity: 0.8; }
 .fake { font-size: 11px; color: var(--muted); border: 1px solid var(--head-border); border-radius: var(--radius); padding: 1px 6px; }
 .spacer { flex: 1; }
+.user { color: var(--head-text); text-decoration: none; border: 1px solid var(--head-border); border-radius: var(--radius); padding: 5px 10px; font-size: 13px; }
+.user:hover { background: var(--bg); }

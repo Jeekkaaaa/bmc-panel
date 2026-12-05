@@ -34,7 +34,7 @@ func TestStore(t *testing.T) {
 	if !h["System Fan2"] {
 		t.Fatal("скрытый датчик")
 	}
-	_ = s.AddSession("x", "admin", now.Add(time.Hour))
+	_ = s.AddSession("x", "admin", now.Add(time.Hour), "192.0.2.1", "test")
 	if u, _ := s.SessionUser("x"); u != "admin" {
 		t.Fatal("сессия")
 	}

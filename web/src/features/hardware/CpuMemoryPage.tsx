@@ -11,7 +11,7 @@ export function CpuMemoryPage() {
   const temp = (socket: number) => sensors.data?.find((s) => s.name === `CPU${socket} Temp`);
   return (
     <>
-      <PageHeader path="Система / Процессоры и память" title="Процессоры и память" actions={<InventoryRefresh readAt={inv.data?.readAt} onDone={inv.reload} />} />
+      <PageHeader path="Сервер / Процессоры и память" title="Процессоры и память" actions={<InventoryRefresh readAt={inv.data?.readAt} onDone={inv.reload} />} />
       <DataState loading={inv.loading} error={inv.error} hasData={!!inv.data} />
       {inv.data && (
         <>

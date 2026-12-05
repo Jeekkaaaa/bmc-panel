@@ -25,6 +25,10 @@ func newTestServerAt(t *testing.T, base string) (*httptest.Server, *http.Client)
 }
 
 func newTestServerOpt(t *testing.T, base string, tune func(*app.Options)) (*httptest.Server, *http.Client) {
+	return newTestServerAuth(t, base, tune, &Auth{User: "admin", Pass: "secret"})
+}
+
+func newTestServerAuth(t *testing.T, base string, tune func(*app.Options), auth *Auth) (*httptest.Server, *http.Client) {
 	t.Helper()
 	st, err := store.Open(t.TempDir())
 	if err != nil {
@@ -44,7 +48,7 @@ func newTestServerOpt(t *testing.T, base string, tune func(*app.Options)) (*http
 	go p.Run(ctx)
 	time.Sleep(200 * time.Millisecond)
 	ui := fstest.MapFS{"index.html": {Data: []byte("<!doctype html><html><head></head><body>ui</body></html>")}}
-	srv := httptest.NewServer(New(p, st, &Auth{User: "admin", Pass: "secret"}, ui, base, log).Handler())
+	srv := httptest.NewServer(New(p, st, auth, ui, base, log).Handler())
 	t.Cleanup(srv.Close)
 	jar, _ := cookiejar.New(nil)
 	return srv, &http.Client{Jar: jar}

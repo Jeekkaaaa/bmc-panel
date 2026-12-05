@@ -460,3 +460,31 @@ export interface UpdateInfo {
   done: number;
   total: number;
 }
+
+export interface AccountSession {
+  /** начало хеша токена: по нему сеанс завершают */
+  id: string;
+  current: boolean;
+  /** когда вошли; null — сеанс старше записи этих сведений */
+  created: string | null;
+  ip: string;
+  agent: string;
+}
+
+export interface AccountInfo {
+  user: string;
+  /** учётка задана в файле настроек службы: здесь не меняется */
+  env: boolean;
+  totp: boolean;
+  /** коды заданы в файле настроек службы */
+  totpEnv: boolean;
+  minLen: number;
+  sessions: AccountSession[];
+}
+
+export interface TotpStart {
+  secret: string;
+  otpauth: string;
+  /** картинка QR (data:image/png) */
+  qr?: string;
+}

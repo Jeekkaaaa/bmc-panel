@@ -9,7 +9,7 @@ export function CoolingPage() {
   const shown = mine.filter((s) => !s.hidden);
   return (
     <>
-      <PageHeader path="Система / Охлаждение" title="Охлаждение" />
+      <PageHeader path="Сервер / Охлаждение" title="Охлаждение" />
       <DataState loading={loading} error={error} hasData={!!data} />
       {data && (
         <>

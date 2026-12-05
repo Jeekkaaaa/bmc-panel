@@ -3,6 +3,7 @@
 //	bmc-panel                 запустить панель (настройки — из окружения, см. README)
 //	bmc-panel hash-password   получить bcrypt для PANEL_PASSWORD_HASH (пароль читается из stdin)
 //	bmc-panel totp-secret     сгенерировать PANEL_TOTP_SECRET
+//	bmc-panel totp-off        выключить одноразовые коды, включённые в панели (телефон потерян)
 //	bmc-panel version         версия сборки
 package main
 
@@ -88,8 +89,10 @@ func tool(name string) error {
 		b := make([]byte, 20)
 		_, _ = rand.Read(b)
 		fmt.Println(base32.StdEncoding.WithPadding(base32.NoPadding).EncodeToString(b))
+	case "totp-off":
+		return totpOff()
 	default:
-		return fmt.Errorf("неизвестная команда %q: hash-password, totp-secret, version", name)
+		return fmt.Errorf("неизвестная команда %q: hash-password, totp-secret, totp-off, version", name)
 	}
 	return nil
 }

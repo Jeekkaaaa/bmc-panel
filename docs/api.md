@@ -142,6 +142,8 @@ HTTP + JSON, всё под `/api`. Вход — cookie `bmcpanel_session` (HttpO
 
 `GET /api/network` → `{"lan": {"channel": 4, "source": "dhcp", "ip": "…", "mask": "…", "gateway": "…", "mac": "…", "vlan": 0}, "ntp": {"enabled": true, "server1": "…", "server2": "…"}, "clock": {"time": "…", "timezone": "UTC+4", "offsetMin": 240, "driftSec": 2}, "ntpError": ""}`. Сеть и часы читаются по IPMI, NTP — через веб BMC (кэш 10 минут, `?fresh=1` — перечитать). Если веб недоступен, остальное всё равно приходит, а в `ntpError` — причина.
 
+`GET /api/network/lan` → `{"lan": {…}}` — только сеть порта BMC по IPMI, без входа в веб BMC; для обзора, отвечает за секунду, а полный `/api/network` при первом запросе — до 15–20 секунд.
+
 Часы: BMC держит местное время своего пояса и подписывает его как UTC. `time` — уже настоящее время по его часам, `offsetMin` — пояс (с точностью до 15 минут), `driftSec` — расхождение сверх пояса.
 
 `PUT /api/network/lan` — `{"source": "static", "ip": "…", "mask": "…", "gateway": "…", "vlan": 0, "confirm": "yes"}`. Панель запоминает старые настройки и ищет BMC по новым; если смену не подтвердить за 2 минуты, возвращает старые. Пока смена не закрыта, вторая — 409.

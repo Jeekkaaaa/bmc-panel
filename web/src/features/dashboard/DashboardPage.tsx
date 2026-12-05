@@ -22,7 +22,7 @@ export function DashboardPage() {
   const { state } = usePanelState();
   const [period, setPeriod] = useState<HistoryPeriod>("6h");
   const inventory = useApiData<Inventory>("/api/inventory");
-  const network = useApiData<NetworkInfo>("/api/network");
+  const network = useApiData<NetworkInfo>("/api/network/lan");
   const events = useApiData<EventsResponse>("/api/events", { interval: 30000 });
 
   return (

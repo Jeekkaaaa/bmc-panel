@@ -32,7 +32,7 @@ export function PowerMenu() {
             );
           })}
           <button type="button" role="menuitem" className={styles.item} onClick={() => choose(() => void c.identify(60))}>
-            <span>{t("Помигать маяком")}</span><span className={styles.hint}>{t("60 секунд")}</span>
+            <span>{t("Помигать маяком")}</span><span className={styles.hint}>{t("60 секунд, чтобы найти сервер в стойке")}</span>
           </button>
           <div className={styles.sep} role="presentation">{t("АВАРИЙНО")}</div>
           {emergency.map((a) => (

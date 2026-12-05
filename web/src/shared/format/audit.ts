@@ -3,10 +3,10 @@ import { t } from "./i18n";
 const ACTIONS: Record<string, string> = {
   // Коды совпадают с internal/app (вызовы p.audit).
   "power.on": t("Включение сервера"),
-  "power.soft": t("Выключение через ОС"),
-  "power.reset": "Reset",
-  "power.cycle": "Power cycle",
-  "power.off": t("Снятие питания"),
+  "power.soft": t("Штатное выключение"),
+  "power.reset": t("Принудительная перезагрузка"),
+  "power.cycle": t("Выключение и включение"),
+  "power.off": t("Принудительное выключение"),
   "policy": t("Политика питания"),
   "identify": t("Маяк"),
   "boot": t("Загрузка"),

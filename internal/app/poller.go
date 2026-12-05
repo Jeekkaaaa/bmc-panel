@@ -8,11 +8,16 @@ import (
 	"bmc-panel/internal/bmc"
 )
 
-// Run опрашивает BMC: питание и датчики — каждые Poll, состав железа — раз в 10 минут,
-// чистка истории и проверка суточной копии настроек — раз в час. Останавливается вместе с ctx.
+// Run опрашивает BMC: питание и датчики — через Poll после конца прошлого опроса, состав
+// железа — раз в 10 минут, чистка истории и проверка суточной копии настроек — раз в час.
+// Останавливается вместе с ctx.
+//
+// Отсчёт идёт от конца опроса, а не по часам: на RD450x `ipmitool sensor` идёт 8–11 секунд,
+// и при опросе «каждые N секунд» следующий начинался сразу за прошлым. Очередь IPMI одна,
+// питание, сеть и журнал ждали в ней. Так между опросами у BMC всегда есть пауза.
 func (p *Panel) Run(ctx context.Context) {
-	tick := time.NewTicker(p.opt.Poll)
-	defer tick.Stop()
+	next := time.NewTimer(p.opt.Poll)
+	defer next.Stop()
 	invEvery := time.NewTicker(time.Hour)
 	defer invEvery.Stop()
 	prune := time.NewTicker(time.Hour)
@@ -24,14 +29,16 @@ func (p *Panel) Run(ctx context.Context) {
 	defer backupEvery.Stop()
 	go p.updateLoop(ctx)
 	p.poll(ctx)
+	next.Reset(p.opt.Poll)
 	go p.clock(ctx) //nolint:errcheck // сдвиг часов для журнала
 	go p.Lan(ctx)   //nolint:errcheck // адрес и MAC для обзора — заранее
 	for {
 		select {
 		case <-ctx.Done():
 			return
-		case <-tick.C:
+		case <-next.C:
 			p.poll(ctx)
+			next.Reset(p.opt.Poll)
 		case <-invEvery.C:
 			if p.inventoryStale() {
 				go p.refreshInventory(ctx)

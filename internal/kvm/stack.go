@@ -164,7 +164,8 @@ func (s *Stack) start(ctx context.Context, l *Launch, fetch Fetch) error {
 		return fmt.Errorf("клиент KVM: %w", err)
 	}
 	if err := s.spawn("vnc.log", env, "x11vnc", "-display", disp, "-rfbport", strconv.Itoa(s.cfg.VNCPort),
-		"-localhost", "-forever", "-shared", "-nopw", "-noxdamage", "-quiet"); err != nil {
+		"-localhost", "-forever", "-shared", "-nopw", "-noxdamage", "-quiet",
+		"-skip_lockkeys"); err != nil { // Caps Lock из браузера не пускаем: регистр задаёт клавиатура человека (xkb.go)
 		return fmt.Errorf("x11vnc: %w", err)
 	}
 	if err := waitFor(10*time.Second, func() bool {
@@ -183,7 +184,7 @@ func (s *Stack) start(ctx context.Context, l *Launch, fetch Fetch) error {
 	}
 	if l != nil {
 		go s.fitLoop(gen, disp, `^JViewer \[`)
-		go s.capsLoop(gen)
+		go s.capsLoop(gen, append(os.Environ(), env...))
 	}
 	return nil
 }

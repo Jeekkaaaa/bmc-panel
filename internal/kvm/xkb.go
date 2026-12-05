@@ -1,11 +1,15 @@
 package kvm
 
-// Caps Lock на виртуальном экране. JViewer повторяет у себя индикаторы сервера: когда на сервере
-// горит Caps Lock, он нажимает Caps Lock на экране панели (onKeybdLED, java.awt.Robot). С включённым
-// Caps Lock JViewer получает букву «A» без Shift и не находит её в своей таблице клавиш: буквы
-// пропадают, проходят только цифры. Поэтому панель снимает Lock на экране сама, запросом XKB, без
-// нажатия клавиши: JViewer ничего не получает, Caps Lock на сервере остаётся как был, регистр букв
-// применяет сервер, как с обычной клавиатурой.
+// Caps Lock на экране KVM. Регистр букв задаёт клавиатура человека: с его Caps Lock браузер шлёт
+// заглавные, без него — строчные. Поэтому Caps Lock должен быть выключен и на виртуальном экране
+// панели, и на сервере, иначе регистр применяется дважды:
+//   - x11vnc запускается с -skip_lockkeys: нажатие Caps Lock в браузере не доходит ни до экрана,
+//     ни до сервера (иначе оно переключало Caps Lock и у человека, и на сервере);
+//   - JViewer повторяет у себя индикаторы сервера: когда на сервере горит Caps Lock, он нажимает
+//     Caps Lock на экране панели (onKeybdLED, java.awt.Robot). С Caps Lock на экране JViewer
+//     получает «A» без Shift и букву теряет — проходили только цифры. Увидев так включённый Lock,
+//     панель сама нажимает Caps Lock: JViewer передаёт нажатие серверу, и Caps Lock гаснет и там,
+//     и на экране. Если нажатие не помогло, Lock на экране снимается запросом XKB, без клавиши.
 
 import (
 	"encoding/binary"
@@ -83,6 +87,21 @@ func (x *xconn) unlockMods(op, mask byte) error {
 	return err
 }
 
+// capsOn — включён ли Caps Lock на экране display.
+func capsOn(display int) (bool, error) {
+	x, err := xdial(display)
+	if err != nil {
+		return false, err
+	}
+	defer x.Close()
+	op, err := x.xkbOpcode()
+	if err != nil {
+		return false, err
+	}
+	locked, err := x.lockedMods(op)
+	return locked&lockMask != 0, err
+}
+
 // capsOff снимает Caps Lock на экране display, если он включён. changed — пришлось снимать.
 func capsOff(display int) (changed bool, err error) {
 	x, err := xdial(display)
@@ -101,11 +120,48 @@ func capsOff(display int) (changed bool, err error) {
 	return true, x.unlockMods(op, lockMask)
 }
 
-// capsEvery — как часто проверять Caps Lock: включённый, он съедает буквы, поэтому чаще, чем fitLoop.
-const capsEvery = 300 * time.Millisecond
+const (
+	capsEvery  = 300 * time.Millisecond // как часто смотреть на Caps Lock: включённый, он съедает буквы
+	capsSettle = 500 * time.Millisecond // JViewer нажимает Lock со слушателем клавиш выключенным: даём ему закончить
+)
 
-// capsLoop держит Caps Lock на экране выключенным, пока жив запуск gen.
-func (s *Stack) capsLoop(gen int) {
+// capsKeeper гасит Caps Lock, включённый на экране. step вызывается раз в capsEvery.
+type capsKeeper struct {
+	display int
+	press   func() error // нажать Caps Lock на экране так, чтобы JViewer передал его серверу
+	seen    time.Time    // когда впервые увидели Lock включённым; нулевое — выключен
+}
+
+// step возвращает, что сделал: "" — ничего, "press" — нажал Caps Lock, "xkb" — снял Lock запросом XKB.
+func (k *capsKeeper) step(now time.Time) string {
+	on, err := capsOn(k.display)
+	if err != nil || !on {
+		k.seen = time.Time{}
+		return ""
+	}
+	if k.seen.IsZero() {
+		k.seen = now
+		return ""
+	}
+	if now.Sub(k.seen) < capsSettle {
+		return ""
+	}
+	k.seen = time.Time{}
+	if k.press() == nil {
+		if on, err := capsOn(k.display); err == nil && !on {
+			return "press"
+		}
+	}
+	_, _ = capsOff(k.display)
+	return "xkb"
+}
+
+// capsLoop держит Caps Lock выключенным, пока жив запуск gen.
+func (s *Stack) capsLoop(gen int, env []string) {
+	k := &capsKeeper{display: s.cfg.Display, press: func() error {
+		_, err := run(env, "xdotool", "key", "Caps_Lock")
+		return err
+	}}
 	for {
 		s.mu.Lock()
 		alive := s.gen == gen && s.running
@@ -113,7 +169,7 @@ func (s *Stack) capsLoop(gen int) {
 		if !alive {
 			return
 		}
-		_, _ = capsOff(s.cfg.Display) // экран ещё не поднялся или уже закрыт — попробуем на следующем круге
+		k.step(time.Now())
 		time.Sleep(capsEvery)
 	}
 }

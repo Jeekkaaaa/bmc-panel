@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+	"time"
 )
 
 func TestParseJNLP(t *testing.T) {
@@ -138,5 +139,20 @@ func TestParseFPS(t *testing.T) {
 		if got := parseFPS(in); got != want {
 			t.Errorf("parseFPS(%q) = %d, хотели %d", in, got, want)
 		}
+	}
+}
+
+// Неподвижный экран после первого кадра — не «нет кадров»: BMC шлёт кадры только при изменениях.
+func TestNoFramesOnlyBeforeFirstFrame(t *testing.T) {
+	s := NewStack(Config{})
+	s.running = true
+	s.since = time.Now().Add(-2 * noFramesAfter)
+	s.fps = 0
+	if !s.Status().NoFrames {
+		t.Fatal("ни одного кадра за 50 с — должно быть noFrames")
+	}
+	s.frameAt = time.Now().Add(-2 * noFramesAfter) // кадр был давно, дальше картинка стоит
+	if s.Status().NoFrames {
+		t.Fatal("после первого кадра неподвижный экран — не noFrames")
 	}
 }

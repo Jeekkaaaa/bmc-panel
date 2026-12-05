@@ -105,7 +105,7 @@ Everything comes from the environment; on a server, from the service environment
 | `BASE_PATH` | prefix behind a reverse proxy, e.g. `/bmc`; empty means root |
 | `DATA_DIR` | where `panel.db` lives, default `./data` |
 | `COOKIE_SECURE` | `0` allows logging in over plain http (local use only) |
-| `POLL_INTERVAL`, `HISTORY_DAYS` | polling interval (5s) and days of history to keep (7) |
+| `POLL_INTERVAL`, `HISTORY_DAYS` | pause between sensor polls (15s, counted from the end of the previous poll) and days of history to keep (7) |
 
 ## Repositories
 

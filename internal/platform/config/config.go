@@ -73,7 +73,7 @@ func Load() (Config, error) {
 	if c.LanChannel, err = strconv.Atoi(env("BMC_LAN_CHANNEL", "4")); err != nil {
 		return c, fmt.Errorf("BMC_LAN_CHANNEL: %w", err)
 	}
-	if c.Poll, err = time.ParseDuration(env("POLL_INTERVAL", "5s")); err != nil || c.Poll < time.Second {
+	if c.Poll, err = time.ParseDuration(env("POLL_INTERVAL", "15s")); err != nil || c.Poll < time.Second {
 		return c, fmt.Errorf("POLL_INTERVAL: не меньше 1s")
 	}
 	if c.HistoryDays, err = strconv.Atoi(env("HISTORY_DAYS", "7")); err != nil || c.HistoryDays < 1 {

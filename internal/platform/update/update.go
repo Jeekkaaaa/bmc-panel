@@ -45,7 +45,11 @@ func (s Source) client() *http.Client {
 	if s.Client != nil {
 		return s.Client
 	}
-	return &http.Client{Timeout: 2 * time.Minute}
+	// Общего тайм-аута нет: срок задаёт ctx вызывающего (проверка — 30 с, установка — 10 минут).
+	// Архив около 13 МБ, а GitHub из некоторых сетей отдаёт 150–200 КБ/с: две минуты на него мало.
+	t := http.DefaultTransport.(*http.Transport).Clone()
+	t.ResponseHeaderTimeout = 30 * time.Second
+	return &http.Client{Transport: t}
 }
 
 func (s Source) get(ctx context.Context, url string) (*http.Response, error) {

@@ -1,5 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { Banner, Button, Dialog } from "@/shared/ui";
+import { pluralForm } from "@/shared/i18n";
+import { t } from "./i18n";
 import { MAX_TEXT, planText, typeSeconds } from "./text";
 import styles from "./TypeTextDialog.module.css";
 
@@ -25,7 +27,9 @@ export function TypeTextDialog({ type, onClose }: Props) {
     setDone(0);
     const sent = await type(plan.keysyms, setDone, ctl.signal);
     abort.current = null;
-    setResult(sent === total ? `Напечатано: ${sent} символов.` : `Остановлено на ${sent} из ${total}.`);
+    setResult(sent === total
+      ? t("Напечатано: {n} {unit}.", { n: sent, unit: t(pluralForm(sent, "символ", "символа", "символов")) })
+      : t("Остановлено на {sent} из {total}.", { sent, total }));
   };
 
   const close = () => {
@@ -35,29 +39,28 @@ export function TypeTextDialog({ type, onClose }: Props) {
 
   return (
     <Dialog
-      title="Вставить текст на сервер"
+      title={t("Вставить текст на сервер")}
       onClose={close}
       width={560}
       footer={
         <>
           {typing ? (
-            <Button onClick={() => abort.current?.abort()}>Остановить</Button>
+            <Button onClick={() => abort.current?.abort()}>{t("Остановить")}</Button>
           ) : (
             <Button variant="primary" disabled={total === 0 || text.length > MAX_TEXT} onClick={() => void run()}>
-              Напечатать
+              {t("Напечатать")}
             </Button>
           )}
-          <Button onClick={close}>{result ? "Готово" : "Отмена"}</Button>
+          <Button onClick={close}>{result ? t("Готово") : t("Отмена")}</Button>
         </>
       }
     >
       <p className={styles.note}>
-        Текст печатается на сервере нажатиями клавиш, как будто набран на клавиатуре: команда в консоли, пароль, строка в
-        BIOS. Перевод строки — Enter. Курсор на сервере должен стоять там, куда печатать.
+        {t("Текст печатается на сервере нажатиями клавиш, как будто набран на клавиатуре: команда в консоли, пароль, строка в BIOS. Перевод строки — Enter. Курсор на сервере должен стоять там, куда печатать.")}
       </p>
       <textarea
         className={`${styles.text} mono`}
-        aria-label="Текст для ввода"
+        aria-label={t("Текст для ввода")}
         value={text}
         disabled={typing}
         maxLength={MAX_TEXT}
@@ -66,17 +69,16 @@ export function TypeTextDialog({ type, onClose }: Props) {
         onChange={(e) => { setText(e.target.value); setResult(null); setDone(null); }}
       />
       <div className={styles.meta}>
-        <span>{total} нажатий{total > 0 && `, около ${typeSeconds(total)} с`}</span>
+        <span>{total} {t(pluralForm(total, "нажатие", "нажатия", "нажатий"))}{total > 0 && `, ${t("около {s} с", { s: typeSeconds(total) })}`}</span>
         <span>{text.length} / {MAX_TEXT}</span>
       </div>
       {plan.unsupported.length > 0 && (
         <Banner tone="warn">
-          Эти символы не напечатаются, на сервере английская раскладка: {plan.unsupported.slice(0, 20).join(" ")}
-          {plan.unsupported.length > 20 && " …"}
+          {t("Эти символы не напечатаются, на сервере английская раскладка: {chars}", { chars: plan.unsupported.slice(0, 20).join(" ") + (plan.unsupported.length > 20 ? " …" : "") })}
         </Banner>
       )}
       {typing && done !== null && (
-        <progress className={styles.progress} max={total} value={done} aria-label="Печать текста">{done}</progress>
+        <progress className={styles.progress} max={total} value={done} aria-label={t("Печать текста")}>{done}</progress>
       )}
       {result && <Banner tone="info">{result}</Banner>}
     </Dialog>

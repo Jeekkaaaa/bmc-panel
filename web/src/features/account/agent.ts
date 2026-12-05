@@ -1,13 +1,15 @@
+import { t } from "./i18n";
+
 /** User-Agent → «Chrome, Linux». Грубо, только для списка сеансов. */
 export function describeAgent(ua: string): string {
-  if (!ua) return "неизвестный браузер";
+  if (!ua) return t("неизвестный браузер");
   const browser =
     /Edg\//.test(ua) ? "Edge" :
     /OPR\/|Opera/.test(ua) ? "Opera" :
     /Firefox\//.test(ua) ? "Firefox" :
     /Chrome\//.test(ua) ? "Chrome" :
     /Safari\//.test(ua) ? "Safari" :
-    /curl\//.test(ua) ? "curl" : "браузер";
+    /curl\//.test(ua) ? "curl" : t("браузер");
   const os =
     /iPhone|iPad/.test(ua) ? "iOS" :
     /Android/.test(ua) ? "Android" :

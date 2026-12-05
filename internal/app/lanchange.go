@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"bmc-panel/internal/bmc"
@@ -194,6 +195,6 @@ func (p *Panel) revertLan(gen int, user, why string) error {
 		finish(LanFailed, "старые настройки отправлены, но BMC по ним пока не найден: панель продолжит искать его сама")
 		return nil
 	}
-	finish(LanReverted, "старые настройки возвращены ("+why+")")
+	finish(LanReverted, fmt.Sprintf("старые настройки возвращены (%s)", why))
 	return nil
 }

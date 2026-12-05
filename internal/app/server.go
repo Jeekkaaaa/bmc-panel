@@ -11,7 +11,7 @@ const (
 	KVServerName = "server_name"
 	KVServerATX  = "server_atx" // auto | on | off
 
-	DefaultServerName = "Сервер"
+	DefaultServerName = "Сервер" // i18n-ignore: имя сервера — данные, его вводят для подтверждения
 )
 
 // ServerInfo — GET /api/server.

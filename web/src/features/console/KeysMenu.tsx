@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/shared/ui";
 import { COMBO_GROUPS, type Key } from "./keys";
+import { t } from "./i18n";
 import styles from "./KeysMenu.module.css";
 
 /** Кнопка «Клавиши ▾»: сочетания, которые браузер не пропускает на сервер. */
@@ -21,7 +22,7 @@ export function KeysMenu({ disabled, onSend }: { disabled: boolean; onSend: (key
   return (
     <span className={styles.wrap} ref={wrap}>
       <Button small disabled={disabled} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined} onClick={() => setOpen(!open)}>
-        Клавиши ▾
+        {t("Клавиши ▾")}
       </Button>
       {open && (
         <div id={menuId} role="menu" className={styles.menu}>

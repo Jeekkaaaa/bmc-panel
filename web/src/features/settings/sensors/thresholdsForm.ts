@@ -1,12 +1,13 @@
 import type { Thresholds } from "@/shared/api/types";
+import { t } from "../i18n";
 
 export const THRESHOLD_KEYS: Array<{ key: keyof Thresholds; label: string }> = [
-  { key: "lnr", label: "Нижний неустранимый" },
-  { key: "lc", label: "Нижний критический" },
-  { key: "lnc", label: "Нижний предупредительный" },
-  { key: "unc", label: "Верхний предупредительный" },
-  { key: "uc", label: "Верхний критический" },
-  { key: "unr", label: "Верхний неустранимый" },
+  { key: "lnr", label: t("Нижний неустранимый") },
+  { key: "lc", label: t("Нижний критический") },
+  { key: "lnc", label: t("Нижний предупредительный") },
+  { key: "unc", label: t("Верхний предупредительный") },
+  { key: "uc", label: t("Верхний критический") },
+  { key: "unr", label: t("Верхний неустранимый") },
 ];
 
 export type ThresholdText = Record<keyof Thresholds, string>;
@@ -24,7 +25,7 @@ export function fromText(text: ThresholdText): { ok: true; value: Thresholds } |
     const raw = text[key].trim().replace(",", ".");
     if (raw === "") { value[key] = null; continue; }
     const n = Number(raw);
-    if (!Number.isFinite(n)) return { ok: false, error: `«${label}»: нужно число` };
+    if (!Number.isFinite(n)) return { ok: false, error: t("«{label}»: нужно число", { label }) };
     value[key] = n;
   }
   return { ok: true, value };

@@ -9,6 +9,7 @@ import { LanChangeBanner } from "./LanChangeBanner";
 import { LanForm } from "./LanForm";
 import { NtpForm } from "./NtpForm";
 import styles from "./Network.module.css";
+import { t } from "../i18n";
 
 export function NetworkPage() {
   const net = useApiData<NetworkInfo>("/api/network");
@@ -26,7 +27,7 @@ export function NetworkPage() {
         <div className={styles.cols}>
           <LanForm lan={net.data.lan} onApplied={refresh} />
           {net.data.ntpError ? (
-            <Banner tone="warn">Время и NTP не прочитаны: веб-интерфейс BMC не ответил ({net.data.ntpError}). Сеть выше читается по IPMI и работает.</Banner>
+            <Banner tone="warn">{t("Время и NTP не прочитаны: веб-интерфейс BMC не ответил ({error}). Сеть выше читается по IPMI и работает.", { error: net.data.ntpError })}</Banner>
           ) : (
             <NtpForm ntp={net.data.ntp} clock={net.data.clock} onApplied={refresh} />
           )}

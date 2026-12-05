@@ -1,24 +1,26 @@
 import type { UpdateInfo } from "@/shared/api/types";
+import { locale } from "@/shared/i18n";
+import { t } from "./i18n";
 
-const mb = (n: number) => (n / 1024 / 1024).toLocaleString("ru-RU", { maximumFractionDigits: 1 });
+const mb = (n: number) => (n / 1024 / 1024).toLocaleString(locale(), { maximumFractionDigits: 1 });
 
 /** Что происходит с обновлением — одной строкой для человека. */
 export function updateStatusText(u: UpdateInfo): string {
   switch (u.state) {
     case "downloading":
-      return u.total > 0 ? `Скачиваю: ${mb(u.done)} из ${mb(u.total)} МБ` : `Скачиваю: ${mb(u.done)} МБ`;
+      return u.total > 0 ? t("Скачиваю: {done} из {total} МБ", { done: mb(u.done), total: mb(u.total) }) : t("Скачиваю: {done} МБ", { done: mb(u.done) });
     case "installing":
-      return "Проверяю новый файл и ставлю";
+      return t("Проверяю новый файл и ставлю");
     case "restarting":
-      return "Панель перезапускается…";
+      return t("Панель перезапускается…");
     case "failed":
-      return `Обновление не удалось: ${u.error}`;
+      return t("Обновление не удалось: {error}", { error: u.error });
   }
-  if (u.dev) return "Сборка для разработки: обновления не предлагаются";
-  if (u.available && u.latest) return `Доступен выпуск ${u.latest.version}`;
-  if (u.error) return `Не удалось проверить: ${u.error}`;
-  if (!u.checked) return "Ещё не проверялось";
-  return "Стоит последний выпуск";
+  if (u.dev) return t("Сборка для разработки: обновления не предлагаются");
+  if (u.available && u.latest) return t("Доступен выпуск {version}", { version: u.latest.version });
+  if (u.error) return t("Не удалось проверить: {error}", { error: u.error });
+  if (!u.checked) return t("Ещё не проверялось");
+  return t("Стоит последний выпуск");
 }
 
 export const updateBusy = (u: UpdateInfo | undefined) =>

@@ -1,5 +1,7 @@
 import type { ApiErrorBody } from "@/shared/api/types";
 import { apiUrl } from "@/shared/config/base";
+import { getLang } from "@/shared/i18n";
+import { t } from "./i18n";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -33,8 +35,8 @@ async function errorText(res: Response): Promise<string> {
   } catch {
     /* тела нет или не JSON */
   }
-  if (res.status === 429) return "Слишком много попыток, подождите несколько минут";
-  return `Ошибка ${res.status}`;
+  if (res.status === 429) return t("Слишком много попыток, подождите несколько минут");
+  return t("Ошибка {status}", { status: res.status });
 }
 
 export async function api<T = void>(path: string, { method = "GET", body, signal }: Options = {}): Promise<T> {
@@ -44,12 +46,12 @@ export async function api<T = void>(path: string, { method = "GET", body, signal
       method,
       signal,
       credentials: "same-origin",
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers: body === undefined ? { "X-Panel-Lang": getLang() } : { "Content-Type": "application/json", "X-Panel-Lang": getLang() },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") throw e;
-    throw new ApiError(0, "Нет связи с панелью");
+    throw new ApiError(0, t("Нет связи с панелью"));
   }
   if (res.status === 401 && !PUBLIC_PATHS.includes(path)) onUnauthorized?.();
   if (!res.ok) throw new ApiError(res.status, await errorText(res));
@@ -68,6 +70,7 @@ export function apiUpload(path: string, file: Blob, onProgress: (pct: number) =>
     const x = new XMLHttpRequest();
     x.open("PUT", apiUrl(path));
     x.setRequestHeader("Content-Type", "application/octet-stream");
+    x.setRequestHeader("X-Panel-Lang", getLang());
     x.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
     x.onload = () => {
       if (x.status >= 200 && x.status < 300) return resolve();
@@ -75,7 +78,7 @@ export function apiUpload(path: string, file: Blob, onProgress: (pct: number) =>
       try { text = (JSON.parse(x.responseText) as { error?: string }).error ?? text; } catch { /* не JSON */ }
       reject(new ApiError(x.status, text));
     };
-    x.onerror = () => reject(new ApiError(0, "Нет связи с панелью"));
+    x.onerror = () => reject(new ApiError(0, t("Нет связи с панелью")));
     x.send(file);
   });
 }

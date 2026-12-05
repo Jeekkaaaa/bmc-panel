@@ -5,6 +5,7 @@ import { usePanelState } from "@/platform/state/StateProvider";
 import { NavIcon } from "./NavIcon";
 import { groupOf, NAV, type NavItem } from "./navItems";
 import styles from "./Nav.module.css";
+import { t } from "./i18n";
 
 const WORSE: Record<string, number> = { crit: 2, warn: 1 };
 
@@ -52,7 +53,7 @@ export function Nav() {
   };
 
   return (
-    <nav id="side-nav" aria-label="Разделы" className={styles.nav}>
+    <nav id="side-nav" aria-label={t("Разделы")} className={styles.nav}>
       {NAV.map((g) => {
         const expanded = open.has(g.key);
         const marks = g.items.map(mark);
@@ -91,5 +92,5 @@ export function Nav() {
 
 function Mark({ kind }: { kind: Status }) {
   if (kind !== "warn" && kind !== "crit") return null;
-  return <span className={kind === "crit" ? styles.dotCrit : styles.dotWarn} role="img" aria-label={kind === "crit" ? "авария" : "требует внимания"} />;
+  return <span className={kind === "crit" ? styles.dotCrit : styles.dotWarn} role="img" aria-label={kind === "crit" ? t("авария") : t("требует внимания")} />;
 }

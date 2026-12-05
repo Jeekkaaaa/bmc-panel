@@ -5,6 +5,7 @@ import { apiPost } from "@/platform/api/client";
 import { usePanelState } from "@/platform/state/StateProvider";
 import { POWER_DONE } from "./actions";
 import { useSession } from "@/platform/session/SessionProvider";
+import { t } from "./i18n";
 
 /** Выбранное действие, отправка POST /api/power и /api/identify, результат в тосте. */
 export function usePowerController() {
@@ -37,7 +38,7 @@ export function usePowerController() {
   const identify = useCallback(async (seconds = 60) => {
     try {
       await apiPost("/api/identify", { seconds });
-      toast.show(seconds > 0 ? `Маяк горит ${seconds} с` : "Маяк погашен");
+      toast.show(seconds > 0 ? t("Маяк горит {n} с", { n: seconds }) : t("Маяк погашен"));
     } catch (e) {
       toast.show(e instanceof Error ? e.message : String(e), true);
     }

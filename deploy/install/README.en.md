@@ -4,7 +4,7 @@
 
 The panel goes into its own LXC container on a Proxmox VE host, or onto an existing x86_64 Linux system with systemd.
 After installation open the panel address: the wizard creates the panel account, finds the BMC and checks access to it.
-One panel, one server. The panel interface is in Russian for now.
+One panel, one server. The interface is in Russian and English; the language is switched in the panel.
 
 ## On a Proxmox host
 

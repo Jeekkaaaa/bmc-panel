@@ -19,6 +19,6 @@ export function StateProvider({ children }: { children: ReactNode }) {
 
 export function usePanelState(): StateApi {
   const v = useContext(Ctx);
-  if (!v) throw new Error("usePanelState вне StateProvider");
+  if (!v) throw new Error("usePanelState вне StateProvider"); // i18n-ignore: ошибка разработчика
   return v;
 }

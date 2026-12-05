@@ -7,6 +7,7 @@ import { apiPut } from "@/platform/api/client";
 import { usePanelState } from "@/platform/state/StateProvider";
 import { POLICIES } from "./options";
 import styles from "./Boot.module.css";
+import { t } from "../i18n";
 
 /** Политика питания после пропадания сети. Показывается на странице «Питание» (собирается в app). */
 export function PolicyCard() {
@@ -17,20 +18,20 @@ export function PolicyCard() {
 
   const apply = async () => {
     if (!draft) return;
-    const ok = await action.run(() => apiPut("/api/policy", { policy: draft }), "Применено");
+    const ok = await action.run(() => apiPut("/api/policy", { policy: draft }), t("Применено"));
     if (ok) reload();
   };
 
   return (
     <Panel
-      title="После пропадания питания"
+      title={t("После пропадания питания")}
       footer={<FormFooter dirty={dirty} pending={action.pending} result={action.result} onApply={() => void apply()} onCancel={reset} />}
     >
       <div className={styles.body}>
-        {!draft && <span className="muted">Загрузка…</span>}
+        {!draft && <span className="muted">{t("Загрузка…")}</span>}
         {draft && (
           <fieldset className={styles.fieldset}>
-            <legend className="visually-hidden">Политика питания</legend>
+            <legend className="visually-hidden">{t("Политика питания")}</legend>
             {POLICIES.map((o) => (
               <label key={o.value} className={styles.option}>
                 <input type="radio" name="power-policy" checked={draft === o.value} onChange={() => setDraft(o.value)} />

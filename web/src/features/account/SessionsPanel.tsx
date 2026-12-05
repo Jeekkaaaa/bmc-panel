@@ -3,6 +3,7 @@ import { formatDateTime } from "@/shared/format/dates";
 import { Button, Panel, Table, useToast } from "@/shared/ui";
 import { apiDelete } from "@/platform/api/client";
 import { describeAgent } from "./agent";
+import { t } from "./i18n";
 import styles from "./account.module.css";
 
 /** Где открыта панель. Чужой сеанс можно завершить, свой — кнопкой «Выйти». */
@@ -21,11 +22,11 @@ export function SessionsPanel({ sessions, onChanged }: { sessions: AccountSessio
   };
   return (
     <Panel
-      title="Сеансы"
-      actions={<Button small disabled={others === 0} onClick={() => void end("/api/account/sessions", "Остальные сеансы завершены")}>Завершить все, кроме этого</Button>}
+      title={t("Сеансы")}
+      actions={<Button small disabled={others === 0} onClick={() => void end("/api/account/sessions", t("Остальные сеансы завершены"))}>{t("Завершить все, кроме этого")}</Button>}
     >
       <Table>
-        <thead><tr><th>Браузер</th><th>Адрес</th><th>Вход</th><th><span className="visually-hidden">Действие</span></th></tr></thead>
+        <thead><tr><th>{t("Браузер")}</th><th>{t("Адрес")}</th><th>{t("Вход")}</th><th><span className="visually-hidden">{t("Действие")}</span></th></tr></thead>
         <tbody>
           {sessions.map((s) => (
             <tr key={s.id}>
@@ -34,14 +35,14 @@ export function SessionsPanel({ sessions, onChanged }: { sessions: AccountSessio
               <td>{s.created ? formatDateTime(s.created) : "—"}</td>
               <td style={{ textAlign: "right" }}>
                 {s.current
-                  ? <span className={styles.on}>этот браузер</span>
-                  : <Button small onClick={() => void end(`/api/account/sessions/${s.id}`, "Сеанс завершён")}>Завершить</Button>}
+                  ? <span className={styles.on}>{t("этот браузер")}</span>
+                  : <Button small onClick={() => void end(`/api/account/sessions/${s.id}`, t("Сеанс завершён"))}>{t("Завершить")}</Button>}
               </td>
             </tr>
           ))}
         </tbody>
       </Table>
-      <div className={styles.note}>Сеанс живёт 12 часов после входа. Смена пароля завершает все сеансы, кроме этого.</div>
+      <div className={styles.note}>{t("Сеанс живёт 12 часов после входа. Смена пароля завершает все сеансы, кроме этого.")}</div>
     </Panel>
   );
 }

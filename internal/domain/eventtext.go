@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"fmt"
 	"regexp"
 	"strings"
 )
@@ -19,22 +20,28 @@ func thresholdText(msg string, asserted bool) string {
 	if m == nil {
 		return msg
 	}
-	side := "Ниже"
-	if m[1] == "Upper" {
-		side = "Выше"
-	}
-	text := side + " " + levelText[m[2]] + " порога"
-	if !asserted {
-		text = "Снова в норме: было " + strings.ToLower(side[:2]) + side[2:] + " " + levelText[m[2]] + " порога"
+	// Целые фразы-форматы: так их переводит internal/platform/i18n.
+	level := levelText[m[2]]
+	var text string
+	switch {
+	case m[1] == "Upper" && asserted:
+		text = fmt.Sprintf("Выше %s порога", level)
+	case m[1] == "Upper":
+		text = fmt.Sprintf("Снова в норме: было выше %s порога", level)
+	case asserted:
+		text = fmt.Sprintf("Ниже %s порога", level)
+	default:
+		text = fmt.Sprintf("Снова в норме: было ниже %s порога", level)
 	}
 	if m[3] != "" {
 		unit := unitText[m[5]]
 		if unit == "" {
 			unit = m[5]
 		}
-		text += ": " + decimal(m[3]) + " при пороге " + decimal(m[4])
 		if unit != "" {
-			text += " " + unit
+			text += fmt.Sprintf(": %s при пороге %s %s", decimal(m[3]), decimal(m[4]), unit)
+		} else {
+			text += fmt.Sprintf(": %s при пороге %s", decimal(m[3]), decimal(m[4]))
 		}
 	}
 	return text

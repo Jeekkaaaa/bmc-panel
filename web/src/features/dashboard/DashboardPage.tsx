@@ -9,12 +9,13 @@ import { HistoryCharts } from "./HistoryCharts";
 import { RecentEvents } from "./RecentEvents";
 import { ServerInfo } from "./ServerInfo";
 import styles from "./DashboardPage.module.css";
+import { t } from "./i18n";
 
 const PERIODS: Array<{ value: HistoryPeriod; label: string }> = [
-  { value: "1h", label: "1 час" },
-  { value: "6h", label: "6 часов" },
-  { value: "24h", label: "24 часа" },
-  { value: "7d", label: "7 дней" },
+  { value: "1h", label: t("1 час") },
+  { value: "6h", label: t("6 часов") },
+  { value: "24h", label: t("24 часа") },
+  { value: "7d", label: t("7 дней") },
 ];
 
 export function DashboardPage() {
@@ -27,9 +28,9 @@ export function DashboardPage() {
   return (
     <>
       <PageHeader
-        path="Сервер / Обзор"
-        title="Обзор"
-        actions={<ToggleGroup label="Период графиков" value={period} options={PERIODS} onChange={setPeriod} />}
+        path={t("Сервер / Обзор")}
+        title={t("Обзор")}
+        actions={<ToggleGroup label={t("Период графиков")} value={period} options={PERIODS} onChange={setPeriod} />}
       />
       <HealthGrid items={state?.health} />
       <div className={styles.row}>

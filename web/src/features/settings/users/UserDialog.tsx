@@ -4,12 +4,13 @@ import { Button, Dialog, Field, ToggleGroup } from "@/shared/ui";
 import { apiPut } from "@/platform/api/client";
 import { checkPassword, PASSWORD_HINT } from "./password";
 import styles from "./Users.module.css";
+import { t } from "../i18n";
 
 export const PRIVILEGES: Array<{ value: UserPrivilege; label: string }> = [
-  { value: "administrator", label: "Администратор" },
-  { value: "operator", label: "Оператор" },
-  { value: "user", label: "Пользователь (только чтение)" },
-  { value: "no access", label: "Нет доступа" },
+  { value: "administrator", label: t("Администратор") },
+  { value: "operator", label: t("Оператор") },
+  { value: "user", label: t("Пользователь (только чтение)") },
+  { value: "no access", label: t("Нет доступа") },
 ];
 
 interface Props {
@@ -34,8 +35,8 @@ export function UserDialog({ user, free, onDone, onCancel }: Props) {
 
   const save = async () => {
     const pwError = checkPassword(pw, pw2, isNew);
-    if (isNew && !name.trim()) return setError("Укажите имя");
-    if (isNew && !id) return setError("Нет свободных номеров");
+    if (isNew && !name.trim()) return setError(t("Укажите имя"));
+    if (isNew && !id) return setError(t("Нет свободных номеров"));
     if (pwError) return setError(pwError);
     const body: Record<string, unknown> = {};
     if (isNew || name !== user.name) body.name = name.trim();
@@ -57,32 +58,32 @@ export function UserDialog({ user, free, onDone, onCancel }: Props) {
 
   return (
     <Dialog
-      title={isNew ? "Новый пользователь BMC" : `Пользователь ${user.name || user.id}`}
+      title={isNew ? t("Новый пользователь BMC") : t("Пользователь {name}", { name: user.name || user.id })}
       onClose={onCancel}
-      footer={<><Button onClick={onCancel}>Отмена</Button><Button variant="primary" disabled={busy} onClick={() => void save()}>{busy ? "Сохраняется…" : "Сохранить"}</Button></>}
+      footer={<><Button onClick={onCancel}>{t("Отмена")}</Button><Button variant="primary" disabled={busy} onClick={() => void save()}>{busy ? t("Сохраняется…") : t("Сохранить")}</Button></>}
     >
-      {locked && <span className={styles.warn}>Через эту учётку панель работает с BMC, поэтому её нельзя выключить или понизить в правах. Имя и пароль менять можно, но пароль придётся поменять и в настройках панели.</span>}
+      {locked && <span className={styles.warn}>{t("Через эту учётку панель работает с BMC, поэтому её нельзя выключить или понизить в правах. Имя и пароль менять можно, но пароль придётся поменять и в настройках панели.")}</span>}
       {isNew && (
-        <Field label="Номер (свободный слот)">
+        <Field label={t("Номер (свободный слот)")}>
           <select value={id} onChange={(e) => setId(Number(e.target.value))}>
             {free.map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
         </Field>
       )}
-      <Field label="Имя"><input value={name} maxLength={16} autoComplete="off" onChange={(e) => setName(e.target.value)} /></Field>
-      <Field label="Права">
+      <Field label={t("Имя")}><input value={name} maxLength={16} autoComplete="off" onChange={(e) => setName(e.target.value)} /></Field>
+      <Field label={t("Права")}>
         <select value={privilege} disabled={locked} onChange={(e) => setPrivilege(e.target.value as UserPrivilege)}>
           {PRIVILEGES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
         </select>
       </Field>
       <div className={styles.row}>
-        <span className="muted">Состояние</span>
-        <ToggleGroup label="Состояние учётки" value={enabled ? "on" : "off"} disabled={locked} options={[{ value: "on", label: "Включена" }, { value: "off", label: "Выключена" }]} onChange={(v) => setEnabled(v === "on")} />
+        <span className="muted">{t("Состояние")}</span>
+        <ToggleGroup label={t("Состояние учётки")} value={enabled ? "on" : "off"} disabled={locked} options={[{ value: "on", label: t("Включена") }, { value: "off", label: t("Выключена") }]} onChange={(v) => setEnabled(v === "on")} />
       </div>
-      <Field label={isNew ? "Пароль" : "Новый пароль"} hint={isNew ? PASSWORD_HINT : `${PASSWORD_HINT}. Пусто — не менять`}>
+      <Field label={isNew ? t("Пароль") : t("Новый пароль")} hint={isNew ? PASSWORD_HINT : t("{hint}. Пусто — не менять", { hint: PASSWORD_HINT })}>
         <input type="password" autoComplete="new-password" maxLength={16} value={pw} onChange={(e) => setPw(e.target.value)} />
       </Field>
-      <Field label="Пароль ещё раз">
+      <Field label={t("Пароль ещё раз")}>
         <input type="password" autoComplete="new-password" maxLength={16} value={pw2} onChange={(e) => setPw2(e.target.value)} />
       </Field>
       {error && <span role="alert" style={{ color: "var(--crit)" }}>{error}</span>}

@@ -6,9 +6,11 @@ import (
 	"net/http"
 
 	"bmc-panel/internal/app"
+	"bmc-panel/internal/platform/i18n"
 )
 
 func writeJSON(w http.ResponseWriter, code int, v any) {
+	v = i18n.JSON(langOf(w), v)
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(code)
 	_ = json.NewEncoder(w).Encode(v)

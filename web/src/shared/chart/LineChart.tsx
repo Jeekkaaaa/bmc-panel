@@ -3,6 +3,7 @@ import { formatNumber } from "@/shared/format/numbers";
 import { formatTime } from "@/shared/format/dates";
 import { niceRange, segments, seriesStats } from "./series";
 import styles from "./LineChart.module.css";
+import { t } from "./i18n";
 
 interface Props {
   title: string;
@@ -63,7 +64,7 @@ export function LineChart({ title, series, labels = {}, colors = DEFAULT_COLORS,
               )),
             )}
           </svg>
-          {!hasData && <div className={styles.empty}>{error ? error : loading ? "Загрузка…" : "Нет данных за период"}</div>}
+          {!hasData && <div className={styles.empty}>{error ? error : loading ? t("Загрузка…") : t("Нет данных за период")}</div>}
         </div>
       </div>
       <div className={styles.xaxis}>
@@ -71,7 +72,7 @@ export function LineChart({ title, series, labels = {}, colors = DEFAULT_COLORS,
       </div>
       <table className={styles.legend}>
         <thead>
-          <tr><th><span className="visually-hidden">Ряд</span></th><th>мин</th><th>макс</th><th>сейчас</th></tr>
+          <tr><th><span className="visually-hidden">{t("Ряд")}</span></th><th>{t("мин")}</th><th>{t("макс")}</th><th>{t("сейчас")}</th></tr>
         </thead>
         <tbody>
           {series.map((s, i) => {

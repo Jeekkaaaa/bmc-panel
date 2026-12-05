@@ -9,9 +9,10 @@ import { Link } from "react-router-dom";
 import { ROUTES } from "@/shared/config/routes";
 import { TypeTextDialog } from "./TypeTextDialog";
 import { useVnc } from "./useVnc";
+import { t } from "./i18n";
 import styles from "./Console.module.css";
 
-const PHASE_TEXT = { idle: "Отключено", connecting: "Подключение…", open: "Подключено" } as const;
+const PHASE_TEXT = { idle: t("Отключено"), connecting: t("Подключение…"), open: t("Подключено") } as const;
 
 export function KvmTab() {
   const [watch, setWatch] = useState(false);
@@ -59,7 +60,7 @@ export function KvmTab() {
   const takeSnapshot = async () => {
     const blob = await vnc.snapshot();
     if (!blob) {
-      setError("Снимок не получился: экран не подключён");
+      setError(t("Снимок не получился: экран не подключён"));
       return;
     }
     const url = URL.createObjectURL(blob);
@@ -98,84 +99,84 @@ export function KvmTab() {
   return (
     <>
       <Panel
-        title="Экран (KVM)"
+        title={t("Экран (KVM)")}
         actions={
           <>
-            <span className={styles.phase} aria-live="polite">{busy ? "Запуск клиента…" : PHASE_TEXT[vnc.phase]}
-              {!busy && vnc.phase === "open" && st?.fps !== undefined && <span className="mono"> · {st.fps} кадр/с</span>}</span>
+            <span className={styles.phase} aria-live="polite">{busy ? t("Запуск клиента…") : PHASE_TEXT[vnc.phase]}
+              {!busy && vnc.phase === "open" && st?.fps !== undefined && <span className="mono"> · {t("{n} кадр/с", { n: st.fps })}</span>}</span>
             {vnc.phase === "idle" && (
               <Button variant="primary" small disabled={busy || retrying || off} onClick={() => (running ? vnc.connect() : void start())}>
-                {running ? "Подключиться" : "Включить экран"}
+                {running ? t("Подключиться") : t("Включить экран")}
               </Button>
             )}
             <Button small disabled={vnc.phase !== "open"} onClick={vnc.sendCtrlAltDel}>Ctrl+Alt+Del</Button>
             <KeysMenu disabled={vnc.phase !== "open"} onSend={vnc.sendKeys} />
-            <Button small disabled={vnc.phase !== "open"} onClick={() => setTyping(true)}>Вставить текст</Button>
-            <Button small disabled={vnc.phase !== "open"} onClick={() => void takeSnapshot()}>Снимок</Button>
+            <Button small disabled={vnc.phase !== "open"} onClick={() => setTyping(true)}>{t("Вставить текст")}</Button>
+            <Button small disabled={vnc.phase !== "open"} onClick={() => void takeSnapshot()}>{t("Снимок")}</Button>
             <ToggleGroup
-              label="Масштаб"
+              label={t("Масштаб")}
               value={fit}
-              options={[{ value: "fit", label: "По окну" }, { value: "real", label: "1:1" }]}
+              options={[{ value: "fit", label: t("По окну") }, { value: "real", label: "1:1" }]}
               onChange={(v) => { setFit(v); vnc.setScale(v === "fit"); }}
             />
             {!st?.demo && (
               <ToggleGroup
-                label="Меню JViewer"
+                label={t("Меню JViewer")}
                 value={st?.chrome ? "on" : "off"}
-                options={[{ value: "off", label: "Только экран" }, { value: "on", label: "С меню JViewer" }]}
+                options={[{ value: "off", label: t("Только экран") }, { value: "on", label: t("С меню JViewer") }]}
                 onChange={(v) => void setChrome(v === "on")}
               />
             )}
-            <Button small disabled={vnc.phase !== "open"} onClick={() => void frame.current?.requestFullscreen()}>Во весь экран</Button>
-            <Button small disabled={(!running && !retrying) || busy} onClick={() => void stop()}>Выключить экран</Button>
+            <Button small disabled={vnc.phase !== "open"} onClick={() => void frame.current?.requestFullscreen()}>{t("Во весь экран")}</Button>
+            <Button small disabled={(!running && !retrying) || busy} onClick={() => void stop()}>{t("Выключить экран")}</Button>
           </>
         }
         footer={
           <span className="muted" style={{ fontSize: 12 }}>
-            Экран показывает родной клиент KVM от BMC (JViewer), запущенный на машине панели. Если пять минут никто не смотрит, панель его гасит.
+            {t("Экран показывает родной клиент KVM от BMC (JViewer), запущенный на машине панели. Если пять минут никто не смотрит, панель его гасит.")}
           </span>
         }
       >
         {off && (
           <div className={styles.banner}>
             <Banner tone="info">
-              Экран KVM в этой панели выключен (<span className="mono">KVM=0</span> в <span className="mono">/etc/bmc-panel.env</span>).
-              Чтобы включить, поставьте <span className="mono">KVM=1</span> и перезапустите службу bmc-panel; для экрана нужны Java, Xvfb и x11vnc.
+              {t("Экран KVM в этой панели выключен")} (<span className="mono">KVM=0</span> {t("в")} <span className="mono">/etc/bmc-panel.env</span>).
+              {t("Чтобы включить, поставьте")} <span className="mono">KVM=1</span> {t("и перезапустите службу bmc-panel; для экрана нужны Java, Xvfb и x11vnc.")}
             </Banner>
           </div>
         )}
-        {st?.demo && running && <div className={styles.banner}><Banner tone="info">Заглушка BMC: вместо экрана сервера тестовое окно с часами.</Banner></div>}
+        {st?.demo && running && <div className={styles.banner}><Banner tone="info">{t("Заглушка BMC: вместо экрана сервера тестовое окно с часами.")}</Banner></div>}
         {(error || (st?.error && !running)) && (
           <div className={styles.banner}>
-            <Banner tone="warn">Экран не запустился: {error ?? st?.error}</Banner>
+            <Banner tone="warn">{t("Экран не запустился: {err}", { err: error ?? st?.error ?? "" })}</Banner>
             {st?.log && <pre className={styles.log}>{st.log}</pre>}
           </div>
         )}
         {st?.watching && st.retry !== undefined && (
           <div className={styles.banner}>
             <Banner tone="info">
-              BMC не присылал картинку, панель перезапускает клиент: попытка {st.retry} из {st.retryMax}.
-              Экран переподключится сам.
+              {t("BMC не присылал картинку, панель перезапускает клиент: попытка {n} из {max}.", { n: st.retry, max: st.retryMax ?? "" })}{" "}
+              {t("Экран переподключится сам.")}
             </Banner>
           </div>
         )}
         {running && st?.noFrames && !st.watching && (
           <div className={styles.banner}>
             <Banner tone="warn">
-              {st.gaveUp ? `BMC так и не прислал картинку за ${st.retryMax} попыток.` : "BMC перестал присылать картинку."}{" "}
-              Выключите экран и включите снова через пару минут.
-              Не помогло — перезапустите BMC на странице «BMC → Маяк и перезапуск», сервер это не затрагивает.
+              {st.gaveUp ? t("BMC так и не прислал картинку за {max} попыток.", { max: st.retryMax ?? "" }) : t("BMC перестал присылать картинку.")}{" "}
+              {t("Выключите экран и включите снова через пару минут.")}{" "}
+              {t("Не помогло — перезапустите BMC на странице «BMC → Маяк и перезапуск», сервер это не затрагивает.")}
             </Banner>
           </div>
         )}
         {vnc.message && vnc.phase === "idle" && !error && <div className={styles.banner}><Banner tone="info">{vnc.message}</Banner></div>}
         <div ref={frame} className={styles.vnc}>
           <div ref={host} className={styles.vncHost} />
-          {vnc.phase === "idle" && !off && <div className={styles.vncIdle}>{retrying ? "Клиент перезапускается…" : running ? "Экран запущен, нажмите «Подключиться»" : "Экран выключен"}</div>}
+          {vnc.phase === "idle" && !off && <div className={styles.vncIdle}>{retrying ? t("Клиент перезапускается…") : running ? t("Экран запущен, нажмите «Подключиться»") : t("Экран выключен")}</div>}
         </div>
       </Panel>
       <p className="muted" style={{ fontSize: 12, margin: 0 }}>
-        Образ ISO можно подключить к серверу и без экрана: <Link to={ROUTES.media}>Образы и приводы</Link>.
+        {t("Образ ISO можно подключить к серверу и без экрана:")} <Link to={ROUTES.media}>{t("Образы и приводы")}</Link>.
       </p>
       {typing && <TypeTextDialog type={vnc.typeKeysyms} onClose={() => setTyping(false)} />}
     </>

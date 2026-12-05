@@ -26,13 +26,13 @@ func (s *Server) routesEvents(m *http.ServeMux) {
 		w.Header().Set("Content-Disposition", `attachment; filename="bmc-events-`+time.Now().Format("2006-01-02")+`.csv"`)
 		_, _ = w.Write([]byte("\xEF\xBB\xBF")) // чтобы Excel понял UTF-8
 		cw := csv.NewWriter(w)
-		_ = cw.Write([]string{"id", "время UTC", "серьёзность", "датчик", "сообщение", "известное", "пояснение", "исходная запись"})
+		_ = cw.Write([]string{"id", tr(r, "время UTC"), tr(r, "серьёзность"), tr(r, "датчик"), tr(r, "сообщение"), tr(r, "известное"), tr(r, "пояснение"), tr(r, "исходная запись")})
 		for _, e := range v.Items {
 			t := ""
 			if e.Time != nil {
 				t = e.Time.UTC().Format("2006-01-02 15:04:05")
 			}
-			_ = cw.Write([]string{strconv.Itoa(e.ID), t, string(e.Severity), e.Sensor, e.Message, strconv.FormatBool(e.Known), e.Note, e.Original})
+			_ = cw.Write([]string{strconv.Itoa(e.ID), t, string(e.Severity), e.Sensor, tr(r, e.Message), strconv.FormatBool(e.Known), tr(r, e.Note), e.Original})
 		}
 		cw.Flush()
 	}))

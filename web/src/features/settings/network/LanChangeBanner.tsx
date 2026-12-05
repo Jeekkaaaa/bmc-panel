@@ -5,6 +5,7 @@ import { apiPost } from "@/platform/api/client";
 import { useApiData } from "@/platform/polling/useApiData";
 import { isOpen, lanText, leftText } from "./lanChange";
 import styles from "./Network.module.css";
+import { t } from "../i18n";
 
 /** Плашка над формой сети: идущая смена с отсчётом до отката, или итог последней. */
 export function LanChangeBanner({ onSettled }: { onSettled: () => void }) {
@@ -20,8 +21,8 @@ export function LanChangeBanner({ onSettled }: { onSettled: () => void }) {
   useEffect(() => {
     if (!open) return;
     setNow(Date.now()); // отсчёт от момента, когда пришла смена, а не когда открыли страницу
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
   }, [open, deadline]);
 
   const state = c?.state;
@@ -47,8 +48,8 @@ export function LanChangeBanner({ onSettled }: { onSettled: () => void }) {
   const left = leftText(c.deadline, now);
   const buttons = (
     <span className={styles.bannerActions}>
-      {c.state === "waiting" && <Button variant="primary" small disabled={busy} onClick={() => void act("/api/network/lan/confirm")}>Оставить новые</Button>}
-      <Button small disabled={busy} onClick={() => void act("/api/network/lan/revert")}>Вернуть старые</Button>
+      {c.state === "waiting" && <Button variant="primary" small disabled={busy} onClick={() => void act("/api/network/lan/confirm")}>{t("Оставить новые")}</Button>}
+      <Button small disabled={busy} onClick={() => void act("/api/network/lan/revert")}>{t("Вернуть старые")}</Button>
     </span>
   );
 
@@ -57,7 +58,7 @@ export function LanChangeBanner({ onSettled }: { onSettled: () => void }) {
     case "checking":
       body = (
         <Banner tone="warn">
-          Ищем BMC по новым настройкам ({lanText(c.new)}). Если не подтвердить за <b className="mono">{left}</b>, панель вернёт старые ({lanText(c.old)}).
+          {t("Ищем BMC по новым настройкам ({lan}). Панель вернёт старые ({old}), если не подтвердить за", { lan: lanText(c.new), old: lanText(c.old) })} <b className="mono">{left}</b>.
           {c.message && <> {c.message}.</>}
           {buttons}
         </Banner>
@@ -66,19 +67,19 @@ export function LanChangeBanner({ onSettled }: { onSettled: () => void }) {
     case "waiting":
       body = (
         <Banner tone="warn">
-          BMC отвечает по адресу <span className="mono">{c.host}</span>. Проверьте, что всё работает, и оставьте новые настройки. Иначе через <b className="mono">{left}</b> панель вернёт старые ({lanText(c.old)}).
+          {t("BMC отвечает по адресу")} <span className="mono">{c.host}</span>. {t("Проверьте, что всё работает, и оставьте новые настройки.")} {t("Иначе панель вернёт старые ({old}) через", { old: lanText(c.old) })} <b className="mono">{left}</b>.
           {buttons}
         </Banner>
       );
       break;
     case "reverting":
-      body = <Banner tone="warn">Возвращаем старые настройки сети ({lanText(c.old)})…</Banner>;
+      body = <Banner tone="warn">{t("Возвращаем старые настройки сети ({old})…", { old: lanText(c.old) })}</Banner>;
       break;
     default:
       body = (
         <Banner tone={c.state === "failed" ? "crit" : "info"}>
           {c.message.charAt(0).toUpperCase() + c.message.slice(1)}.
-          <span className={styles.bannerActions}><Button small onClick={() => setHidden(c.deadline + c.state)}>Скрыть</Button></span>
+          <span className={styles.bannerActions}><Button small onClick={() => setHidden(c.deadline + c.state)}>{t("Скрыть")}</Button></span>
         </Banner>
       );
   }

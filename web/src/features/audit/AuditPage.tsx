@@ -3,6 +3,7 @@ import { formatDateTime } from "@/shared/format/dates";
 import { auditActionText } from "@/shared/format/audit";
 import { DataState, PageHeader, Panel, StatusIcon, Table } from "@/shared/ui";
 import { useApiData } from "@/platform/polling/useApiData";
+import { t } from "./i18n";
 
 function paramsText(raw: string): string {
   if (!raw || raw === "{}") return "—";
@@ -18,14 +19,14 @@ export function AuditPage() {
   const { data, error, loading } = useApiData<AuditRecord[]>("/api/audit?limit=200", { interval: 30000 });
   return (
     <>
-      <PageHeader path="Журналы / Действия в панели" title="Действия в панели" />
-      <Panel title="Последние 200 действий">
+      <PageHeader path={`${t("Журналы")} / ${t("Действия в панели")}`} title={t("Действия в панели")} />
+      <Panel title={t("Последние 200 действий")}>
         <DataState loading={loading} error={error} hasData={!!data} />
         {data && (
           <Table>
-            <thead><tr><th>Время</th><th>Кто</th><th>Действие</th><th>Параметры</th><th>Результат</th></tr></thead>
+            <thead><tr><th>{t("Время")}</th><th>{t("Кто")}</th><th>{t("Действие")}</th><th>{t("Параметры")}</th><th>{t("Результат")}</th></tr></thead>
             <tbody>
-              {data.length === 0 && <tr><td colSpan={5} className="muted">Действий пока нет</td></tr>}
+              {data.length === 0 && <tr><td colSpan={5} className="muted">{t("Действий пока нет")}</td></tr>}
               {data.map((r) => (
                 <tr key={r.id}>
                   <td className="mono">{formatDateTime(r.time)}</td>
@@ -35,7 +36,7 @@ export function AuditPage() {
                   <td>
                     <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
                       <StatusIcon status={r.ok ? "ok" : "crit"} size={14} />
-                      {r.ok ? "Выполнено" : r.error || "Ошибка"}
+                      {r.ok ? t("Выполнено") : r.error || t("Ошибка")}
                     </span>
                   </td>
                 </tr>

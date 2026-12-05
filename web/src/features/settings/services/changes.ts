@@ -1,4 +1,5 @@
 import type { BmcService } from "@/shared/api/types";
+import { t } from "../i18n";
 
 export function changedServices(server: BmcService[], draft: BmcService[]): BmcService[] {
   return draft.filter((d) => {
@@ -13,6 +14,6 @@ export function dangerousChanges(server: BmcService[], draft: BmcService[]): Bmc
 }
 
 export function ports(s: Pick<BmcService, "nsPort" | "secPort">): string {
-  const parts = [s.nsPort > 0 ? String(s.nsPort) : "", s.secPort > 0 ? `${s.secPort} (защищён)` : ""].filter(Boolean);
+  const parts = [s.nsPort > 0 ? String(s.nsPort) : "", s.secPort > 0 ? t("{port} (защищён)", { port: s.secPort }) : ""].filter(Boolean);
   return parts.join(" · ") || "—";
 }

@@ -1,13 +1,14 @@
 import type { Inventory, NetworkInfo } from "@/shared/api/types";
 import { Panel, Table } from "@/shared/ui";
 import { buildInfoRows } from "./serverInfo";
+import { t } from "./i18n";
 
 interface Props { inventory?: Inventory; network?: NetworkInfo; powerOnHours?: number; error?: string | null }
 
 export function ServerInfo({ inventory, network, powerOnHours, error }: Props) {
   const rows = buildInfoRows(inventory, network, powerOnHours);
   return (
-    <Panel title="Сведения о сервере">
+    <Panel title={t("Сведения о сервере")}>
       <Table kv>
         <tbody>
           {rows.map((r) => (

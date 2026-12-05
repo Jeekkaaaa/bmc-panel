@@ -69,12 +69,12 @@ func (s *Server) Handler() http.Handler {
 	})
 	m.Handle("/", s.static())
 	if s.base == "" {
-		return securityHeaders(m)
+		return securityHeaders(withLang(m))
 	}
 	root := http.NewServeMux()
 	root.Handle(s.base+"/", http.StripPrefix(s.base, m))
 	root.Handle(s.base, http.RedirectHandler(s.base+"/", http.StatusFound))
-	return securityHeaders(root)
+	return securityHeaders(withLang(root))
 }
 
 func securityHeaders(h http.Handler) http.Handler {
@@ -103,7 +103,7 @@ func (s *Server) static() http.Handler {
 		}
 		b, err := fs.ReadFile(s.ui, "index.html")
 		if err != nil {
-			http.Error(w, "интерфейс не собран: cd web && pnpm build", http.StatusServiceUnavailable)
+			http.Error(w, "интерфейс не собран: cd web && pnpm build", http.StatusServiceUnavailable) // i18n-ignore: подсказка разработчику
 			return
 		}
 		// <base> нужен всегда: пути к файлам относительные, а страница открывается и по глубоким адресам.

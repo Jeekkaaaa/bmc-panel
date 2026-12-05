@@ -6,6 +6,7 @@ import { useApiData } from "@/platform/polling/useApiData";
 import { usePanelState } from "@/platform/state/StateProvider";
 import { powerCause } from "./powerCause";
 import { HiddenNote, SensorTable } from "./SensorTable";
+import { t } from "./i18n";
 
 interface Props {
   /** Меню действий с питанием — собирается в app из features/power */
@@ -24,15 +25,15 @@ export function PowerVoltagePage({ actions, policy }: Props) {
 
   return (
     <>
-      <PageHeader path="Сервер / Питание" title="Питание" />
+      <PageHeader path={t("Сервер / Питание")} title={t("Питание")} />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: 14, alignItems: "start" }}>
-        <Panel title="Состояние питания">
+        <Panel title={t("Состояние питания")}>
           <Table kv>
             <tbody>
-              <tr><td>Питание</td><td><span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><StatusIcon status={on ? "ok" : "off"} size={14} />{on === undefined ? "…" : on ? "Включено" : "Выключено"}</span></td></tr>
-              <tr><td>Последняя причина</td><td>{ch ? powerCause(ch.lastEvent) : "…"}</td></tr>
-              <tr><td>Сбой блока питания</td><td>{ch ? (ch.powerFault ? "Да" : "Нет") : "…"}</td></tr>
-              <tr><td>Наработка</td><td>{ch ? `${formatUptimeHours(ch.powerOnHours)} (${formatInt(ch.powerOnHours)}\u00a0ч)` : "…"}</td></tr>
+              <tr><td>{t("Питание")}</td><td><span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><StatusIcon status={on ? "ok" : "off"} size={14} />{on === undefined ? "…" : on ? t("Включено") : t("Выключено")}</span></td></tr>
+              <tr><td>{t("Последняя причина")}</td><td>{ch ? powerCause(ch.lastEvent) : "…"}</td></tr>
+              <tr><td>{t("Сбой блока питания")}</td><td>{ch ? (ch.powerFault ? t("Да") : t("Нет")) : "…"}</td></tr>
+              <tr><td>{t("Наработка")}</td><td>{ch ? t("{uptime} ({hours} ч)", { uptime: formatUptimeHours(ch.powerOnHours), hours: formatInt(ch.powerOnHours) }) : "…"}</td></tr>
             </tbody>
           </Table>
         </Panel>
@@ -42,11 +43,11 @@ export function PowerVoltagePage({ actions, policy }: Props) {
       <DataState loading={loading} error={error} hasData={!!data} />
       {data && (
         <>
-          <Panel title="Мощности">
-            <SensorTable sensors={shown.filter((s) => s.kind === "power")} empty="Датчиков мощности нет" />
+          <Panel title={t("Мощности")}>
+            <SensorTable sensors={shown.filter((s) => s.kind === "power")} empty={t("Датчиков мощности нет")} />
           </Panel>
-          <Panel title="Напряжения и токи">
-            <SensorTable sensors={shown.filter((s) => s.kind === "volt" || s.kind === "current")} empty="Датчиков напряжения нет" />
+          <Panel title={t("Напряжения и токи")}>
+            <SensorTable sensors={shown.filter((s) => s.kind === "volt" || s.kind === "current")} empty={t("Датчиков напряжения нет")} />
             <HiddenNote hidden={mine.filter((s) => s.hidden)} />
           </Panel>
         </>

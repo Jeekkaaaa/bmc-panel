@@ -4,7 +4,7 @@
 
 A clear web panel for a server's BMC. One panel, one server. Built and tested on a Lenovo ThinkServer RD450x with AMI MegaRAC SP 2.36: the stock web interface of this BMC is awkward, and its remote screen only opens in an old Java client. The panel puts everything you need on one page and needs nothing installed on your computer. With other AMI MegaRAC BMCs most features work; with any other BMC you get what plain IPMI offers: power, sensors, event log, boot device.
 
-> The panel interface is in Russian only for now. The detailed documents in `docs/` are in Russian as well.
+> The panel interface is in Russian and English: the language follows the browser and can be switched in the user menu or on the sign-in page. The detailed documents in `docs/` are in Russian.
 
 ## Screenshots
 
@@ -48,6 +48,7 @@ Details, updating and removal: [deploy/install/README.en.md](deploy/install/READ
 - **Hardware.** CPUs and a memory slot map, cooling, voltages and power with threshold scales, drive bays and PCIe.
 - **Logs.** BMC events with filters, explanations for known entries and CSV export; clearing the log saves a copy first. BMC login history. Panel action log.
 - **Settings.** Boot device, power restore policy, sensor thresholds and hiding false ones, BMC network and time, services, users, BMC configuration backups.
+- **Russian and English.** The language follows the browser and is switched in the user menu or on the sign-in page; the server answers in the same language.
 - **Panel account.** Change the password and login name, turn on one-time codes with a QR code for the authenticator app, see sessions with address and browser and end the ones you don't need.
 - **Console.** Serial-over-LAN text console in the browser. Remote screen (KVM): the panel runs the BMC's own Java client on a virtual display and shows it in the browser via noVNC, with Ctrl+Alt+Del and full screen.
 - **Disk images.** Upload ISO images to the panel and attach them to the server as a virtual drive.

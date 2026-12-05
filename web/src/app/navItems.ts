@@ -1,4 +1,5 @@
 import { ROUTES } from "@/shared/config/routes";
+import { t } from "./i18n";
 
 /** Ключи подсистем из /api/state: если какая-то не в норме, у пункта меню метка. */
 export type HealthKey = "cpu" | "memory" | "cooling" | "temps" | "voltages" | "psu" | "chassis" | "disks";
@@ -10,40 +11,40 @@ export interface NavGroup { key: string; title: string; icon: NavIcon; items: Na
 /** Меню по тому, к чему относится раздел: сам сервер, консоль, журналы, BMC. Учётка и настройки самой панели — в меню имени в шапке. */
 export const NAV: NavGroup[] = [
   {
-    key: "server", title: "Сервер", icon: "server",
+    key: "server", title: t("Сервер"), icon: "server",
     items: [
-      { to: ROUTES.dashboard, label: "Обзор", end: true },
-      { to: ROUTES.cpu, label: "Процессоры и память", health: ["cpu", "memory"] },
-      { to: ROUTES.cooling, label: "Охлаждение", health: ["cooling", "temps"] },
-      { to: ROUTES.power, label: "Питание", health: ["voltages", "psu"] },
-      { to: ROUTES.storage, label: "Хранилище", health: ["disks"] },
-      { to: ROUTES.settingsBoot, label: "Загрузка" },
+      { to: ROUTES.dashboard, label: t("Обзор"), end: true },
+      { to: ROUTES.cpu, label: t("Процессоры и память"), health: ["cpu", "memory"] },
+      { to: ROUTES.cooling, label: t("Охлаждение"), health: ["cooling", "temps"] },
+      { to: ROUTES.power, label: t("Питание"), health: ["voltages", "psu"] },
+      { to: ROUTES.storage, label: t("Хранилище"), health: ["disks"] },
+      { to: ROUTES.settingsBoot, label: t("Загрузка") },
     ],
   },
   {
-    key: "console", title: "Консоль и образы", icon: "console",
+    key: "console", title: t("Консоль и образы"), icon: "console",
     items: [
-      { to: ROUTES.console, label: "Виртуальная консоль" },
-      { to: ROUTES.media, label: "Образы и приводы" },
+      { to: ROUTES.console, label: t("Виртуальная консоль") },
+      { to: ROUTES.media, label: t("Образы и приводы") },
     ],
   },
   {
-    key: "logs", title: "Журналы", icon: "logs",
+    key: "logs", title: t("Журналы"), icon: "logs",
     items: [
-      { to: ROUTES.events, label: "События BMC" },
-      { to: ROUTES.bmcLog, label: "Входы в BMC" },
-      { to: ROUTES.audit, label: "Действия в панели" },
+      { to: ROUTES.events, label: t("События BMC") },
+      { to: ROUTES.bmcLog, label: t("Входы в BMC") },
+      { to: ROUTES.audit, label: t("Действия в панели") },
     ],
   },
   {
     key: "bmc", title: "BMC", icon: "bmc",
     items: [
-      { to: ROUTES.settingsNetwork, label: "Сеть и время" },
-      { to: ROUTES.settingsServices, label: "Службы" },
-      { to: ROUTES.settingsUsers, label: "Пользователи" },
-      { to: ROUTES.settingsSensors, label: "Датчики и пороги" },
-      { to: ROUTES.bmcBackups, label: "Копии настроек" },
-      { to: ROUTES.bmc, label: "Маяк и перезапуск" },
+      { to: ROUTES.settingsNetwork, label: t("Сеть и время") },
+      { to: ROUTES.settingsServices, label: t("Службы") },
+      { to: ROUTES.settingsUsers, label: t("Пользователи") },
+      { to: ROUTES.settingsSensors, label: t("Датчики и пороги") },
+      { to: ROUTES.bmcBackups, label: t("Копии настроек") },
+      { to: ROUTES.bmc, label: t("Маяк и перезапуск") },
     ],
   },
 ];

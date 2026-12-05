@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import styles from "./Toast.module.css";
+import { t } from "./i18n";
 
 interface ToastItem { id: number; text: string; error: boolean }
 interface ToastApi { show: (text: string, error?: boolean) => void }
@@ -21,7 +22,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {items.map((i) => (
           <div key={i.id} className={`${styles.toast} ${i.error ? styles.error : ""}`} role={i.error ? "alert" : "status"}>
             {i.text}
-            <button type="button" aria-label="Закрыть" onClick={() => setItems((x) => x.filter((n) => n.id !== i.id))}>×</button>
+            <button type="button" aria-label={t("Закрыть")} onClick={() => setItems((x) => x.filter((n) => n.id !== i.id))}>×</button>
           </div>
         ))}
       </div>

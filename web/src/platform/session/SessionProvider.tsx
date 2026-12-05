@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { SessionInfo, SetupStatus } from "@/shared/api/types";
 import { api, setUnauthorizedHandler } from "@/platform/api/client";
 import { apiUrl } from "@/shared/config/base";
+import { t } from "./i18n";
 
 type Phase = "loading" | "anon" | "authed";
 
@@ -37,7 +38,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [serverName, setServerName] = useState("");
 
   useEffect(() => {
-    document.title = serverName ? `${serverName} — панель BMC` : "Панель BMC";
+    document.title = serverName ? t("{name} — панель BMC", { name: serverName }) : t("Панель BMC");
   }, [serverName]);
 
   useEffect(() => {
@@ -84,6 +85,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
 export function useSession(): SessionApi {
   const v = useContext(Ctx);
-  if (!v) throw new Error("useSession вне SessionProvider");
+  if (!v) throw new Error("useSession вне SessionProvider"); // i18n-ignore: ошибка разработчика
   return v;
 }

@@ -1,125 +1,116 @@
 # bmc-panel
 
-**Русский** · [English](README.en.md)
+[Русский](README.ru.md) · **English**
 
-Понятная веб-панель для BMC сервера. Одна панель — один сервер. Сделана и проверена на Lenovo ThinkServer RD450x с AMI MegaRAC SP 2.36: родной интерфейс такого BMC неудобный, а экран сервера в нём открывается только старым Java-клиентом. Панель собирает всё нужное на одной странице и ничего не требует ставить на компьютер. С другими BMC на AMI MegaRAC работает большая часть функций, с прочими — то, что даёт обычный IPMI: питание, датчики, журнал событий, загрузка.
+A clear web panel for a server's BMC. One panel, one server. Built and tested on a Lenovo ThinkServer RD450x with AMI MegaRAC SP 2.36: the stock web interface of this BMC is awkward, and its remote screen only opens in an old Java client. The panel puts everything you need on one page and needs nothing installed on your computer. With other AMI MegaRAC BMCs most features work; with any other BMC you get what plain IPMI offers: power, sensors, event log, boot device.
 
-## Как выглядит
+> The panel interface is in Russian and English: the language follows the browser and can be switched in the user menu or on the sign-in page. The detailed documents in `docs/` are in Russian.
 
-![Панель: состояние подсистем, сведения о сервере, графики](docs/screenshots/01-panel.png)
+## Screenshots
 
-| | |
-|---|---|
-| ![Охлаждение](docs/screenshots/02-cooling.png) | ![Процессоры и память](docs/screenshots/03-cpu-memory.png) |
-| ![События BMC](docs/screenshots/04-events.png) | ![Входы в BMC](docs/screenshots/05-bmc-logins.png) |
-| ![Копии настроек BMC](docs/screenshots/06-bmc-backups.png) | ![Снятие питания с вводом имени сервера](docs/screenshots/08-power-confirm.png) |
-
-Мастер первичной настройки: учётка панели, поиск BMC, проверка доступа на глазах, итог.
+![Dashboard: subsystem health, server details, charts](docs/screenshots/01-panel.png)
 
 | | |
 |---|---|
-| ![Учётка панели](docs/screenshots/10-setup-account.png) | ![Поиск BMC](docs/screenshots/11-setup-search.png) |
-| ![Проверка доступа](docs/screenshots/12-setup-check.png) | ![Готово](docs/screenshots/13-setup-done.png) |
+| ![Cooling](docs/screenshots/02-cooling.png) | ![CPUs and memory](docs/screenshots/03-cpu-memory.png) |
+| ![BMC events](docs/screenshots/04-events.png) | ![BMC logins](docs/screenshots/05-bmc-logins.png) |
+| ![BMC configuration backups](docs/screenshots/06-bmc-backups.png) | ![Power off confirmed by typing the server name](docs/screenshots/08-power-confirm.png) |
 
-Снимки сделаны на встроенной заглушке BMC (`BMC_FAKE=1 BMC_FAKE_DEMO=1`), данные в них примерные.
+First-run setup wizard: panel account, BMC search, a live access check, summary.
 
-## Установка
+| | |
+|---|---|
+| ![Panel account](docs/screenshots/10-setup-account.png) | ![BMC search](docs/screenshots/11-setup-search.png) |
+| ![Access check](docs/screenshots/12-setup-check.png) | ![Done](docs/screenshots/13-setup-done.png) |
 
-На хосте Proxmox VE одна команда создаёт контейнер и ставит панель, дальше всё настраивает мастер в браузере:
+The screenshots were taken with the built-in BMC stub (`BMC_FAKE=1 BMC_FAKE_DEMO=1`); the data in them is made up.
+
+## Installation
+
+On a Proxmox VE host one command creates a container and installs the panel; the browser wizard does the rest:
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/Jeekkaaaa/bmc-panel/main/deploy/install/proxmox-lxc.sh)"
 ```
 
-Подробно, в том числе установка в готовый Linux (Debian, Ubuntu, Fedora, Rocky, Arch) и обновление, — [deploy/install/README.md](deploy/install/README.md).
-
-## Что умеет
-
-- **Панель.** Состояние подсистем, сведения о сервере, графики температур, вентиляторов и мощности (история хранится в панели), последние события.
-- **Питание.** Включить, выключить через ОС, маяк. Отдельной группой аварийные действия: reset, power cycle, снять питание. Каждое действие подтверждается, для снятия питания нужно ввести имя сервера. Всё попадает в журнал действий.
-- **Железо.** Процессоры и схема слотов памяти, охлаждение, напряжения и мощности со шкалами порогов, отсеки дисков и PCIe.
-- **Журналы.** События BMC с фильтрами, пояснениями к известным записям и выгрузкой в CSV; очистка журнала сначала сохраняет копию. Журнал действий в панели.
-- **Настройка.** Устройство загрузки, поведение после пропажи питания, пороги датчиков и скрытие ложных, сеть и время BMC, службы, пользователи.
-- **Русский и английский.** Язык берётся из браузера, переключается в меню под именем и на странице входа; сервер отвечает на том же языке.
-- **Учётка панели.** Смена пароля и имени для входа, одноразовые коды с QR-кодом для приложения, список сеансов с адресом и браузером; лишний сеанс можно завершить.
-- **Консоль.** Текстовая консоль Serial-over-LAN в браузере. Экран сервера (KVM): панель запускает родной Java-клиент BMC в виртуальном экране и показывает его в браузере через noVNC, с Ctrl+Alt+Del и полным экраном ([docs/kvm.md](docs/kvm.md)).
-- **Образы дисков.** Загрузка ISO в панель, чтобы подключить их к серверу как привод через окно Virtual Media клиента KVM.
-- **Обновления.** Раз в 6 часов панель проверяет новые выпуски и ставит выпуск по кнопке, сверив его сумму SHA-256.
-- **Поиск BMC** в своих подсетях по IPMI-пингу, с проверкой MAC и серийного номера: при первом запуске, после 3 минут без связи и по кнопке ([docs/discovery.md](docs/discovery.md)).
-
-Прошивку BMC и BIOS и сброс к заводским настройкам панель не делает: это только через родной интерфейс.
-
-## Запуск для разработки
-
-Нужны Go 1.27+, Node 20+, pnpm, `ipmitool` (для настоящего BMC).
+On an existing Linux system (Debian, Ubuntu, Fedora, Rocky/Alma/RHEL, Arch; x86_64 with systemd):
 
 ```bash
-# сервер на заглушке BMC: питание, датчики, журнал работают как у настоящего
+curl -fsSL https://raw.githubusercontent.com/Jeekkaaaa/bmc-panel/main/deploy/install/install.sh | bash
+```
+
+Details, updating and removal: [deploy/install/README.md](deploy/install/README.md).
+
+## Features
+
+- **Dashboard.** Subsystem health, server details, temperature, fan and power charts (history is kept by the panel), latest events.
+- **Power.** Power on, graceful shutdown, identify LED. Emergency actions are grouped separately: reset, power cycle, power off. Every action needs confirmation; power off requires typing the server name. Everything goes to the action log.
+- **Hardware.** CPUs and a memory slot map, cooling, voltages and power with threshold scales, drive bays and PCIe.
+- **Logs.** BMC events with filters, explanations for known entries and CSV export; clearing the log saves a copy first. BMC login history. Panel action log.
+- **Settings.** Boot device, power restore policy, sensor thresholds and hiding false ones, BMC network and time, services, users, BMC configuration backups.
+- **Russian and English.** The language follows the browser and is switched in the user menu or on the sign-in page; the server answers in the same language.
+- **Panel account.** Change the password and login name, turn on one-time codes with a QR code for the authenticator app, see sessions with address and browser and end the ones you don't need.
+- **Console.** Serial-over-LAN text console in the browser. Remote screen (KVM): the panel runs the BMC's own Java client on a virtual display and shows it in the browser via noVNC, with Ctrl+Alt+Del and full screen.
+- **Disk images.** Upload ISO images to the panel and attach them to the server as a virtual drive.
+- **BMC discovery** in your subnets by IPMI ping, verified by MAC and serial number: on first start, after 3 minutes without contact, and on demand.
+- **Updates.** The panel checks for new releases every 6 hours and installs one when you press the button, after verifying its SHA-256 checksum.
+
+The panel never flashes BMC or BIOS firmware and never resets the BMC to factory defaults: use the stock interface for that.
+
+## Development
+
+Requires Go 1.27+, Node 20+, pnpm, and `ipmitool` (for a real BMC).
+
+```bash
+# server with the BMC stub: power, sensors and the log behave like the real thing
 BMC_FAKE=1 PANEL_PASSWORD=dev COOKIE_SECURE=0 go run ./cmd/bmc-panel
 
-# то же без учёток: откроется мастер первичной настройки (docs/setup.md)
+# same without credentials: opens the first-run setup wizard
 BMC_FAKE=1 COOKIE_SECURE=0 DATA_DIR=/tmp/bmc-setup go run ./cmd/bmc-panel
 
-# интерфейс с горячей перезагрузкой: http://localhost:5190 (запросы /api уходят на :8090)
+# UI with hot reload: http://localhost:5190 (/api requests go to :8090)
 cd web && pnpm install && pnpm dev
 ```
 
-Проверки перед коммитом:
+Checks before committing:
 
 ```bash
 go vet ./... && go test ./...
 cd web && pnpm lint && pnpm test && pnpm build
 ```
 
-Сборка одного исполняемого файла с интерфейсом внутри: `cd web && pnpm build && cd .. && go build -o bmc-panel ./cmd/bmc-panel`.
+A single executable with the UI embedded: `cd web && pnpm build && cd .. && go build -o bmc-panel ./cmd/bmc-panel`.
 
-## Настройки
+## Configuration
 
-Всё из окружения, на сервере — файл окружения службы с правами 600. Учётки панели и BMC можно не задавать:
-тогда при первом заходе откроется мастер первичной настройки и сохранит их в базе панели
-([docs/setup.md](docs/setup.md)). Заданное в окружении важнее сохранённого мастером.
+Everything comes from the environment; on a server, from the service environment file with mode 600. Panel and BMC credentials may be left empty: the setup wizard will then ask for them on first visit and store them in the panel database. Values from the environment take precedence over what the wizard saved.
 
-| Переменная | Что это |
+| Variable | Meaning |
 |---|---|
-| `BMC_USER`, `BMC_PASSWORD` | учётка BMC; пусто — спросит мастер |
-| `BMC_HOST` | адрес BMC; можно не задавать, панель найдёт сама |
-| `BMC_SUBNETS` | где искать BMC, по умолчанию `10.0.0.0/24,192.168.0.0/24` |
-| `BMC_MAC` | MAC порта BMC для проверки находки; пусто — запомнить при первом подключении |
-| `KVM` | `1` (по умолчанию) — экран KVM включён; нужны `Xvfb`, `x11vnc`, `xdotool` и Java с поддержкой окон (`openjdk-21-jre`, не headless) |
-| `KVM_JAVA` | путь к java для JViewer, по умолчанию `java` |
-| `KVM_DISPLAY`, `KVM_VNC_PORT` | номер виртуального экрана (77) и порт VNC на 127.0.0.1 (5977) |
-| `UPDATE_URL` | откуда панель берёт свои выпуски: по умолчанию `https://api.github.com/repos/Jeekkaaaa/bmc-panel`, подойдёт и API проекта GitLab (`https://gitlab.example.com/api/v4/projects/группа%2Fbmc-panel`); `off` — не проверять и не обновляться из панели |
-| `BMC_FAKE=1` | заглушка вместо BMC; `BMC_FAKE_DEMO=1` — без пометок «заглушка», для снимков экрана |
-| `BMC_LAN_CHANNEL` | IPMI-канал выделенного порта, по умолчанию 4 |
-| `PANEL_USER` | имя для входа, по умолчанию `admin` |
-| `PANEL_PASSWORD_HASH` | bcrypt пароля входа (пусто вместе с `PANEL_PASSWORD` — учётку создаст мастер): `echo 'пароль' \| bmc-panel hash-password` |
-| `PANEL_PASSWORD` | открытый пароль, только для разработки |
-| `PANEL_TOTP_SECRET` | секрет одноразовых кодов: `bmc-panel totp-secret`, добавить в приложение-аутентификатор. Коды можно включить и в панели, на странице «Учётка»; потерян телефон — `bmc-panel totp-off` на машине панели |
-| `LISTEN` | адрес, по умолчанию `127.0.0.1:8090` |
-| `BASE_PATH` | префикс за обратным прокси, например `/bmc` или `/absproxy/8095` для прокси code-server; пусто — корень |
-| `DATA_DIR` | где лежит `panel.db`, по умолчанию `./data` |
-| `COOKIE_SECURE` | `0` — разрешить вход по http (только локально) |
-| `POLL_INTERVAL`, `HISTORY_DAYS` | частота опроса (5s) и сколько дней хранить историю (7) |
+| `BMC_USER`, `BMC_PASSWORD` | BMC account; empty means the wizard asks |
+| `BMC_HOST` | BMC address; optional, the panel finds it |
+| `BMC_SUBNETS` | where to look for the BMC, default `10.0.0.0/24,192.168.0.0/24` |
+| `BMC_MAC` | MAC of the BMC port to verify a match; empty means remember it on first connect |
+| `KVM` | `1` (default) enables the remote screen; needs `Xvfb`, `x11vnc`, `xdotool` and a Java runtime with GUI support (`openjdk-21-jre`, not headless) |
+| `KVM_JAVA` | path to java for JViewer, default `java` |
+| `KVM_DISPLAY`, `KVM_VNC_PORT` | virtual display number (77) and VNC port on 127.0.0.1 (5977) |
+| `UPDATE_URL` | where the panel looks for its releases: default `https://api.github.com/repos/Jeekkaaaa/bmc-panel`, a GitLab project API URL also works; `off` disables update checks and in-panel updates |
+| `BMC_FAKE=1` | BMC stub instead of a real BMC; `BMC_FAKE_DEMO=1` hides the stub markers, for screenshots |
+| `BMC_LAN_CHANNEL` | IPMI channel of the dedicated port, default 4 |
+| `PANEL_USER` | login name, default `admin` |
+| `PANEL_PASSWORD_HASH` | bcrypt hash of the login password (empty together with `PANEL_PASSWORD` means the wizard creates the account): `echo 'password' \| bmc-panel hash-password` |
+| `PANEL_PASSWORD` | plain password, development only |
+| `PANEL_TOTP_SECRET` | one-time code secret: `bmc-panel totp-secret`, add it to an authenticator app. Codes can also be turned on in the panel, on the account page; lost the phone — run `bmc-panel totp-off` on the panel machine |
+| `LISTEN` | listen address, default `127.0.0.1:8090` |
+| `BASE_PATH` | prefix behind a reverse proxy, e.g. `/bmc`; empty means root |
+| `DATA_DIR` | where `panel.db` lives, default `./data` |
+| `COOKIE_SECURE` | `0` allows logging in over plain http (local use only) |
+| `POLL_INTERVAL`, `HISTORY_DAYS` | polling interval (5s) and days of history to keep (7) |
 
-## Развёртывание
+## Repositories
 
-Установщиком — [deploy/install/README.md](deploy/install/README.md), устройство на машине и ручное обновление — [docs/deploy.md](docs/deploy.md).
+Development, issues and the board live in GitLab: https://gitlab.jeekkaaaa.com/root/bmc-panel. GitHub holds a mirror and the releases: https://github.com/Jeekkaaaa/bmc-panel.
 
-## Документы
+## License
 
-| Файл | О чём |
-|---|---|
-| [docs/architecture.md](docs/architecture.md) | слои, стек, где работает панель |
-| [docs/api.md](docs/api.md) | API между интерфейсом и сервером |
-| [web/README.md](web/README.md) | интерфейс: слои и правила импортов |
-| [docs/bmc-megarac.md](docs/bmc-megarac.md) | как устроен этот BMC: IPMI, веб-API, датчики, особенности платы в ATX-корпусе |
-| [docs/design.md](docs/design.md) | принципы вида, палитра, эскиз |
-| [docs/discovery.md](docs/discovery.md) | как панель находит BMC в сети |
-| [CHANGELOG.md](CHANGELOG.md) | изменения |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | правила разработки |
-
-Разработка, задачи и доска — в GitLab: https://gitlab.jeekkaaaa.com/root/bmc-panel. Зеркало и выпуски — на GitHub: https://github.com/Jeekkaaaa/bmc-panel.
-
-## Лицензия
-
-Все права защищены: код открыт для ознакомления и установки официальным установщиком, копировать, изменять и распространять его нельзя. Подробно — [LICENSE](LICENSE).
+All rights reserved: the source code is published for reference and for installation with the official installer; copying, modifying and redistributing it is not permitted. See [LICENSE](LICENSE).

@@ -1,6 +1,7 @@
 package store
 
 import (
+	"database/sql"
 	"time"
 )
 
@@ -55,4 +56,14 @@ func (s *Store) History(sensor string, since time.Time, maxPoints int) ([]Point,
 func (s *Store) PruneHistory(before time.Time) error {
 	_, err := s.db.Exec(`DELETE FROM history WHERE ts < ?`, before.Unix())
 	return err
+}
+
+// LastPositive — когда датчик последний раз показывал больше нуля; нулевое время — ни разу за время хранения истории.
+func (s *Store) LastPositive(sensor string) (time.Time, error) {
+	var ts sql.NullInt64
+	err := s.db.QueryRow(`SELECT MAX(ts) FROM history WHERE sensor = ? AND value > 0`, sensor).Scan(&ts)
+	if err != nil || !ts.Valid {
+		return time.Time{}, err
+	}
+	return time.Unix(ts.Int64, 0), nil
 }

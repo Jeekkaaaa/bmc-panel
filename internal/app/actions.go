@@ -95,7 +95,7 @@ func (p *Panel) Events(ctx context.Context) (EventsView, error) {
 	p.mu.RLock()
 	off := p.offset
 	p.mu.RUnlock()
-	return EventsView{Used: info.Entries, Capacity: info.Capacity, OffsetMin: int(off.Minutes()), Items: domain.ClassifyEvents(shiftEvents(list, off), p.atx())}, nil
+	return EventsView{Used: info.Entries, Capacity: info.Capacity, OffsetMin: int(off.Minutes()), Items: domain.ClassifyEvents(shiftEvents(list, off), p.atx(), p.emptyFans())}, nil
 }
 
 // ClearEvents сохраняет копию журнала в панели и только потом чистит BMC.

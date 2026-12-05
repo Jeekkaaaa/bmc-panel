@@ -30,6 +30,7 @@ export const NAV: NavGroup[] = [
       { to: ROUTES.settingsNetwork, label: "Сеть и время" },
       { to: ROUTES.settingsServices, label: "Службы" },
       { to: ROUTES.settingsUsers, label: "Пользователи" },
+      { to: ROUTES.settingsServer, label: "Сервер" },
     ],
   },
   {

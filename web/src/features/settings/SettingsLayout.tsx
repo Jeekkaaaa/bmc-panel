@@ -1,8 +1,9 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { ROUTES } from "@/shared/config/routes";
-import { PageHeader, Tabs, type TabItem } from "@/shared/ui";
+import { PageHeader } from "@/shared/ui";
 
-const TABS: TabItem[] = [
+/** Разделы настройки. Переход между ними — в меню слева, здесь только заголовок раздела. */
+const TABS = [
   { to: ROUTES.settingsBoot, label: "Загрузка" },
   { to: ROUTES.settingsSensors, label: "Датчики и пороги" },
   { to: ROUTES.settingsNetwork, label: "Сеть и время" },
@@ -12,10 +13,11 @@ const TABS: TabItem[] = [
 ];
 
 export function SettingsLayout() {
+  const { pathname } = useLocation();
+  const title = TABS.find((t) => pathname.startsWith(t.to))?.label ?? "Настройка";
   return (
     <>
-      <PageHeader path="Настройка" title="Настройка" />
-      <Tabs items={TABS} label="Вкладки настройки" />
+      <PageHeader path={`Настройка / ${title}`} title={title} />
       <Outlet />
     </>
   );

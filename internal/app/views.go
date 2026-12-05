@@ -43,7 +43,7 @@ func (p *Panel) State() State {
 	}
 	st.Power = map[bool]string{true: "on", false: "off"}[ch.PowerOn]
 	atx := p.atx()
-	st.Health = domain.Summary(ch, domain.Classify(raw, p.hidden(), atx), inv, atx)
+	st.Health = domain.Summary(ch, domain.Classify(raw, p.hidden(), atx, p.spun()), inv, atx)
 	st.Overall = domain.Overall(st.Health)
 	return st
 }
@@ -52,7 +52,7 @@ func (p *Panel) Sensors() []domain.Sensor {
 	p.mu.RLock()
 	raw := p.raw
 	p.mu.RUnlock()
-	return domain.Classify(raw, p.hidden(), p.atx())
+	return domain.Classify(raw, p.hidden(), p.atx(), p.spun())
 }
 
 type Series struct {

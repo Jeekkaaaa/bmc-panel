@@ -40,7 +40,6 @@ var rules = []rule{
 	{atx: true, sensor: "PSU1", text: "", sev: SeverityInfo, known: true, note: "Серверного блока питания нет, стоит ATX. Запись ложная."},
 	{atx: true, sensor: "PSU2", text: "", sev: SeverityInfo, known: true, note: "Серверного блока питания нет, стоит ATX. Запись ложная."},
 	{atx: true, sensor: "Power Supply", text: "", sev: SeverityInfo, known: true, note: "Серверного блока питания нет, стоит ATX. Запись ложная."},
-	{atx: true, sensor: "System Fan1", text: "", sev: SeverityInfo, known: true, note: "Разъём FAN1 пустой."},
 	{atx: true, sensor: "Inlet Amb Temp", text: "", sev: SeverityInfo, known: true, note: "Датчика воздуха на входе нет."},
 	{atx: true, message: "video controller failure", text: "Ошибка видеоконтроллера при загрузке", sev: SeverityInfo, known: true,
 		note: "Бывает при каждом старте: BIOS ищет встроенное видео, а стоит GTX 1060. На работу не влияет."},
@@ -84,7 +83,8 @@ func shortSensor(s string) string {
 }
 
 // ClassifyEvents оценивает записи и отдаёт их от новых к старым.
-func ClassifyEvents(list []bmc.Event, atx bool) []Event {
+// emptyFans — вентиляторы на пустых разъёмах (EmptyFans): их записи ложные.
+func ClassifyEvents(list []bmc.Event, atx bool, emptyFans map[string]bool) []Event {
 	out := make([]Event, 0, len(list))
 	for _, e := range list {
 		ev := Event{ID: e.ID, Sensor: shortSensor(e.Sensor), Message: e.Message, Original: e.Raw, Severity: SeverityInfo}
@@ -100,6 +100,13 @@ func ClassifyEvents(list []bmc.Event, atx bool) []Event {
 				}
 				break
 			}
+		}
+		if emptyFans[ev.Sensor] {
+			ev.Severity, ev.Known = SeverityInfo, true
+			ev.Note = "Вентилятор на этом разъёме ни разу не крутился за время хранения истории: разъём пустой. Запись ложная."
+		}
+		if ev.Message == e.Message {
+			ev.Message = thresholdText(e.Message, e.Asserted)
 		}
 		out = append(out, ev)
 	}

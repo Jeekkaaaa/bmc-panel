@@ -4,6 +4,7 @@ import { formatInt, formatUptimeHours } from "@/shared/format/numbers";
 import { DataState, PageHeader, Panel, StatusIcon, Table } from "@/shared/ui";
 import { useApiData } from "@/platform/polling/useApiData";
 import { usePanelState } from "@/platform/state/StateProvider";
+import { powerCause } from "./powerCause";
 import { HiddenNote, SensorTable } from "./SensorTable";
 
 interface Props {
@@ -29,7 +30,7 @@ export function PowerVoltagePage({ actions, policy }: Props) {
           <Table kv>
             <tbody>
               <tr><td>Питание</td><td><span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><StatusIcon status={on ? "ok" : "off"} size={14} />{on === undefined ? "…" : on ? "Включено" : "Выключено"}</span></td></tr>
-              <tr><td>Последняя причина</td><td className="mono">{ch?.lastEvent || "—"}</td></tr>
+              <tr><td>Последняя причина</td><td>{ch ? powerCause(ch.lastEvent) : "…"}</td></tr>
               <tr><td>Сбой блока питания</td><td>{ch ? (ch.powerFault ? "Да" : "Нет") : "…"}</td></tr>
               <tr><td>Наработка</td><td>{ch ? `${formatUptimeHours(ch.powerOnHours)} (${formatInt(ch.powerOnHours)}\u00a0ч)` : "…"}</td></tr>
             </tbody>

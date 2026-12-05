@@ -61,7 +61,7 @@ HTTP + JSON, всё под `/api`. Вход — cookie `bmcpanel_session` (HttpO
   "hidden": false, "note": "", "thresholds": {"lnr": null, "lc": null, "lnc": null, "unc": 103, "uc": 110, "unr": 115}}]
 ```
 
-`kind`: `temp`, `fan`, `volt`, `power`, `current`, `other`. `hidden` — датчик скрыт в панели (ложный для ATX-сборки или скрыт вручную), `note` — почему.
+`kind`: `temp`, `fan`, `volt`, `power`, `current`, `other`. `hidden` — датчик скрыт в панели (ложный для ATX-сборки, пустой слот или разъём вентилятора, который не крутился за время хранения истории, или скрыт вручную), `note` — почему.
 
 `GET /api/history?names=CPU1%20Temp,CPU2%20Temp&period=6h` — `period`: `1h`, `6h`, `24h`, `7d`.
 
@@ -171,7 +171,7 @@ HTTP + JSON, всё под `/api`. Вход — cookie `bmcpanel_session` (HttpO
 
 ## Экран KVM
 
-`GET /api/kvm` → `{"running": true, "demo": false, "since": "…", "error": "", "log": "", "fps": 12, "noFrames": false}`. `log` — хвост вывода клиента, если он упал. `fps` — кадры в секунду по заголовку окна JViewer (нет поля — неизвестно). `noFrames` — клиент работает дольше 25 секунд, а кадров от BMC так и не было. Без кадров панель сама перезапускает клиент: `watching` — панель ждёт кадров и перезапустит клиент, `retry`/`retryMax` — какая попытка идёт, `retrying` — клиент как раз перезапускается (`running` ненадолго `false`), `gaveUp` — попытки кончились.
+`GET /api/kvm` → `{"running": true, "demo": false, "since": "…", "error": "", "log": "", "fps": 12, "noFrames": false}`. `log` — хвост вывода клиента, если он упал. `fps` — кадры в секунду по заголовку окна JViewer (нет поля — неизвестно). `noFrames` — клиент работает дольше 25 секунд, а кадров от BMC так и не было. Без кадров панель сама перезапускает клиент: `watching` — панель ждёт кадров и перезапустит клиент, `retry`/`retryMax` — какая попытка идёт, `retrying` — клиент как раз перезапускается (`running` ненадолго `false`), `gaveUp` — попытки кончились. `disabled` — экран выключен в настройках панели (`KVM=0`).
 `POST /api/kvm/start` — включить экран (до 2 минут: файл запуска и jar берутся с BMC), ответ — то же состояние.
 `POST /api/kvm/stop` — выключить.
 `PUT /api/kvm/chrome` — `{"on": true}` показать меню и кнопки JViewer, `false` — только картинку сервера.

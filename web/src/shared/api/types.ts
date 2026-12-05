@@ -325,6 +325,8 @@ export interface KvmStatus {
   watching?: boolean;
   /** Все попытки кончились, кадров нет. */
   gaveUp?: boolean;
+  /** Экран выключен в настройках панели (KVM=0). */
+  disabled?: boolean;
 }
 
 export interface MediaFile {

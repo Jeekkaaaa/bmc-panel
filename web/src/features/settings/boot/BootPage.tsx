@@ -7,7 +7,6 @@ import { apiPut } from "@/platform/api/client";
 import { useApiData } from "@/platform/polling/useApiData";
 import { DataState } from "@/shared/ui";
 import { BOOT_DEVICES } from "./options";
-import { PolicyCard } from "./PolicyCard";
 import styles from "./Boot.module.css";
 
 export function BootPage() {
@@ -51,7 +50,6 @@ export function BootPage() {
           </div>
         </Panel>
       )}
-      <PolicyCard />
       </div>
     </>
   );

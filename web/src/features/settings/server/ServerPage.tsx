@@ -9,7 +9,7 @@ import { useSession } from "@/platform/session/SessionProvider";
 
 const ATX_HINT: Record<ServerInfo["atx"], string> = {
   auto: "включены, если плата узнана как Lenovo RD450x",
-  on: "датчики БП, пустой FAN1 и ошибка видео при загрузке показываются как известные",
+  on: "датчики БП, датчик воздуха на входе и ошибка видео при загрузке показываются как известные",
   off: "все датчики и записи журнала считаются настоящими",
 };
 
@@ -37,14 +37,14 @@ function ServerForm({ info, onApplied }: { info: ServerInfo; onApplied: () => vo
 
   return (
     <Panel
-      title="Сервер"
+      title="Этот сервер"
       footer={<FormFooter dirty={dirty} pending={action.pending} result={action.result} disabled={!draft.name.trim()} onApply={() => void apply()} onCancel={reset} />}
     >
       <div style={{ display: "flex", flexDirection: "column", gap: 12, padding: 14, maxWidth: 480 }}>
         <Field label="Название" hint="видно в шапке и во вкладке; его же вводят, чтобы снять питание или восстановить настройки BMC">
           <input value={draft.name} maxLength={40} onChange={(e) => patch({ name: e.target.value })} />
         </Field>
-        <Field label="Модель по FRU"><input className="mono" value={info.product || "ещё не прочитана"} readOnly /></Field>
+        <Field label="Модель по FRU"><span className="mono">{info.product || <span className="muted">ещё не прочитана</span>}</span></Field>
         <Field
           label="Правила сборки RD450x в корпусе ATX"
           hint={`${ATX_HINT[draft.atx]}. Сейчас ${info.atxActive ? "включены" : "выключены"}.`}

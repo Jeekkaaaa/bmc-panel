@@ -20,7 +20,7 @@ export function MediaPage() {
       <DataState loading={remote.loading} error={remote.error} hasData={!!d} />
       {d && d.share.enabled && <DrivesPanel data={d} reload={remote.reload} />}
       {d && <SharePanel key={`${d.share.server}${d.share.path}${d.share.enabled}`} data={d} reload={remote.reload} />}
-      <MediaPanel />
+      <MediaPanel shareOn={!!d?.share.enabled} />
     </>
   );
 }

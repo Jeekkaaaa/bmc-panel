@@ -47,10 +47,6 @@ func atxNote(name string, value *float64) string {
 	switch {
 	case strings.HasPrefix(name, "PSU1_"), strings.HasPrefix(name, "PSU2_"):
 		return "серверного блока питания нет, стоит ATX"
-	case name == "System Fan1":
-		return "разъём пустой"
-	case name == "System Fan4", name == "CPU Fan1":
-		return "вентилятора нет"
 	case name == "Inlet Amb Temp":
 		return "датчика воздуха на входе нет"
 	}
@@ -68,6 +64,32 @@ func emptyNote(name string, value *float64) string {
 	return ""
 }
 
+// fanNote — почему вентилятор скрыт. spun — вентиляторы, которые крутились за время хранения истории.
+// Номера разъёмов не зашиты: пустой разъём узнаётся по тому, что вентилятор на нём ни разу не крутился.
+func fanNote(s bmc.Sensor, spun map[string]bool) string {
+	if s.Unit != "RPM" || spun[s.Name] {
+		return ""
+	}
+	if s.Value == nil {
+		return "вентилятора нет"
+	}
+	if *s.Value == 0 {
+		return "разъём пустой"
+	}
+	return ""
+}
+
+// EmptyFans — вентиляторы на пустых разъёмах: их события в журнале ложные.
+func EmptyFans(list []bmc.Sensor, spun map[string]bool) map[string]bool {
+	out := map[string]bool{}
+	for _, s := range list {
+		if fanNote(s, spun) != "" {
+			out[s.Name] = true
+		}
+	}
+	return out
+}
+
 func ipmiStatus(s string) Status {
 	switch s {
 	case "ok":
@@ -81,8 +103,9 @@ func ipmiStatus(s string) Status {
 }
 
 // Classify превращает датчики BMC в датчики панели. hiddenByUser — скрытые вручную (true)
-// или показанные вручную, хотя они ложные (false).
-func Classify(list []bmc.Sensor, hiddenByUser map[string]bool, atx bool) []Sensor {
+// или показанные вручную, хотя они ложные (false). spun — вентиляторы, которые крутились
+// за время хранения истории; остальные вентиляторы на нуле или без показаний скрыты как пустые разъёмы.
+func Classify(list []bmc.Sensor, hiddenByUser map[string]bool, atx bool, spun map[string]bool) []Sensor {
 	out := make([]Sensor, 0, len(list))
 	for _, s := range list {
 		u, ok := units[s.Unit]
@@ -90,6 +113,9 @@ func Classify(list []bmc.Sensor, hiddenByUser map[string]bool, atx bool) []Senso
 			u.kind, u.unit = KindOther, s.Unit
 		}
 		note := emptyNote(s.Name, s.Value)
+		if note == "" {
+			note = fanNote(s, spun)
+		}
 		if note == "" && atx {
 			note = atxNote(s.Name, s.Value)
 		}
@@ -103,6 +129,9 @@ func Classify(list []bmc.Sensor, hiddenByUser map[string]bool, atx bool) []Senso
 		st := ipmiStatus(s.Status)
 		if s.Value == nil {
 			st = StatusOff
+		}
+		if s.Unit == "RPM" && s.Value != nil && *s.Value == 0 && !hidden && note == "" {
+			note = "вентилятор встал; если его сняли, скройте датчик"
 		}
 		if hidden {
 			st = StatusOff

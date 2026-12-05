@@ -13,7 +13,7 @@ export type ThresholdText = Record<keyof Thresholds, string>;
 
 export function toText(t: Thresholds): ThresholdText {
   const out = {} as ThresholdText;
-  for (const { key } of THRESHOLD_KEYS) out[key] = t[key] === null || t[key] === undefined ? "" : String(t[key]);
+  for (const { key } of THRESHOLD_KEYS) out[key] = t[key] === null || t[key] === undefined ? "" : String(t[key]).replace(".", ",");
   return out;
 }
 

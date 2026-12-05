@@ -71,6 +71,7 @@ export function KvmTab() {
   };
 
   const running = !!st?.running;
+  const off = !!st?.disabled;
   const retrying = !!st?.retrying;
   // Пока клиент ждёт первых кадров или перезапускается, состояние нужно чаще.
   useEffect(() => { setWatch(!!st?.watching); }, [st?.watching]);
@@ -103,7 +104,7 @@ export function KvmTab() {
             <span className={styles.phase} aria-live="polite">{busy ? "Запуск клиента…" : PHASE_TEXT[vnc.phase]}
               {!busy && vnc.phase === "open" && st?.fps !== undefined && <span className="mono"> · {st.fps} кадр/с</span>}</span>
             {vnc.phase === "idle" && (
-              <Button variant="primary" small disabled={busy || retrying} onClick={() => (running ? vnc.connect() : void start())}>
+              <Button variant="primary" small disabled={busy || retrying || off} onClick={() => (running ? vnc.connect() : void start())}>
                 {running ? "Подключиться" : "Включить экран"}
               </Button>
             )}
@@ -135,6 +136,14 @@ export function KvmTab() {
           </span>
         }
       >
+        {off && (
+          <div className={styles.banner}>
+            <Banner tone="info">
+              Экран KVM в этой панели выключен (<span className="mono">KVM=0</span> в <span className="mono">/etc/bmc-panel.env</span>).
+              Чтобы включить, поставьте <span className="mono">KVM=1</span> и перезапустите службу bmc-panel; для экрана нужны Java, Xvfb и x11vnc.
+            </Banner>
+          </div>
+        )}
         {st?.demo && running && <div className={styles.banner}><Banner tone="info">Заглушка BMC: вместо экрана сервера тестовое окно с часами.</Banner></div>}
         {(error || (st?.error && !running)) && (
           <div className={styles.banner}>
@@ -162,7 +171,7 @@ export function KvmTab() {
         {vnc.message && vnc.phase === "idle" && !error && <div className={styles.banner}><Banner tone="info">{vnc.message}</Banner></div>}
         <div ref={frame} className={styles.vnc}>
           <div ref={host} className={styles.vncHost} />
-          {vnc.phase === "idle" && <div className={styles.vncIdle}>{retrying ? "Клиент перезапускается…" : running ? "Экран запущен, нажмите «Подключиться»" : "Экран выключен"}</div>}
+          {vnc.phase === "idle" && !off && <div className={styles.vncIdle}>{retrying ? "Клиент перезапускается…" : running ? "Экран запущен, нажмите «Подключиться»" : "Экран выключен"}</div>}
         </div>
       </Panel>
       <p className="muted" style={{ fontSize: 12, margin: 0 }}>

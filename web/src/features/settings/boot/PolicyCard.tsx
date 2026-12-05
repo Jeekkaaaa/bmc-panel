@@ -8,7 +8,7 @@ import { usePanelState } from "@/platform/state/StateProvider";
 import { POLICIES } from "./options";
 import styles from "./Boot.module.css";
 
-/** Политика питания после пропадания сети. Показывается на вкладке «Загрузка» и в «Питание и напряжения». */
+/** Политика питания после пропадания сети. Показывается в «Питание и напряжения» (собирается в app). */
 export function PolicyCard() {
   const { state, reload } = usePanelState();
   const policy = state?.chassis.policy;

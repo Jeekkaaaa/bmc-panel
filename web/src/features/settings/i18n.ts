@@ -1,6 +1,11 @@
 import { makeT } from "@/shared/i18n";
 
 export const t = makeT({
+  "Нужен вид 192.168.1.20": "Use the form 192.168.1.20",
+  "Маска указана неверно, например 255.255.255.0": "Invalid mask, for example 255.255.255.0",
+  "Нужен вид 192.168.1.1": "Use the form 192.168.1.1",
+  "Число от 0 до 4094, 0 — выключен": "A number from 0 to 4094, 0 means off",
+  "Поправьте выделенные поля": "Fix the highlighted fields",
   ", VLAN {vlan}": ", VLAN {vlan}",
   "0 — выключен": "0 = disabled",
   "BMC держит местное время, панель переводит время журнала в ваше": "The BMC keeps local time; the panel converts log times to yours",

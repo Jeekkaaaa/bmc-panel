@@ -1,6 +1,9 @@
 import { makeT } from "@/shared/i18n";
 
 export const t = makeT({
+  "Введите пароль": "Enter the password",
+  "Нужен код из шести цифр": "A six-digit code is required",
+  "К содержимому": "Skip to content",
   "вкл": "on",
   "выкл": "off",
   "Скрыть меню": "Hide menu",

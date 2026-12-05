@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "@/shared/config/routes";
+import { useLeaveGuard } from "@/shared/forms/LeaveGuard";
 import { STATUS_TEXT } from "@/shared/format/status";
 import { Button, StatusIcon } from "@/shared/ui";
 import { useSession } from "@/platform/session/SessionProvider";
@@ -14,6 +15,7 @@ export function Header({ navOpen, onToggleNav }: { navOpen: boolean; onToggleNav
   const { state } = usePanelState();
   const { serverName } = useSession();
   const navigate = useNavigate();
+  const guard = useLeaveGuard();
   const overall = state?.overall ?? "off";
   const powerText = state ? (state.chassis.powerOn ? t("вкл") : t("выкл")) : "…";
 
@@ -29,7 +31,7 @@ export function Header({ navOpen, onToggleNav }: { navOpen: boolean; onToggleNav
       {state?.bmc.fake && <span className={styles.fake}>{t("заглушка BMC")}</span>}
       <span className={styles.spacer} />
       <UpdateBadge />
-      <Button variant="head" onClick={() => navigate(ROUTES.console)}>{t("Виртуальная консоль")}</Button>
+      <Button variant="head" onClick={() => guard(() => navigate(ROUTES.console))}>{t("Виртуальная консоль")}</Button>
       <PowerMenu />
       <UserMenu />
     </header>

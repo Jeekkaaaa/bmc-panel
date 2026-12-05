@@ -4,6 +4,7 @@ export { ConfirmDialog } from "./ConfirmDialog";
 export { Dialog } from "./Dialog";
 export { Field } from "./Field";
 export { Panel } from "./Panel";
+export { PasswordInput } from "./PasswordInput";
 export { RangeBar } from "./RangeBar";
 export { StatusIcon } from "./StatusIcon";
 export { Table, tableStyles } from "./Table";

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Banner } from "@/shared/ui";
+import { LeaveGuardProvider } from "@/shared/forms/LeaveGuard";
 import { usePanelState } from "@/platform/state/StateProvider";
 import { DiscoverButton } from "@/features/bmc-maintenance";
 import { Header } from "./Header";
@@ -16,7 +17,9 @@ export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => { try { localStorage.setItem(NAV_KEY, navOpen ? "0" : "1"); } catch { /* не запоминаем */ } }, [navOpen]);
   const bmcDown = state && !state.bmc.reachable;
   return (
+    <LeaveGuardProvider>
     <div className={styles.shell}>
+      <a className={styles.skip} href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>{t("К содержимому")}</a>
       <Header navOpen={navOpen} onToggleNav={() => setNavOpen((v) => !v)} />
       {bmcDown && (
         <div className={styles.alert}>
@@ -28,8 +31,9 @@ export function Shell({ children }: { children: ReactNode }) {
       )}
       <div className={styles.body}>
         {navOpen && <Nav />}
-        <main className={styles.main}>{children}</main>
+        <main id="main" tabIndex={-1} className={styles.main}>{children}</main>
       </div>
     </div>
+    </LeaveGuardProvider>
   );
 }

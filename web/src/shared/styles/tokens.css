@@ -28,4 +28,14 @@
   --mono: "Roboto Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --radius: 3px;
   --control-h: 32px;
+  --control-h-sm: 26px;
+  /* Залитые кнопки: белый текст на них не меньше 4,5:1. */
+  --btn-primary: #3570b8;
+  --btn-primary-hover: #2f6aae;
+  --btn-danger: #c9403b;
+  --btn-danger-hover: #b9362f;
+}
+/* Палец промахивается по 26–32 px: на сенсорных экранах кнопки и поля выше. */
+@media (pointer: coarse) {
+  :root { --control-h: 40px; --control-h-sm: 36px; }
 }

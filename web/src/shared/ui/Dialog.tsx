@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import styles from "./Dialog.module.css";
+import { t } from "./i18n";
 
 interface Props {
   title: ReactNode;
@@ -7,14 +8,19 @@ interface Props {
   children: ReactNode;
   footer?: ReactNode;
   width?: number;
+  /** В окне есть введённое: Esc и щелчок мимо сначала переспрашивают. */
+  dirty?: boolean;
 }
 
 /** Модальное окно: aria-modal, закрытие по Esc, фокус внутрь и возврат обратно. */
-export function Dialog({ title, onClose, children, footer, width = 480 }: Props) {
+export function Dialog({ title, onClose, children, footer, width = 480, dirty = false }: Props) {
   const titleId = useId();
   const ref = useRef<HTMLDivElement>(null);
-  const closeRef = useRef(onClose);
-  closeRef.current = onClose;
+  const [asking, setAsking] = useState(false);
+  // Esc и щелчок мимо: с введёнными данными — сначала вопрос, без них — сразу закрыть.
+  const softClose = () => (dirty ? setAsking(true) : onClose());
+  const closeRef = useRef(softClose);
+  closeRef.current = softClose;
 
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
@@ -36,9 +42,16 @@ export function Dialog({ title, onClose, children, footer, width = 480 }: Props)
   }, []);
 
   return (
-    <div className={styles.overlay} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className={styles.overlay} onMouseDown={(e) => e.target === e.currentTarget && softClose()}>
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className={styles.dialog} style={{ maxWidth: width }}>
         <div id={titleId} className={styles.title}>{title}</div>
+        {asking && (
+          <div role="alert" className={styles.ask}>
+            <span>{t("Введённое не сохранится.")}</span>
+            <button type="button" autoFocus onClick={() => setAsking(false)}>{t("Остаться")}</button>
+            <button type="button" className={styles.askLeave} onClick={onClose}>{t("Закрыть без сохранения")}</button>
+          </div>
+        )}
         <div className={styles.body}>{children}</div>
         {footer && <div className={styles.footer}>{footer}</div>}
       </div>

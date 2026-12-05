@@ -1,11 +1,11 @@
 .chart { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px 10px; min-width: 0; }
 .title { font-weight: 500; padding: 2px 2px 6px; }
 .plot { display: grid; grid-template-columns: 38px 1fr; gap: 4px; }
-.yaxis { display: flex; flex-direction: column; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--muted); text-align: right; }
+.yaxis { display: flex; flex-direction: column; justify-content: space-between; font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; }
 .canvas { position: relative; }
 .canvas svg { display: block; }
 .empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; text-align: center; padding: 0 8px; }
-.xaxis { display: flex; justify-content: space-between; padding-left: 42px; font-family: var(--mono); font-size: 10px; color: var(--muted); min-height: 14px; }
+.xaxis { display: flex; justify-content: space-between; padding-left: 42px; font-family: var(--mono); font-size: 12px; color: var(--muted); min-height: 14px; }
 .legend { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12px; }
 .legend th { font-weight: 500; color: var(--muted); text-align: right; }
 .legend th:first-child, .legend td:first-child { text-align: left; }

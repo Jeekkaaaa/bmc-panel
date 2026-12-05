@@ -316,6 +316,15 @@ export interface KvmStatus {
   log: string;
   fps?: number;
   noFrames: boolean;
+  /** Какая по счёту попытка перезапуска клиента идёт, из retryMax. */
+  retry?: number;
+  retryMax?: number;
+  /** Клиент перезапускается: экран выключен ненадолго. */
+  retrying?: boolean;
+  /** Панель ждёт кадров и перезапустит клиент, если их не будет. */
+  watching?: boolean;
+  /** Все попытки кончились, кадров нет. */
+  gaveUp?: boolean;
 }
 
 export interface MediaFile {

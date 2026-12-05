@@ -18,7 +18,16 @@ func (p *Panel) KVMStatus() kvm.Status {
 	if p.opt.KVM == nil {
 		return kvm.Status{Error: "экран KVM в этой панели выключен"}
 	}
-	return p.opt.KVM.Status()
+	st := p.opt.KVM.Status()
+	p.kvmMu.Lock()
+	defer p.kvmMu.Unlock()
+	if p.kvmTry > 0 {
+		st.Retry, st.RetryMax = p.kvmTry, kvmRetries
+	}
+	st.Retrying = p.kvmWatching && p.kvmTry > 0 && !st.Running
+	st.GaveUp = p.kvmGaveUp
+	st.Watching = p.kvmWatching
+	return st
 }
 
 // KVMStart берёт у BMC файл запуска клиента KVM и поднимает виртуальный экран с ним.
@@ -30,25 +39,35 @@ func (p *Panel) KVMStart(ctx context.Context, user string) error {
 		return nil
 	}
 	return p.audit(user, "kvm.open", nil, func() error {
-		l, err := p.bmc.KVM(ctx)
-		if err != nil {
+		if err := p.kvmLaunch(ctx); err != nil {
 			return err
 		}
-		if l.JNLP == nil {
-			err = p.opt.KVM.Start(ctx, nil, nil)
-		} else {
-			launch, perr := kvm.ParseJNLP(l.JNLP)
-			if perr != nil {
-				p.saveBadJNLP(l.JNLP)
-				return perr
-			}
-			err = p.opt.KVM.Start(ctx, &launch, kvm.Fetch(l.Fetch))
-		}
-		if err == nil {
-			p.idleCheck()
-		}
-		return err
+		p.idleCheck()
+		p.kvmMu.Lock()
+		p.kvmGen++
+		gen := p.kvmGen
+		p.kvmTry, p.kvmWatching, p.kvmGaveUp = 0, true, false
+		p.kvmMu.Unlock()
+		go p.kvmWatch(gen)
+		return nil
 	})
+}
+
+// kvmLaunch берёт у BMC свежий файл запуска (ключ в нём одноразовый) и запускает клиент.
+func (p *Panel) kvmLaunch(ctx context.Context) error {
+	l, err := p.bmc.KVM(ctx)
+	if err != nil {
+		return err
+	}
+	if l.JNLP == nil {
+		return p.opt.KVM.Start(ctx, nil, nil)
+	}
+	launch, err := kvm.ParseJNLP(l.JNLP)
+	if err != nil {
+		p.saveBadJNLP(l.JNLP)
+		return err
+	}
+	return p.opt.KVM.Start(ctx, &launch, kvm.Fetch(l.Fetch))
 }
 
 // KVMChrome показывает или прячет меню и кнопки JViewer (нужны для Virtual Media и раскладки).
@@ -68,6 +87,8 @@ func (p *Panel) KVMStop(user string) error {
 	if p.kvmTimer != nil {
 		p.kvmTimer.Stop() // иначе таймер прошлого запуска погасит следующий
 	}
+	p.kvmGen++ // слежка за кадрами останавливается
+	p.kvmTry, p.kvmWatching, p.kvmGaveUp = 0, false, false
 	p.kvmMu.Unlock()
 	return p.audit(user, "kvm.close", nil, func() error { p.opt.KVM.Stop(); return nil })
 }

@@ -56,9 +56,13 @@ type Panel struct {
 	lostAt     time.Time // когда пропала связь с BMC
 	searchedAt time.Time // когда последний раз искали BMC
 
-	kvmMu      sync.Mutex
-	kvmViewers int
-	kvmTimer   *time.Timer
+	kvmMu       sync.Mutex
+	kvmViewers  int
+	kvmTimer    *time.Timer
+	kvmGen      int  // номер включения экрана человеком: слежка за кадрами прошлого включения не трогает новое
+	kvmTry      int  // какая по счёту попытка перезапуска клиента идёт; 0 — не было
+	kvmWatching bool // панель следит за кадрами и перезапускает клиент
+	kvmGaveUp   bool // все попытки исчерпаны, а кадров так и нет
 
 	solMu   sync.Mutex
 	solBusy bool

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { apiPost } from "@/platform/api/client";
 import { ConfirmDialog } from "@/shared/ui";
+import { t } from "./i18n";
 
 interface Props { used: number; onDone: () => void; onCancel: () => void }
 
@@ -21,10 +22,10 @@ export function ClearLogDialog({ used, onDone, onCancel }: Props) {
   };
   return (
     <ConfirmDialog
-      title="Очистить журнал BMC?"
-      text={`Все ${used} записей удалятся из BMC.`}
-      consequences="Перед очисткой панель сохранит копию журнала у себя."
-      okLabel="Сохранить копию и очистить"
+      title={t("Очистить журнал BMC?")}
+      text={t("Все {n} записей удалятся из BMC.", { n: used })}
+      consequences={t("Перед очисткой панель сохранит копию журнала у себя.")}
+      okLabel={t("Сохранить копию и очистить")}
       danger
       busy={busy}
       error={error}

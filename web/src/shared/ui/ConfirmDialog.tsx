@@ -3,6 +3,7 @@ import { Button } from "./Button";
 import { Dialog } from "./Dialog";
 import { Field } from "./Field";
 import { StatusIcon } from "./StatusIcon";
+import { t } from "./i18n";
 
 interface Props {
   title: string;
@@ -29,9 +30,9 @@ export function ConfirmDialog({ title, text, consequences, okLabel, danger, type
       onClose={onCancel}
       footer={
         <>
-          <Button onClick={onCancel}>Отмена</Button>
+          <Button onClick={onCancel}>{t("Отмена")}</Button>
           <Button variant={danger ? "danger" : "primary"} disabled={!typedOk || busy} onClick={onConfirm}>
-            {busy ? "Выполняется…" : okLabel}
+            {busy ? t("Выполняется…") : okLabel}
           </Button>
         </>
       }
@@ -39,7 +40,7 @@ export function ConfirmDialog({ title, text, consequences, okLabel, danger, type
       <span>{text}</span>
       {consequences && <span className="muted">{consequences}</span>}
       {typeToConfirm && (
-        <Field label={`Для подтверждения введите имя сервера: ${typeToConfirm}`}>
+        <Field label={t("Для подтверждения введите имя сервера: {name}", { name: typeToConfirm })}>
           <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" spellCheck={false} className="mono" />
         </Field>
       )}

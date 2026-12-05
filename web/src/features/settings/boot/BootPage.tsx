@@ -8,6 +8,7 @@ import { useApiData } from "@/platform/polling/useApiData";
 import { DataState } from "@/shared/ui";
 import { BOOT_DEVICES } from "./options";
 import styles from "./Boot.module.css";
+import { t } from "../i18n";
 
 export function BootPage() {
   const boot = useApiData<BootConfig>("/api/boot");
@@ -16,7 +17,7 @@ export function BootPage() {
 
   const apply = async () => {
     if (!draft) return;
-    const ok = await action.run(() => apiPut("/api/boot", draft), "Применено");
+    const ok = await action.run(() => apiPut("/api/boot", draft), t("Применено"));
     if (ok) boot.reload();
   };
 
@@ -26,12 +27,12 @@ export function BootPage() {
       <div className={styles.cols}>
       {draft && (
         <Panel
-          title="Следующая загрузка"
+          title={t("Следующая загрузка")}
           footer={<FormFooter dirty={dirty} pending={action.pending} result={action.result} onApply={() => void apply()} onCancel={reset} />}
         >
           <div className={styles.body}>
             <fieldset className={styles.fieldset}>
-              <legend className="visually-hidden">Устройство загрузки</legend>
+              <legend className="visually-hidden">{t("Устройство загрузки")}</legend>
               {BOOT_DEVICES.map((o) => (
                 <label key={o.value} className={styles.option}>
                   <input type="radio" name="boot-device" checked={draft.device === o.value} onChange={() => patch({ device: o.value })} />
@@ -40,10 +41,10 @@ export function BootPage() {
               ))}
             </fieldset>
             <div className={styles.checks}>
-              <Field inline label="Только на одну загрузку, потом как в BIOS">
+              <Field inline label={t("Только на одну загрузку, потом как в BIOS")}>
                 <input type="checkbox" checked={!draft.persistent} onChange={(e) => patch({ persistent: !e.target.checked })} />
               </Field>
-              <Field inline label="Режим UEFI">
+              <Field inline label={t("Режим UEFI")}>
                 <input type="checkbox" checked={draft.uefi} onChange={(e) => patch({ uefi: e.target.checked })} />
               </Field>
             </div>

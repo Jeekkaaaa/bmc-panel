@@ -3,6 +3,7 @@ import { Button, Field } from "@/shared/ui";
 import type { SetupAccountResult } from "@/shared/api/types";
 import { api } from "@/platform/api/client";
 import { useSession } from "@/platform/session/SessionProvider";
+import { t } from "./i18n";
 import { PASSWORD_MIN, passwordStrength } from "./setup";
 import styles from "./Setup.module.css";
 
@@ -58,18 +59,17 @@ export function AccountStep({ onDone }: { onDone: () => void }) {
     return (
       <form onSubmit={(e) => void confirm(e)}>
         <div className={styles.body}>
-          <h1 id="setup-title" className={styles.title}>Одноразовые коды</h1>
+          <h1 id="setup-title" className={styles.title}>{t("Одноразовые коды")}</h1>
           <p className={styles.lead}>
-            Добавьте ключ в приложение кодов (Google Authenticator, Aegis, 1Password) вручную или откройте ссылку на телефоне.
-            Потом введите шесть цифр, которые оно покажет.
+            {t("Добавьте ключ в приложение кодов (Google Authenticator, Aegis, 1Password) вручную или откройте ссылку на телефоне. Потом введите шесть цифр, которые оно покажет.")}
           </p>
           <div className={styles.cols}>
             <div className={styles.form}>
-              <div className={styles.secret} aria-label="Ключ для приложения">{secret.totpSecret}</div>
-              <a href={secret.otpauth} style={{ fontSize: 12 }}>Открыть в приложении кодов</a>
+              <div className={styles.secret} aria-label={t("Ключ для приложения")}>{secret.totpSecret}</div>
+              <a href={secret.otpauth} style={{ fontSize: 12 }}>{t("Открыть в приложении кодов")}</a>
             </div>
             <div className={styles.form}>
-              <Field label="Код из приложения" hint="шесть цифр, обновляются каждые 30 секунд">
+              <Field label={t("Код из приложения")} hint={t("шесть цифр, обновляются каждые 30 секунд")}>
                 <input className="mono" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus value={code} onChange={(e) => setCode(e.target.value)} />
               </Field>
               {error && <div role="alert" className={styles.error}>{error}</div>}
@@ -77,9 +77,9 @@ export function AccountStep({ onDone }: { onDone: () => void }) {
           </div>
         </div>
         <div className={styles.foot}>
-          <Button onClick={onDone}>Без кодов, только пароль</Button>
+          <Button onClick={onDone}>{t("Без кодов, только пароль")}</Button>
           <Button type="submit" variant="primary" disabled={busy || !/^\d{6}$/.test(code.trim())}>
-            {busy ? "Проверяем…" : "Включить коды"}
+            {busy ? t("Проверяем…") : t("Включить коды")}
           </Button>
         </div>
       </form>
@@ -89,43 +89,42 @@ export function AccountStep({ onDone }: { onDone: () => void }) {
   return (
     <form onSubmit={(e) => void create(e)}>
       <div className={styles.body}>
-        <h1 id="setup-title" className={styles.title}>Учётка панели</h1>
+        <h1 id="setup-title" className={styles.title}>{t("Учётка панели")}</h1>
         <p className={styles.lead}>
-          Ей вы будете входить в панель. Учётка одна; пароль хранится на машине панели только в виде хеша.
-          Пока её нет, эту страницу видит любой, кто откроет адрес панели, поэтому пройдите шаг сразу.
+          {t("Ей вы будете входить в панель. Учётка одна; пароль хранится на машине панели только в виде хеша. Пока её нет, эту страницу видит любой, кто откроет адрес панели, поэтому пройдите шаг сразу.")}
         </p>
         <div className={styles.cols}>
           <div className={styles.form}>
-            <Field label="Имя">
+            <Field label={t("Имя")}>
               <input autoComplete="username" value={user} onChange={(e) => setUser(e.target.value)} />
             </Field>
-            <Field label="Пароль">
+            <Field label={t("Пароль")}>
               <input type="password" autoComplete="new-password" autoFocus value={pass} onChange={(e) => setPass(e.target.value)} />
             </Field>
             <div className={styles.meter} aria-live="polite">
               <div className={styles.meterBar}>
                 <div className={styles.meterFill} style={{ width: `${(strength.score / 3) * 100}%`, background: METER[strength.score] }} />
               </div>
-              <span>{strength.label || `не короче ${PASSWORD_MIN} символов`}</span>
+              <span>{strength.label || t("не короче {n} символов", { n: PASSWORD_MIN })}</span>
             </div>
-            <Field label="Пароль ещё раз" hint={mismatch ? <span style={{ color: "var(--crit)" }}>не совпадает</span> : undefined}>
+            <Field label={t("Пароль ещё раз")} hint={mismatch ? <span style={{ color: "var(--crit)" }}>{t("не совпадает")}</span> : undefined}>
               <input type="password" autoComplete="new-password" value={pass2} onChange={(e) => setPass2(e.target.value)} />
             </Field>
           </div>
           <div className={styles.form}>
-            <Field inline label="Одноразовые коды при входе">
+            <Field inline label={t("Одноразовые коды при входе")}>
               <input type="checkbox" checked={totp} onChange={(e) => setTotp(e.target.checked)} />
             </Field>
             <span className={styles.footNote}>
-              Кроме пароля, панель будет спрашивать шесть цифр из приложения на телефоне. Советуем, если панель видна из интернета.
+              {t("Кроме пароля, панель будет спрашивать шесть цифр из приложения на телефоне. Советуем, если панель видна из интернета.")}
             </span>
             {error && <div role="alert" className={styles.error}>{error}</div>}
           </div>
         </div>
       </div>
       <div className={styles.foot}>
-        <span className={styles.footNote}>Дальше панель поищет BMC в сети</span>
-        <Button type="submit" variant="primary" disabled={busy || !ready}>{busy ? "Создаём…" : "Создать учётку"}</Button>
+        <span className={styles.footNote}>{t("Дальше панель поищет BMC в сети")}</span>
+        <Button type="submit" variant="primary" disabled={busy || !ready}>{busy ? t("Создаём…") : t("Создать учётку")}</Button>
       </div>
     </form>
   );

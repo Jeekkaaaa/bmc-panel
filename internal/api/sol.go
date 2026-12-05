@@ -29,7 +29,7 @@ func (s *Server) handleSOL(w http.ResponseWriter, r *http.Request) {
 
 	sol, err := s.panel.OpenSOL(ctx, user)
 	if errors.Is(err, app.ErrSOLBusy) {
-		conn.Close(4409, "консоль уже открыта")
+		conn.Close(4409, tr(r, "консоль уже открыта"))
 		return
 	}
 	if err != nil {
@@ -49,7 +49,7 @@ func (s *Server) handleSOL(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 			if err != nil {
-				conn.Close(websocket.StatusNormalClosure, "консоль закрыта")
+				conn.Close(websocket.StatusNormalClosure, tr(r, "консоль закрыта"))
 				return
 			}
 		}

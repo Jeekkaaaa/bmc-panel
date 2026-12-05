@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"net"
 	"strings"
 
@@ -110,7 +111,7 @@ func (p *Panel) Redirect(ctx context.Context, user string, slot bmc.MediaSlot, i
 		}
 		if start {
 			if found.State == "active" || found.State == "starting" {
-				return ErrConflict{Msg: "к приводу уже подключён образ " + found.Image + ", сначала отключите его"}
+				return ErrConflict{Msg: fmt.Sprintf("к приводу уже подключён образ %s, сначала отключите его", found.Image)}
 			}
 			ok := false
 			for _, img := range m.Images {

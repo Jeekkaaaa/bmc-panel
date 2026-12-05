@@ -1,4 +1,5 @@
 import type { PowerAction } from "@/shared/api/types";
+import { t } from "./i18n";
 
 export interface PowerActionDef {
   key: PowerAction;
@@ -15,33 +16,33 @@ export interface PowerActionDef {
 }
 
 const PANEL_NOTE =
-  "Панель работает на этом же сервере и тоже отключится — связь пропадёт, пока сервер не включат снова.";
+  t("Панель работает на этом же сервере и тоже отключится — связь пропадёт, пока сервер не включат снова.");
 
 export const POWER_ACTIONS: PowerActionDef[] = [
   {
-    key: "on", title: "Включить", hint: "запустить сервер",
-    dialogTitle: "Включить сервер?", text: "Сервер получит питание и начнёт загружаться. Службы поднимутся через несколько минут.",
-    okLabel: "Включить", emergency: false, danger: false, typed: false,
+    key: "on", title: t("Включить"), hint: t("запустить сервер"),
+    dialogTitle: t("Включить сервер?"), text: t("Сервер получит питание и начнёт загружаться. Службы поднимутся через несколько минут."),
+    okLabel: t("Включить"), emergency: false, danger: false, typed: false,
   },
   {
-    key: "soft", title: "Выключить через ОС", hint: "ACPI, система остановит службы сама",
-    dialogTitle: "Выключить через ОС?", text: "Система получит сигнал кнопки питания и остановит службы по порядку. Это займёт до пары минут.",
-    okLabel: "Выключить", emergency: false, danger: false, typed: false,
+    key: "soft", title: t("Выключить через ОС"), hint: t("ACPI, система остановит службы сама"),
+    dialogTitle: t("Выключить через ОС?"), text: t("Система получит сигнал кнопки питания и остановит службы по порядку. Это займёт до пары минут."),
+    okLabel: t("Выключить"), emergency: false, danger: false, typed: false,
   },
   {
-    key: "reset", title: "Reset", hint: "перезагрузка без остановки систем",
-    dialogTitle: "Сделать Reset?", text: "Сервер перезагрузится сразу, без корректной остановки систем. Несохранённые данные пропадут.",
+    key: "reset", title: "Reset", hint: t("перезагрузка без остановки систем"),
+    dialogTitle: t("Сделать Reset?"), text: t("Сервер перезагрузится сразу, без корректной остановки систем. Несохранённые данные пропадут."),
     okLabel: "Reset", emergency: true, danger: false, typed: false,
   },
   {
-    key: "cycle", title: "Power cycle", hint: "снять и вернуть питание",
-    dialogTitle: "Сделать Power cycle?", text: "Питание пропадёт на несколько секунд и вернётся. Системы не успеют остановиться.",
-    okLabel: "Выполнить", emergency: true, danger: false, typed: false,
+    key: "cycle", title: "Power cycle", hint: t("снять и вернуть питание"),
+    dialogTitle: t("Сделать Power cycle?"), text: t("Питание пропадёт на несколько секунд и вернётся. Системы не успеют остановиться."),
+    okLabel: t("Выполнить"), emergency: true, danger: false, typed: false,
   },
   {
-    key: "off", title: "Снять питание", hint: "выключить сразу",
-    dialogTitle: "Снять питание?", text: "Всё равно что выдернуть шнур: системы не успеют остановиться, возможна потеря данных.",
-    okLabel: "Снять питание", emergency: true, danger: true, typed: true,
+    key: "off", title: t("Снять питание"), hint: t("выключить сразу"),
+    dialogTitle: t("Снять питание?"), text: t("Всё равно что выдернуть шнур: системы не успеют остановиться, возможна потеря данных."),
+    okLabel: t("Снять питание"), emergency: true, danger: true, typed: true,
   },
 ];
 
@@ -52,9 +53,9 @@ export function actionDef(key: PowerAction): PowerActionDef {
 }
 
 export const POWER_DONE: Record<PowerAction, string> = {
-  on: "Команда «Включить» отправлена",
-  soft: "Команда «Выключить через ОС» отправлена",
-  reset: "Команда Reset отправлена",
-  cycle: "Команда Power cycle отправлена",
-  off: "Питание снято",
+  on: t("Команда «Включить» отправлена"),
+  soft: t("Команда «Выключить через ОС» отправлена"),
+  reset: t("Команда Reset отправлена"),
+  cycle: t("Команда Power cycle отправлена"),
+  off: t("Питание снято"),
 };

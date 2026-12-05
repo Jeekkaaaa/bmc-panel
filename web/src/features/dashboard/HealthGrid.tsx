@@ -3,10 +3,11 @@ import type { HealthItem } from "@/shared/api/types";
 import { HEALTH_ROUTE } from "@/shared/config/routes";
 import { Panel, StatusIcon } from "@/shared/ui";
 import styles from "./HealthGrid.module.css";
+import { t } from "./i18n";
 
 export function HealthGrid({ items }: { items: HealthItem[] | undefined }) {
   return (
-    <Panel title="Состояние подсистем">
+    <Panel title={t("Состояние подсистем")}>
       <div className={styles.grid}>
         {(items ?? []).map((h) => {
           const body = (
@@ -25,7 +26,7 @@ export function HealthGrid({ items }: { items: HealthItem[] | undefined }) {
             <div key={h.key} className={styles.cell}>{body}</div>
           );
         })}
-        {!items && <div className={styles.cell}><span className={styles.sub}>Загрузка…</span></div>}
+        {!items && <div className={styles.cell}><span className={styles.sub}>{t("Загрузка…")}</span></div>}
       </div>
     </Panel>
   );

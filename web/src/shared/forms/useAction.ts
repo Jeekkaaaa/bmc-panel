@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { t } from "./i18n";
 
 export interface ActionResult { ok: boolean; text: string }
 
@@ -6,7 +7,7 @@ export interface ActionResult { ok: boolean; text: string }
 export function useAction() {
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<ActionResult | null>(null);
-  const run = useCallback(async (fn: () => Promise<unknown>, okText = "Применено"): Promise<boolean> => {
+  const run = useCallback(async (fn: () => Promise<unknown>, okText = t("Применено")): Promise<boolean> => {
     setPending(true);
     setResult(null);
     try {

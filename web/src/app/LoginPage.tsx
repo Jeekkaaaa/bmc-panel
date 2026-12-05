@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Button, Field } from "@/shared/ui";
 import { useSession } from "@/platform/session/SessionProvider";
 import styles from "./LoginPage.module.css";
+import { t } from "./i18n";
 
 export function LoginPage() {
   const { login, totp, serverName } = useSession();
@@ -27,17 +28,17 @@ export function LoginPage() {
   return (
     <div className={styles.wrap}>
       <form className={styles.card} onSubmit={(e) => void submit(e)}>
-        <h1 className={styles.title}>{serverName}: вход в панель</h1>
-        <Field label="Пароль">
+        <h1 className={styles.title}>{t("{name}: вход в панель", { name: serverName })}</h1>
+        <Field label={t("Пароль")}>
           <input type="password" autoComplete="current-password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
         {totp && (
-          <Field label="Код из приложения" hint="шесть цифр">
+          <Field label={t("Код из приложения")} hint={t("шесть цифр")}>
             <input className="mono" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="\d{6}" value={code} onChange={(e) => setCode(e.target.value)} />
           </Field>
         )}
         {error && <div role="alert" className={styles.error}>{error}</div>}
-        <Button type="submit" variant="primary" disabled={busy || !password || !codeOk}>{busy ? "Проверяем…" : "Войти"}</Button>
+        <Button type="submit" variant="primary" disabled={busy || !password || !codeOk}>{busy ? t("Проверяем…") : t("Войти")}</Button>
       </form>
     </div>
   );

@@ -4,6 +4,7 @@ import { DataState, PageHeader, Panel, Table } from "@/shared/ui";
 import { useApiData } from "@/platform/polling/useApiData";
 import { InventoryRefresh } from "./InventoryRefresh";
 import { MemoryMap } from "./MemoryMap";
+import { t } from "./i18n";
 
 export function CpuMemoryPage() {
   const inv = useApiData<Inventory>("/api/inventory");
@@ -11,24 +12,24 @@ export function CpuMemoryPage() {
   const temp = (socket: number) => sensors.data?.find((s) => s.name === `CPU${socket} Temp`);
   return (
     <>
-      <PageHeader path="Сервер / Процессоры и память" title="Процессоры и память" actions={<InventoryRefresh readAt={inv.data?.readAt} onDone={inv.reload} />} />
+      <PageHeader path={t("Сервер / Процессоры и память")} title={t("Процессоры и память")} actions={<InventoryRefresh readAt={inv.data?.readAt} onDone={inv.reload} />} />
       <DataState loading={inv.loading} error={inv.error} hasData={!!inv.data} />
       {inv.data && (
         <>
-          <Panel title="Процессоры">
+          <Panel title={t("Процессоры")}>
             <Table>
-              <thead><tr><th>Сокет</th><th>Состояние</th><th>Модель</th><th>Частота</th><th>Температура</th></tr></thead>
+              <thead><tr><th>{t("Сокет")}</th><th>{t("Состояние")}</th><th>{t("Модель")}</th><th>{t("Частота")}</th><th>{t("Температура")}</th></tr></thead>
               <tbody>
                 {inv.data.cpus.map((c) => {
-                  const t = temp(c.socket);
+                  const tp = temp(c.socket);
                   return (
                     <tr key={c.socket}>
                       <td>CPU{c.socket}</td>
-                      <td>{c.present ? "Установлен" : <span className="muted">Пусто</span>}</td>
+                      <td>{c.present ? t("Установлен") : <span className="muted">{t("Пусто")}</span>}</td>
                       <td>{c.present ? c.model : "—"}</td>
-                      <td>{c.present ? `${formatNumber(c.mhz / 1000)}\u00a0ГГц` : "—"}</td>
-                      <td className="mono" style={{ color: t?.status === "crit" ? "var(--crit)" : t?.status === "warn" ? "var(--warn)" : undefined }}>
-                        {t ? formatWithUnit(t.value, t.unit) : "—"}
+                      <td>{c.present ? t("{n} ГГц", { n: formatNumber(c.mhz / 1000) }) : "—"}</td>
+                      <td className="mono" style={{ color: tp?.status === "crit" ? "var(--crit)" : tp?.status === "warn" ? "var(--warn)" : undefined }}>
+                        {tp ? formatWithUnit(tp.value, tp.unit) : "—"}
                       </td>
                     </tr>
                   );

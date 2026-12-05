@@ -1,16 +1,17 @@
 import type { BackupChange, BackupFile, BackupTask, ConfigBackupKind } from "@/shared/api/types";
+import { t } from "./i18n";
 
 export const KIND_LABEL: Record<ConfigBackupKind, string> = {
-  manual: "Вручную",
-  auto: "Автоматически",
-  "before-restore": "Перед восстановлением",
-  import: "Загружена с компьютера",
+  manual: t("Вручную"),
+  auto: t("Автоматически"),
+  "before-restore": t("Перед восстановлением"),
+  import: t("Загружена с компьютера"),
 };
 
 export const CHANGE_LABEL: Record<BackupChange["kind"], string> = {
-  changed: "изменён",
-  added: "новый",
-  removed: "убран",
+  changed: t("изменён"),
+  added: t("новый"),
+  removed: t("убран"),
 };
 
 /** Идёт ли сейчас операция с копиями. */
@@ -19,13 +20,13 @@ export function taskRunning(t: BackupTask | null | undefined): boolean {
 }
 
 /** Строка о ходе операции для баннера. */
-export function taskText(t: BackupTask): string {
-  const what = t.kind === "restore" ? "Восстановление настроек" : "Копия настроек";
-  if (!t.finished) return `${what}: ${t.step}…`;
-  if (t.error) return `${what} ${t.kind === "restore" ? "не удалось" : "не удалась"}: ${t.error}`;
-  if (t.kind === "backup" && t.id === 0) return `Проверка прошла, новая копия не нужна: ${t.note}`;
-  const done = t.kind === "restore" ? `Настройки из копии №${t.id} отправлены в BMC` : `Копия №${t.id} сохранена`;
-  return t.note ? `${done}; ${t.note}` : done;
+export function taskText(task: BackupTask): string {
+  const restore = task.kind === "restore";
+  if (!task.finished) return restore ? t("Восстановление настроек: {step}…", { step: task.step }) : t("Копия настроек: {step}…", { step: task.step });
+  if (task.error) return restore ? t("Восстановление настроек не удалось: {error}", { error: task.error }) : t("Копия настроек не удалась: {error}", { error: task.error });
+  if (task.kind === "backup" && task.id === 0) return t("Проверка прошла, новая копия не нужна: {note}", { note: task.note });
+  const done = restore ? t("Настройки из копии №{id} отправлены в BMC", { id: task.id }) : t("Копия №{id} сохранена", { id: task.id });
+  return task.note ? `${done}; ${task.note}` : done;
 }
 
 /** Файлы копии по разделам: раздел → число файлов, по убыванию. */
@@ -36,6 +37,6 @@ export function sectionCounts(files: BackupFile[]): { section: string; count: nu
 }
 
 export function formatSize(n: number): string {
-  if (n < 1024) return `${n} Б`;
-  return `${Math.round(n / 1024)} КБ`;
+  if (n < 1024) return t("{n} Б", { n });
+  return t("{n} КБ", { n: Math.round(n / 1024) });
 }

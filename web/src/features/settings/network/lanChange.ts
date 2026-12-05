@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import type { LanChange, LanConfig } from "@/shared/api/types";
 
 /** Смена ещё идёт: можно подтвердить или вернуть. */
@@ -13,6 +14,6 @@ export function leftText(deadline: string, now: number): string {
 
 /** Коротко о настройках: «DHCP» или «192.0.2.50/255.255.255.0, VLAN 401». */
 export function lanText(l: LanConfig): string {
-  if (l.source === "dhcp") return l.vlan ? `DHCP, VLAN ${l.vlan}` : "DHCP";
-  return `${l.ip} / ${l.mask}${l.vlan ? `, VLAN ${l.vlan}` : ""}`;
+  if (l.source === "dhcp") return l.vlan ? t("DHCP, VLAN {vlan}", { vlan: l.vlan }) : "DHCP";
+  return `${l.ip} / ${l.mask}${l.vlan ? t(", VLAN {vlan}", { vlan: l.vlan }) : ""}`;
 }

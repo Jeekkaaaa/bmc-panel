@@ -4,6 +4,7 @@ import { POWER_ACTIONS } from "./actions";
 import { PowerDialog } from "./PowerDialog";
 import { usePowerController } from "./usePowerController";
 import styles from "./PowerMenu.module.css";
+import { t } from "./i18n";
 
 /** Кнопка «Питание ▾» в шапке. */
 export function PowerMenu() {
@@ -27,7 +28,7 @@ export function PowerMenu() {
   return (
     <span className={styles.wrap} ref={wrap}>
       <Button variant="head" aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined} onClick={() => setOpen(!open)}>
-        Питание ▾
+        {t("Питание")} ▾
       </Button>
       {open && (
         <div id={menuId} role="menu" className={styles.menu}>
@@ -37,14 +38,14 @@ export function PowerMenu() {
               <button key={a.key} type="button" role="menuitem" disabled={disabled} className={styles.item}
                 onClick={() => { setOpen(false); c.open(a.key); }}>
                 <span>{a.title}</span>
-                <span className={styles.hint}>{disabled ? "сервер уже включён" : a.hint}</span>
+                <span className={styles.hint}>{disabled ? t("сервер уже включён") : a.hint}</span>
               </button>
             );
           })}
           <button type="button" role="menuitem" className={styles.item} onClick={() => { setOpen(false); void c.identify(60); }}>
-            <span>Помигать маяком</span><span className={styles.hint}>60 секунд</span>
+            <span>{t("Помигать маяком")}</span><span className={styles.hint}>{t("60 секунд")}</span>
           </button>
-          <div className={styles.sep} role="presentation">АВАРИЙНО</div>
+          <div className={styles.sep} role="presentation">{t("АВАРИЙНО")}</div>
           {emergency.map((a) => (
             <button key={a.key} type="button" role="menuitem" className={`${styles.item} ${a.danger ? styles.danger : ""}`}
               onClick={() => { setOpen(false); c.open(a.key); }}>

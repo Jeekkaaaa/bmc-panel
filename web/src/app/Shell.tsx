@@ -5,6 +5,7 @@ import { DiscoverButton } from "@/features/bmc-maintenance";
 import { Header } from "./Header";
 import { Nav } from "./Nav";
 import styles from "./Shell.module.css";
+import { t } from "./i18n";
 
 const NAV_KEY = "bmc-panel.nav.hidden";
 
@@ -19,11 +20,11 @@ export function Shell({ children }: { children: ReactNode }) {
       <Header navOpen={navOpen} onToggleNav={() => setNavOpen((v) => !v)} />
       {bmcDown && (
         <div className={styles.alert}>
-          <Banner tone="crit">Нет связи с BMC{state.bmc.error ? `: ${state.bmc.error}` : ""}. Данные на экране могут быть устаревшими.{" "}{!state.bmc.fake && <DiscoverButton />}</Banner>
+          <Banner tone="crit">{state.bmc.error ? t("Нет связи с BMC: {error}", { error: state.bmc.error }) : t("Нет связи с BMC")}. {t("Данные на экране могут быть устаревшими.")}{" "}{!state.bmc.fake && <DiscoverButton />}</Banner>
         </div>
       )}
       {error && !state && (
-        <div className={styles.alert}><Banner tone="crit">Нет связи с панелью: {error}</Banner></div>
+        <div className={styles.alert}><Banner tone="crit">{t("Нет связи с панелью: {error}", { error })}</Banner></div>
       )}
       <div className={styles.body}>
         {navOpen && <Nav />}

@@ -31,3 +31,4 @@ button:disabled { cursor: not-allowed; }
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap;
 }
+.lang-corner { position: fixed; top: 10px; right: 12px; z-index: 30; }

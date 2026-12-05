@@ -8,6 +8,7 @@ import { useApiData } from "@/platform/polling/useApiData";
 import { BackupDetailDialog } from "./BackupDetailDialog";
 import { KIND_LABEL, formatSize, taskRunning, taskText } from "./backups";
 import { useSession } from "@/platform/session/SessionProvider";
+import { t } from "./i18n";
 
 type Ask = { kind: "restore" | "delete"; item: ConfigBackupInfo } | null;
 
@@ -46,7 +47,7 @@ export function BackupsPage() {
     setUpload(0);
     try {
       await apiUpload("/api/bmc/backups/import", f, setUpload);
-      toast.show("Файл копии сохранён в панели");
+      toast.show(t("Файл копии сохранён в панели"));
       list.reload();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -58,9 +59,9 @@ export function BackupsPage() {
   const task = list.data?.task;
   return (
     <>
-      <PageHeader path="BMC / Копии настроек" title="Копии настроек" />
+      <PageHeader path={t("BMC / Копии настроек")} title={t("Копии настроек")} />
       <Panel
-        title="Копии в панели"
+        title={t("Копии в панели")}
         actions={
           <>
             <input
@@ -71,20 +72,20 @@ export function BackupsPage() {
               onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void importFile(f); }}
             />
             <Button small disabled={upload !== null} onClick={() => fileRef.current?.click()}>
-              {upload !== null ? `Загружаю ${upload}%` : "Загрузить файл…"}
+              {upload !== null ? t("Загружаю {p}%", { p: upload }) : t("Загрузить файл…")}
             </Button>
             <Button small variant="primary" disabled={running || busy} onClick={() => void run(() => apiPost("/api/bmc/backups"))}>
-              Сделать копию
+              {t("Сделать копию")}
             </Button>
           </>
         }
         footer={
           <span className="muted" style={{ fontSize: 12, lineHeight: 1.5 }}>
-            Копию собирает сам BMC: сеть, службы, пользователи, NTP, IPMI, оповещения, журналы. Раз в{" "}
-            {list.data?.autoEveryHours ?? 24} ч панель сверяет настройки и сохраняет копию, только если они изменились
-            {list.data?.autoChecked && <> (последний раз {formatDateTime(list.data.autoChecked)})</>}. Хранятся 30
-            автоматических копий, 10 копий перед восстановлением и все сделанные вручную. В файле есть зашифрованные
-            пароли учёток BMC: храните скачанные копии как пароли.
+            {t("Копию собирает сам BMC: сеть, службы, пользователи, NTP, IPMI, оповещения, журналы.")}{" "}
+            {t("Раз в {h} ч панель сверяет настройки и сохраняет копию, только если они изменились", { h: list.data?.autoEveryHours ?? 24 })}
+            {list.data?.autoChecked && <> {t("(последний раз {time})", { time: formatDateTime(list.data.autoChecked) })}</>}.{" "}
+            {t("Хранятся 30 автоматических копий, 10 копий перед восстановлением и все сделанные вручную.")}{" "}
+            {t("В файле есть зашифрованные пароли учёток BMC: храните скачанные копии как пароли.")}
           </span>
         }
       >
@@ -100,11 +101,11 @@ export function BackupsPage() {
         {list.data && (
           <Table>
             <thead>
-              <tr><th>№</th><th>Когда</th><th>Откуда</th><th>Настройки</th><th>Размер</th><th aria-label="Действия" /></tr>
+              <tr><th>№</th><th>{t("Когда")}</th><th>{t("Откуда")}</th><th>{t("Настройки")}</th><th>{t("Размер")}</th><th aria-label={t("Действия")} /></tr>
             </thead>
             <tbody>
               {list.data.items.length === 0 && (
-                <tr><td colSpan={6} className="muted">Копий пока нет. Сделайте первую: BMC собирает её около минуты.</td></tr>
+                <tr><td colSpan={6} className="muted">{t("Копий пока нет. Сделайте первую: BMC собирает её около минуты.")}</td></tr>
               )}
               {list.data.items.map((b, i) => (
                 <tr key={b.id}>
@@ -113,21 +114,21 @@ export function BackupsPage() {
                   <td>{KIND_LABEL[b.kind] ?? b.kind}{b.kind !== "auto" && b.user ? <span className="muted"> · {b.user}</span> : null}</td>
                   <td>
                     {i === list.data!.items.length - 1
-                      ? <span className="muted">первая</span>
-                      : b.sameAsPrev ? <span className="muted">как в предыдущей</span> : "изменились"}
+                      ? <span className="muted">{t("первая")}</span>
+                      : b.sameAsPrev ? <span className="muted">{t("как в предыдущей")}</span> : t("изменились")}
                   </td>
                   <td className="mono">{formatSize(b.size)}</td>
                   <td style={{ whiteSpace: "nowrap", textAlign: "right" }}>
                     <span style={{ display: "inline-flex", gap: 6 }}>
-                      <Button small onClick={() => setDetail(b.id)}>Состав</Button>
+                      <Button small onClick={() => setDetail(b.id)}>{t("Состав")}</Button>
                       <Button small onClick={() => { window.location.href = apiUrl(`/api/bmc/backups/${b.id}/file`); }}>
-                        Скачать
+                        {t("Скачать")}
                       </Button>
                       <Button small disabled={running} onClick={() => { setError(null); setAsk({ kind: "restore", item: b }); }}>
-                        Восстановить…
+                        {t("Восстановить…")}
                       </Button>
                       <Button small onClick={() => { setError(null); setAsk({ kind: "delete", item: b }); }}>
-                        Удалить
+                        {t("Удалить")}
                       </Button>
                     </span>
                   </td>
@@ -142,27 +143,27 @@ export function BackupsPage() {
 
       {ask?.kind === "restore" && (
         <ConfirmDialog
-          title={`Восстановить настройки из копии №${ask.item.id}?`}
-          text={`Все настройки BMC заменятся теми, что были ${formatDateTime(ask.item.time)}: сеть, учётки и пароли, службы, NTP, оповещения.`}
-          consequences="Перед этим панель сама сохранит копию текущих настроек. После восстановления BMC перезапустится: связь пропадёт на 1–3 минуты. Если в копии другой адрес BMC, панель найдёт его поиском. Сервер продолжит работать."
-          okLabel="Восстановить"
+          title={t("Восстановить настройки из копии №{id}?", { id: ask.item.id })}
+          text={t("Все настройки BMC заменятся теми, что были {time}: сеть, учётки и пароли, службы, NTP, оповещения.", { time: formatDateTime(ask.item.time) })}
+          consequences={t("Перед этим панель сама сохранит копию текущих настроек. После восстановления BMC перезапустится: связь пропадёт на 1–3 минуты. Если в копии другой адрес BMC, панель найдёт его поиском. Сервер продолжит работать.")}
+          okLabel={t("Восстановить")}
           danger
           typeToConfirm={serverName}
           busy={busy}
           error={error}
-          onConfirm={() => void run(() => apiPost(`/api/bmc/backups/${ask.item.id}/restore`, { confirm: serverName }), "Восстановление началось")}
+          onConfirm={() => void run(() => apiPost(`/api/bmc/backups/${ask.item.id}/restore`, { confirm: serverName }), t("Восстановление началось"))}
           onCancel={() => setAsk(null)}
         />
       )}
       {ask?.kind === "delete" && (
         <ConfirmDialog
-          title={`Удалить копию №${ask.item.id}?`}
-          text={`Копия от ${formatDateTime(ask.item.time)} пропадёт из панели. Настройки самого BMC не меняются.`}
-          okLabel="Удалить"
+          title={t("Удалить копию №{id}?", { id: ask.item.id })}
+          text={t("Копия от {time} пропадёт из панели. Настройки самого BMC не меняются.", { time: formatDateTime(ask.item.time) })}
+          okLabel={t("Удалить")}
           danger
           busy={busy}
           error={error}
-          onConfirm={() => void run(() => apiDelete(`/api/bmc/backups/${ask.item.id}`), "Копия удалена")}
+          onConfirm={() => void run(() => apiDelete(`/api/bmc/backups/${ask.item.id}`), t("Копия удалена"))}
           onCancel={() => setAsk(null)}
         />
       )}

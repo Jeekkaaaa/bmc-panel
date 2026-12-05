@@ -6,6 +6,7 @@ import { NamePanel } from "./NamePanel";
 import { PasswordPanel } from "./PasswordPanel";
 import { SessionsPanel } from "./SessionsPanel";
 import { TotpPanel } from "./TotpPanel";
+import { t } from "./i18n";
 import styles from "./account.module.css";
 
 /** Учётка панели: пароль слева, имя и коды справа, сеансы внизу. */
@@ -16,7 +17,7 @@ export function AccountPage() {
   const renamed = async () => { await enter(); acc.reload(); };
   return (
     <>
-      <PageHeader path="Панель / Учётка" title="Учётка" />
+      <PageHeader path={`${t("Панель")} / ${t("Учётка")}`} title={t("Учётка")} />
       <DataState loading={acc.loading} error={acc.error} hasData={!!a} />
       {a && (
         <>

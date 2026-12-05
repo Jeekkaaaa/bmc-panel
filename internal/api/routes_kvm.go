@@ -85,7 +85,7 @@ func (s *Server) handleVNC(w http.ResponseWriter, r *http.Request) {
 	conn.SetReadLimit(1 << 20)
 	tcp, err := net.DialTimeout("tcp", addr, 5*time.Second)
 	if err != nil {
-		conn.Close(websocket.StatusInternalError, "VNC не отвечает")
+		conn.Close(websocket.StatusInternalError, tr(r, "VNC не отвечает"))
 		return
 	}
 	defer tcp.Close()

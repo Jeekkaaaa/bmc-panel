@@ -3,6 +3,7 @@ import { Button, Field, Table } from "@/shared/ui";
 import type { SetupScan } from "@/shared/api/types";
 import { api } from "@/platform/api/client";
 import { candidateKind, isIPv4, scanPercent } from "./setup";
+import { t } from "./i18n";
 import styles from "./Setup.module.css";
 
 export interface Target {
@@ -71,28 +72,28 @@ export function SearchStep({ subnets, picked, onPick }: Props) {
   return (
     <>
       <div className={styles.body}>
-        <h1 id="setup-title" className={styles.title}>Найдите BMC сервера</h1>
+        <h1 id="setup-title" className={styles.title}>{t("Найдите BMC сервера")}</h1>
         <p className={styles.lead}>
-          Панель опрашивает подсети по IPMI (порт 623) и узнаёт контроллеры по ответу. Выберите свой — по адресу или MAC с наклейки на плате.
+          {t("Панель опрашивает подсети по IPMI (порт 623) и узнаёт контроллеры по ответу. Выберите свой — по адресу или MAC с наклейки на плате.")}
         </p>
         <div className={styles.scanBar} aria-live="polite">
-          <span className="mono">{nets || "подсети не заданы"}</span>
+          <span className="mono">{nets || t("подсети не заданы")}</span>
           <div className={styles.scanTrack}><div className={styles.scanFill} style={{ width: `${scanPercent(scan)}%` }} /></div>
-          <span className="mono">{scan?.total ? `${scan.done} из ${scan.total}` : ""}</span>
+          <span className="mono">{scan?.total ? t("{done} из {total}", { done: scan.done, total: scan.total }) : ""}</span>
           {scan?.running
-            ? <Button small onClick={() => void api("/api/setup/scan", { method: "DELETE" }).then(load)}>Остановить</Button>
-            : <Button small onClick={() => void start()}>Искать заново</Button>}
+            ? <Button small onClick={() => void api("/api/setup/scan", { method: "DELETE" }).then(load)}>{t("Остановить")}</Button>
+            : <Button small onClick={() => void start()}>{t("Искать заново")}</Button>}
         </div>
         {scan?.error && <div className={styles.error}>{scan.error}</div>}
         {error && <div role="alert" className={styles.error}>{error}</div>}
 
         <Table>
           <thead>
-            <tr><th style={{ width: 28 }} aria-label="Выбор" /><th>Адрес</th><th>MAC</th><th>Что это</th><th>Ответ</th></tr>
+            <tr><th style={{ width: 28 }} aria-label={t("Выбор")} /><th>{t("Адрес")}</th><th>{t("MAC")}</th><th>{t("Что это")}</th><th>{t("Ответ")}</th></tr>
           </thead>
           <tbody>
             {found.length === 0 && (
-              <tr><td colSpan={5} className="muted">{scan?.running ? "Ищем…" : "Ничего не нашлось. Проверьте, что IPMI по сети включён, или введите адрес ниже."}</td></tr>
+              <tr><td colSpan={5} className="muted">{scan?.running ? t("Ищем…") : t("Ничего не нашлось. Проверьте, что IPMI по сети включён, или введите адрес ниже.")}</td></tr>
             )}
             {found.map((c) => {
               const k = candidateKind(c);
@@ -102,29 +103,29 @@ export function SearchStep({ subnets, picked, onPick }: Props) {
                   <td className="mono">{c.ip}</td>
                   <td className="mono muted">{c.mac || "—"}</td>
                   <td>{k.name}<div className="muted" style={{ fontSize: 12 }}>{k.note}</div></td>
-                  <td className="mono">{c.ms} мс</td>
+                  <td className="mono">{t("{n} мс", { n: c.ms })}</td>
                 </tr>
               );
             })}
           </tbody>
         </Table>
         {found.some((c) => !c.mac) && (
-          <span className={styles.footNote}>MAC не виден, когда BMC в другой сети: панель узнает его после входа.</span>
+          <span className={styles.footNote}>{t("MAC не виден, когда BMC в другой сети: панель узнает его после входа.")}</span>
         )}
 
         <form
           className={styles.manual}
           onSubmit={(e) => { e.preventDefault(); if (isIPv4(manual)) onPick({ ip: manual.trim() }); }}
         >
-          <Field label="Нет в списке? Адрес вручную">
+          <Field label={t("Нет в списке? Адрес вручную")}>
             <input className="mono" placeholder="192.168.1.20" value={manual} onChange={(e) => setManual(e.target.value)} />
           </Field>
-          <Button type="submit" disabled={!isIPv4(manual)}>Дальше с этим адресом</Button>
+          <Button type="submit" disabled={!isIPv4(manual)}>{t("Дальше с этим адресом")}</Button>
         </form>
       </div>
       <div className={styles.foot}>
-        <span className={styles.footNote}>Поиск по двум подсетям занимает до минуты</span>
-        <Button variant="primary" disabled={!chosen} onClick={next}>{chosen ? `Дальше: ${chosen.ip}` : "Выберите BMC"}</Button>
+        <span className={styles.footNote}>{t("Поиск по двум подсетям занимает до минуты")}</span>
+        <Button variant="primary" disabled={!chosen} onClick={next}>{chosen ? t("Дальше: {ip}", { ip: chosen.ip }) : t("Выберите BMC")}</Button>
       </div>
     </>
   );

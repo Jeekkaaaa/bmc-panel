@@ -5,18 +5,19 @@ import { formatWithUnit } from "@/shared/format/numbers";
 import { Button, RangeBar, StatusIcon, Table, useToast } from "@/shared/ui";
 import { apiPut } from "@/platform/api/client";
 import styles from "./SensorTable.module.css";
+import { t } from "./i18n";
 
 const COLOR = { ok: "var(--text)", off: "var(--muted)", warn: "var(--warn)", crit: "var(--crit)" } as const;
 
 /** Вентилятор стоит на нуле, а недавно крутился: возможно, его сняли — тогда датчик можно скрыть здесь же. */
 const stoppedFan = (s: Sensor) => s.kind === "fan" && s.value === 0 && !s.hidden;
 
-export function SensorTable({ sensors, empty = "Нет датчиков", onChanged }: { sensors: Sensor[]; empty?: string; onChanged?: () => void }) {
+export function SensorTable({ sensors, empty = t("Нет датчиков"), onChanged }: { sensors: Sensor[]; empty?: string; onChanged?: () => void }) {
   const toast = useToast();
   const hide = async (name: string) => {
     try {
       await apiPut("/api/sensors/hidden", { name, hidden: true });
-      toast.show(`«${name}» скрыт. Вернуть можно в «BMC → Датчики и пороги»`);
+      toast.show(t("«{name}» скрыт. Вернуть можно в «BMC → Датчики и пороги»", { name }));
       onChanged?.();
     } catch (e) {
       toast.show(e instanceof Error ? e.message : String(e), true);
@@ -25,7 +26,7 @@ export function SensorTable({ sensors, empty = "Нет датчиков", onChan
   return (
     <Table>
       <thead>
-        <tr><th>Датчик</th><th className={styles.value}>Значение</th><th>Шкала порогов</th><th>Состояние</th></tr>
+        <tr><th>{t("Датчик")}</th><th className={styles.value}>{t("Значение")}</th><th>{t("Шкала порогов")}</th><th>{t("Состояние")}</th></tr>
       </thead>
       <tbody>
         {sensors.length === 0 && <tr><td colSpan={4} className="muted">{empty}</td></tr>}
@@ -40,7 +41,7 @@ export function SensorTable({ sensors, empty = "Нет датчиков", onChan
             <td>
               <span className={styles.state}>
                 <StatusIcon status={s.status} size={14} />{STATE_TEXT[s.status]}
-                {onChanged && stoppedFan(s) && <Button small onClick={() => void hide(s.name)}>Скрыть</Button>}
+                {onChanged && stoppedFan(s) && <Button small onClick={() => void hide(s.name)}>{t("Скрыть")}</Button>}
               </span>
             </td>
           </tr>
@@ -50,14 +51,14 @@ export function SensorTable({ sensors, empty = "Нет датчиков", onChan
   );
 }
 
-const STATE_TEXT = { ok: "Норма", warn: "Внимание", crit: "Авария", off: "Нет данных" } as const;
+const STATE_TEXT = { ok: t("Норма"), warn: t("Внимание"), crit: t("Авария"), off: t("Нет данных") } as const;
 
 /** Строка «скрыто N: …» со ссылкой на настройки датчиков. */
 export function HiddenNote({ hidden }: { hidden: Sensor[] }) {
   if (hidden.length === 0) return null;
   return (
     <div className={styles.hidden}>
-      Скрыто {hidden.length}: {hidden.map((s) => s.name).join(", ")}. <Link to={ROUTES.settingsSensors}>Показать в настройках</Link>
+      {t("Скрыто {n}: {names}.", { n: hidden.length, names: hidden.map((s) => s.name).join(", ") })} <Link to={ROUTES.settingsSensors}>{t("Показать в настройках")}</Link>
     </div>
   );
 }

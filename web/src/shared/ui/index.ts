@@ -12,3 +12,4 @@ export { ToastProvider, useToast } from "./Toast";
 export { ToggleGroup } from "./ToggleGroup";
 export { DataState } from "./Loading";
 export { PageHeader } from "./PageHeader";
+export { LangSwitch } from "./LangSwitch";

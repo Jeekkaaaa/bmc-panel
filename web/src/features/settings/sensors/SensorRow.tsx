@@ -6,6 +6,7 @@ import { useDraft } from "@/shared/forms/useDraft";
 import { apiPut } from "@/platform/api/client";
 import { fromText, THRESHOLD_KEYS, toText, type ThresholdText } from "./thresholdsForm";
 import styles from "./SensorRow.module.css";
+import { t } from "../i18n";
 
 const COLOR = { ok: undefined, off: "var(--muted)", warn: "var(--warn)", crit: "var(--crit)" } as const;
 
@@ -23,7 +24,7 @@ export function SensorRow({ sensor, onChanged }: { sensor: Sensor; onChanged: ()
     setError(null);
     try {
       await apiPut("/api/sensors/thresholds", { name: sensor.name, thresholds: parsed.value });
-      toast.show(`Пороги «${sensor.name}» сохранены`);
+      toast.show(t("Пороги «{name}» сохранены", { name: sensor.name }));
       onChanged();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -53,7 +54,7 @@ export function SensorRow({ sensor, onChanged }: { sensor: Sensor; onChanged: ()
           <input
             className={`${styles.input} mono`}
             inputMode="decimal"
-            aria-label={`${sensor.name}: ${label.toLowerCase()} порог`}
+            aria-label={t("{name}: {label} порог", { name: sensor.name, label: label.toLowerCase() })}
             value={draft?.[key] ?? ""}
             onChange={(e) => draft && setDraft({ ...draft, [key]: e.target.value })}
           />
@@ -62,13 +63,13 @@ export function SensorRow({ sensor, onChanged }: { sensor: Sensor; onChanged: ()
       <td>
         <label className={styles.hide}>
           <input type="checkbox" checked={sensor.hidden} onChange={(e) => void toggleHidden(e.target.checked)} />
-          скрыть
+          {t("скрыть")}
         </label>
       </td>
       <td className={styles.actions}>
-        {dirty && <Button small variant="primary" disabled={busy} onClick={() => void save()}>Сохранить</Button>}
-        {dirty && <Button small disabled={busy} onClick={() => { reset(); setError(null); }}>Отменить</Button>}
-        {dirty && <span className={styles.dirty}>не сохранено</span>}
+        {dirty && <Button small variant="primary" disabled={busy} onClick={() => void save()}>{t("Сохранить")}</Button>}
+        {dirty && <Button small disabled={busy} onClick={() => { reset(); setError(null); }}>{t("Отменить")}</Button>}
+        {dirty && <span className={styles.dirty}>{t("не сохранено")}</span>}
         {error && <span role="alert" className={styles.error}>{error}</span>}
       </td>
     </tr>

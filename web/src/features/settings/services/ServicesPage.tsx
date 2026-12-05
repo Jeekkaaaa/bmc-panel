@@ -10,6 +10,7 @@ import { RefreshButton } from "@/shared/forms/RefreshButton";
 import { useApiData } from "@/platform/polling/useApiData";
 import { changedServices, dangerousChanges, ports } from "./changes";
 import styles from "./Services.module.css";
+import { t } from "../i18n";
 
 export function ServicesPage() {
   const { data, error, loading, reload } = useApiData<BmcService[]>("/api/services");
@@ -39,14 +40,14 @@ export function ServicesPage() {
 
   return (
     <Panel
-      title="Службы BMC"
+      title={t("Службы BMC")}
       actions={<RefreshButton run={async () => { await apiGet("/api/services?fresh=1"); reload(); }} />}
       footer={<FormFooter dirty={dirty} pending={action.pending} result={action.result} onApply={onApply} onCancel={reset} />}
     >
       <DataState loading={loading} error={error} hasData={!!data} />
       {draft && (
         <Table>
-          <thead><tr><th>Служба</th><th>Порты</th><th>Тайм-аут сеанса</th><th>Состояние</th><th>Примечание</th></tr></thead>
+          <thead><tr><th>{t("Служба")}</th><th>{t("Порты")}</th><th>{t("Тайм-аут сеанса")}</th><th>{t("Состояние")}</th><th>{t("Примечание")}</th></tr></thead>
           <tbody>
             {draft.map((s) => (
               <tr key={s.id}>
@@ -54,31 +55,31 @@ export function ServicesPage() {
                 <td className="mono">{ports(s)}</td>
                 <td>
                   {s.timeout < 0 ? (
-                    <span className={styles.sub}>без тайм-аута</span>
+                    <span className={styles.sub}>{t("без тайм-аута")}</span>
                   ) : (
                     <>
                       <label className={styles.timeout}>
                         <input
-                          type="number" min={1} max={1440} aria-label={`Тайм-аут ${s.title}, минут`} className="mono"
+                          type="number" min={1} max={1440} aria-label={t("Тайм-аут {title}, минут", { title: s.title })} className="mono"
                           value={Math.round(s.timeout / 60)}
                           onChange={(e) => change(s.id, { timeout: Math.max(60, Math.round(Number(e.target.value) * 60)) })}
                         />
-                        мин
+                        {t("мин")}
                       </label>
-                      <span className={styles.sub}>{formatInt(s.timeout)} с</span>
+                      <span className={styles.sub}>{t("{n} с", { n: formatInt(s.timeout) })}</span>
                     </>
                   )}
                 </td>
                 <td>
                   <ToggleGroup
-                    label={`${s.title}: состояние`}
+                    label={t("{title}: состояние", { title: s.title })}
                     value={s.enabled ? "on" : "off"}
-                    options={[{ value: "on", label: "Вкл" }, { value: "off", label: "Выкл" }]}
+                    options={[{ value: "on", label: t("Вкл") }, { value: "off", label: t("Выкл") }]}
                     onChange={(v) => change(s.id, { enabled: v === "on" })}
                   />
                 </td>
                 <td className={styles.sub}>
-                  {s.usedByPanel ? <span className={styles.warn}>Через эту службу работает панель{!s.enabled ? ": после применения связь с BMC оборвётся" : ""}</span> : "—"}
+                  {s.usedByPanel ? <span className={styles.warn}>{s.enabled ? t("Через эту службу работает панель") : t("Через эту службу работает панель: после применения связь с BMC оборвётся")}</span> : "—"}
                 </td>
               </tr>
             ))}
@@ -87,10 +88,10 @@ export function ServicesPage() {
       )}
       {confirming && (
         <ConfirmDialog
-          title="Выключить службу, которую использует панель?"
-          text={`Вы выключаете: ${risky.map((s) => s.title).join(", ")}. Панель потеряет связь с BMC.`}
-          consequences="Сервер работает дальше. Включить службу обратно можно в самом BMC или его родным веб-интерфейсом."
-          okLabel="Всё равно выключить"
+          title={t("Выключить службу, которую использует панель?")}
+          text={t("Вы выключаете: {list}. Панель потеряет связь с BMC.", { list: risky.map((s) => s.title).join(", ") })}
+          consequences={t("Сервер работает дальше. Включить службу обратно можно в самом BMC или его родным веб-интерфейсом.")}
+          okLabel={t("Всё равно выключить")}
           danger
           busy={action.pending}
           error={action.result && !action.result.ok ? action.result.text : null}

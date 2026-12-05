@@ -6,6 +6,7 @@ import { AccountStep } from "./AccountStep";
 import { SearchStep, type Target } from "./SearchStep";
 import { AccessStep } from "./AccessStep";
 import { DoneStep } from "./DoneStep";
+import { t } from "./i18n";
 import { STEPS } from "./setup";
 import styles from "./Setup.module.css";
 
@@ -21,23 +22,23 @@ export function SetupWizard() {
       <main className={styles.card} aria-labelledby="setup-title">
         <header className={styles.head}>
           <span className={styles.server}>{serverName || "bmc-panel"}</span>
-          <span className={styles.headTitle}>Первичная настройка панели</span>
+          <span className={styles.headTitle}>{t("Первичная настройка панели")}</span>
         </header>
-        <ol className={styles.steps} aria-label="Шаги настройки">
+        <ol className={styles.steps} aria-label={t("Шаги настройки")}>
           {STEPS.map((name, i) => (
             <li
               key={name}
               className={`${styles.step} ${i < step ? styles.stepDone : ""} ${i === step ? styles.stepNow : ""}`}
               aria-current={i === step ? "step" : undefined}
             >
-              <span className={styles.stepNo}>{i < step ? "готово" : `шаг ${i + 1}`}</span>
+              <span className={styles.stepNo}>{i < step ? t("готово") : t("шаг {n}", { n: i + 1 })}</span>
               <span className={styles.stepName}>{name}</span>
             </li>
           ))}
         </ol>
         {setup?.fake && (
           <div style={{ padding: "12px 20px 0" }}>
-            <Banner tone="info">Заглушка: поиск и проверка ненастоящие. Пароль BMC «wrong» показывает ошибку проверки.</Banner>
+            <Banner tone="info">{t("Заглушка: поиск и проверка ненастоящие. Пароль BMC «wrong» показывает ошибку проверки.")}</Banner>
           </div>
         )}
         {step === 0 && <AccountStep onDone={() => setStep(1)} />}

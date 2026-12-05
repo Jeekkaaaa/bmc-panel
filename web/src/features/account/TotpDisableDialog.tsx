@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button, Dialog, Field, useToast } from "@/shared/ui";
 import { api } from "@/platform/api/client";
+import { t } from "./i18n";
 import styles from "./account.module.css";
 
 /** Выключение кодов: нужен пароль и текущий код, чтобы чужой в открытом браузере их не снял. */
@@ -17,7 +18,7 @@ export function TotpDisableDialog({ onClose }: { onClose: (changed: boolean) => 
     setError(null);
     try {
       await api("/api/account/totp", { method: "DELETE", body: { password, code: clean } });
-      toast.show("Одноразовые коды выключены");
+      toast.show(t("Одноразовые коды выключены"));
       onClose(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -28,21 +29,21 @@ export function TotpDisableDialog({ onClose }: { onClose: (changed: boolean) => 
 
   return (
     <Dialog
-      title="Выключить одноразовые коды?"
+      title={t("Выключить одноразовые коды?")}
       onClose={() => onClose(false)}
       footer={
         <>
-          <Button onClick={() => onClose(false)}>Отмена</Button>
-          <Button variant="danger" disabled={busy || !password || !/^\d{6}$/.test(clean)} onClick={() => void submit()}>{busy ? "Выключаем…" : "Выключить"}</Button>
+          <Button onClick={() => onClose(false)}>{t("Отмена")}</Button>
+          <Button variant="danger" disabled={busy || !password || !/^\d{6}$/.test(clean)} onClick={() => void submit()}>{busy ? t("Выключаем…") : t("Выключить")}</Button>
         </>
       }
     >
-      <p className={styles.text}>После этого в панель будет пускать один пароль.</p>
+      <p className={styles.text}>{t("После этого в панель будет пускать один пароль.")}</p>
       <form className={styles.stack} style={{ gap: 10 }} onSubmit={(e) => { e.preventDefault(); void submit(); }}>
-        <Field label="Пароль панели">
+        <Field label={t("Пароль панели")}>
           <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
-        <Field label="Код из приложения">
+        <Field label={t("Код из приложения")}>
           <input className={`${styles.code} mono`} inputMode="numeric" autoComplete="one-time-code" maxLength={7} value={code} onChange={(e) => setCode(e.target.value)} />
         </Field>
       </form>

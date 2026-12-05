@@ -1,10 +1,11 @@
+import { t } from "./i18n";
 /** Причины последнего события питания, как их отдаёт ipmitool («Last Power Event»). */
 const CAUSES: Record<string, string> = {
-  command: "команда IPMI",
-  "ac-failed": "пропадание сети",
-  overload: "перегрузка",
-  interlock: "блокировка корпуса",
-  fault: "сбой питания",
+  command: t("команда IPMI"),
+  "ac-failed": t("пропадание сети"),
+  overload: t("перегрузка"),
+  interlock: t("блокировка корпуса"),
+  fault: t("сбой питания"),
 };
 
 /** «command» → «команда IPMI»; несколько причин через запятую; незнакомое слово остаётся как есть. */

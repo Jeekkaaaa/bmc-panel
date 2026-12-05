@@ -7,13 +7,14 @@ import { useDraft } from "@/shared/forms/useDraft";
 import { apiPut } from "@/platform/api/client";
 import { isIPv4, isNetmask } from "./ipv4";
 import styles from "./Network.module.css";
+import { t } from "../i18n";
 
 function validate(l: LanConfig): string | null {
   if (l.source !== "static") return null;
-  if (!isIPv4(l.ip)) return "Адрес IP: нужен вид 192.168.1.20";
-  if (!isNetmask(l.mask)) return "Маска подсети указана неверно";
-  if (l.gateway && !isIPv4(l.gateway)) return "Шлюз: нужен вид 192.168.1.1";
-  if (!Number.isInteger(l.vlan) || l.vlan < 0 || l.vlan > 4094) return "VLAN: число от 0 до 4094, 0 — выключен";
+  if (!isIPv4(l.ip)) return t("Адрес IP: нужен вид 192.168.1.20");
+  if (!isNetmask(l.mask)) return t("Маска подсети указана неверно");
+  if (l.gateway && !isIPv4(l.gateway)) return t("Шлюз: нужен вид 192.168.1.1");
+  if (!Number.isInteger(l.vlan) || l.vlan < 0 || l.vlan > 4094) return t("VLAN: число от 0 до 4094, 0 — выключен");
   return null;
 }
 
@@ -34,37 +35,37 @@ export function LanForm({ lan, onApplied }: { lan: LanConfig; onApplied: () => v
 
   const apply = async () => {
     const { source, ip, mask, gateway, vlan } = draft;
-    const ok = await action.run(() => apiPut("/api/network/lan", { source, ip, mask, gateway, vlan, confirm: "yes" }), "Применено. Подтвердите новые настройки в плашке выше в течение 2 минут");
+    const ok = await action.run(() => apiPut("/api/network/lan", { source, ip, mask, gateway, vlan, confirm: "yes" }), t("Применено. Подтвердите новые настройки в плашке выше в течение 2 минут"));
     setConfirming(false);
     if (ok) onApplied();
   };
 
   return (
     <Panel
-      title="Сетевой порт BMC"
+      title={t("Сетевой порт BMC")}
       footer={<FormFooter dirty={dirty} pending={action.pending} result={formError ? { ok: false, text: formError } : action.result} onApply={askApply} onCancel={() => { reset(); setFormError(null); }} />}
     >
       <div className={styles.form}>
         <fieldset className={styles.radios}>
-          <legend className={styles.legend}>Получение адреса</legend>
+          <legend className={styles.legend}>{t("Получение адреса")}</legend>
           <label><input type="radio" name="lan-source" checked={draft.source === "dhcp"} onChange={() => patch({ source: "dhcp" })} /> DHCP</label>
-          <label><input type="radio" name="lan-source" checked={isStatic} onChange={() => patch({ source: "static" })} /> Статический адрес</label>
+          <label><input type="radio" name="lan-source" checked={isStatic} onChange={() => patch({ source: "static" })} /> {t("Статический адрес")}</label>
         </fieldset>
-        <Field label="Адрес IP"><input className="mono" value={draft.ip} disabled={!isStatic} onChange={(e) => patch({ ip: e.target.value })} /></Field>
-        <Field label="Маска подсети"><input className="mono" value={draft.mask} disabled={!isStatic} onChange={(e) => patch({ mask: e.target.value })} /></Field>
-        <Field label="Шлюз"><input className="mono" value={draft.gateway} disabled={!isStatic} onChange={(e) => patch({ gateway: e.target.value })} /></Field>
-        <Field label="VLAN" hint="0 — выключен">
+        <Field label={t("Адрес IP")}><input className="mono" value={draft.ip} disabled={!isStatic} onChange={(e) => patch({ ip: e.target.value })} /></Field>
+        <Field label={t("Маска подсети")}><input className="mono" value={draft.mask} disabled={!isStatic} onChange={(e) => patch({ mask: e.target.value })} /></Field>
+        <Field label={t("Шлюз")}><input className="mono" value={draft.gateway} disabled={!isStatic} onChange={(e) => patch({ gateway: e.target.value })} /></Field>
+        <Field label="VLAN" hint={t("0 — выключен")}>
           <input className="mono" type="number" min={0} max={4094} value={draft.vlan} onChange={(e) => patch({ vlan: Number(e.target.value) })} />
         </Field>
-        <Field label="MAC-адрес"><input className="mono" value={draft.mac} readOnly /></Field>
-        <span className={styles.hint}>Канал {draft.channel}. Если адрес сменится, панель найдёт BMC заново по MAC и серийному номеру.</span>
+        <Field label={t("MAC-адрес")}><input className="mono" value={draft.mac} readOnly /></Field>
+        <span className={styles.hint}>{t("Канал {channel}. Если адрес сменится, панель найдёт BMC заново по MAC и серийному номеру.", { channel: draft.channel })}</span>
       </div>
       {confirming && (
         <ConfirmDialog
-          title="Изменить сетевые настройки BMC?"
-          text="После применения BMC может поменять адрес. Панель найдёт его заново и попросит подтвердить новые настройки в течение 2 минут, иначе вернёт старые."
-          consequences="Сервер работает дальше. Вернуть старые панель сможет, только если найдёт BMC по новым настройкам: при неверной маске, шлюзе или VLAN до BMC придётся добираться через BIOS сервера или по месту."
-          okLabel="Применить"
+          title={t("Изменить сетевые настройки BMC?")}
+          text={t("После применения BMC может поменять адрес. Панель найдёт его заново и попросит подтвердить новые настройки в течение 2 минут, иначе вернёт старые.")}
+          consequences={t("Сервер работает дальше. Вернуть старые панель сможет, только если найдёт BMC по новым настройкам: при неверной маске, шлюзе или VLAN до BMC придётся добираться через BIOS сервера или по месту.")}
+          okLabel={t("Применить")}
           busy={action.pending}
           error={action.result && !action.result.ok ? action.result.text : null}
           onConfirm={() => void apply()}

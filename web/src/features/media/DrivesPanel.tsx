@@ -4,6 +4,7 @@ import { Banner, Button, Panel, Table, useToast } from "@/shared/ui";
 import { apiPost } from "@/platform/api/client";
 import { KIND_LABEL, imagesFor, slotText } from "./media";
 import styles from "./Media.module.css";
+import { t } from "./i18n";
 
 /** Приводы BMC: какой образ подключён к серверу, подключить другой или отключить. */
 export function DrivesPanel({ data, reload }: { data: RemoteMediaView; reload: () => void }) {
@@ -20,7 +21,7 @@ export function DrivesPanel({ data, reload }: { data: RemoteMediaView; reload: (
     setError(null);
     try {
       await apiPost("/api/media/redirect", { kind: s.kind, slot: s.index, image, start });
-      toast.show(start ? "Образ подключается к серверу" : "Привод отключён");
+      toast.show(start ? t("Образ подключается к серверу") : t("Привод отключён"));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -30,17 +31,17 @@ export function DrivesPanel({ data, reload }: { data: RemoteMediaView; reload: (
   };
 
   return (
-    <Panel title="Приводы">
+    <Panel title={t("Приводы")}>
       {error && <div className={styles.banner}><Banner tone="warn">{error}</Banner></div>}
       {data.mountError && (
         <div className={styles.banner}>
           <Banner tone="warn">
-            BMC не открыл общую папку: проверьте адрес, путь и учётку ниже и что сервер с папкой доступен из сети BMC.
+            {t("BMC не открыл общую папку: проверьте адрес, путь и учётку ниже и что сервер с папкой доступен из сети BMC.")}
           </Banner>
         </div>
       )}
       <Table>
-        <thead><tr><th>Привод</th><th>Состояние</th><th>Образ</th><th aria-label="Действия" /></tr></thead>
+        <thead><tr><th>{t("Привод")}</th><th>{t("Состояние")}</th><th>{t("Образ")}</th><th aria-label={t("Действия")} /></tr></thead>
         <tbody>
           {data.slots.map((s) => {
             const imgs = imagesFor(s, data.images);
@@ -53,10 +54,10 @@ export function DrivesPanel({ data, reload }: { data: RemoteMediaView; reload: (
                 </td>
                 <td>
                   {on ? <span className="mono">{s.image}</span> : imgs.length === 0 ? (
-                    <span className="muted">в папке нет подходящих образов</span>
+                    <span className="muted">{t("в папке нет подходящих образов")}</span>
                   ) : (
                     <select
-                      aria-label={`Образ для привода ${KIND_LABEL[s.kind]}`}
+                      aria-label={t("Образ для привода {kind}", { kind: KIND_LABEL[s.kind] })}
                       value={pick[key(s)] ?? imgs[0]?.index}
                       onChange={(e) => setPick({ ...pick, [key(s)]: Number(e.target.value) })}
                     >
@@ -66,10 +67,10 @@ export function DrivesPanel({ data, reload }: { data: RemoteMediaView; reload: (
                 </td>
                 <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                   {on ? (
-                    <Button small disabled={busy !== null} onClick={() => void act(s, false)}>Отключить</Button>
+                    <Button small disabled={busy !== null} onClick={() => void act(s, false)}>{t("Отключить")}</Button>
                   ) : (
                     <Button small variant="primary" disabled={busy !== null || imgs.length === 0} onClick={() => void act(s, true)}>
-                      {busy === key(s) ? "Подключаю…" : "Подключить"}
+                      {busy === key(s) ? t("Подключаю…") : t("Подключить")}
                     </Button>
                   )}
                 </td>

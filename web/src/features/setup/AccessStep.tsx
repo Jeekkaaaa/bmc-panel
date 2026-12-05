@@ -4,14 +4,15 @@ import type { CheckStep, SetupCheck } from "@/shared/api/types";
 import { api } from "@/platform/api/client";
 import { CheckList } from "./CheckList";
 import type { Target } from "./SearchStep";
+import { t } from "./i18n";
 import styles from "./Setup.module.css";
 
 const BLANK: CheckStep[] = [
-  { key: "net", title: "Сеть", detail: "BMC отвечает на IPMI (623/udp) и веб (443/tcp)", state: "wait" },
-  { key: "ipmi", title: "IPMI", detail: "вход и права администратора", state: "wait" },
-  { key: "web", title: "Веб-интерфейс", detail: "вход по той же учётке", state: "wait" },
-  { key: "board", title: "Плата", detail: "модель и серийный номер", state: "wait" },
-  { key: "clock", title: "Часы", detail: "расхождение с панелью", state: "wait" },
+  { key: "net", title: t("Сеть"), detail: t("BMC отвечает на IPMI (623/udp) и веб (443/tcp)"), state: "wait" },
+  { key: "ipmi", title: t("IPMI"), detail: t("вход и права администратора"), state: "wait" },
+  { key: "web", title: t("Веб-интерфейс"), detail: t("вход по той же учётке"), state: "wait" },
+  { key: "board", title: t("Плата"), detail: t("модель и серийный номер"), state: "wait" },
+  { key: "clock", title: t("Часы"), detail: t("расхождение с панелью"), state: "wait" },
 ];
 
 interface Props {
@@ -60,34 +61,34 @@ export function AccessStep({ target, onBack, onDone }: Props) {
   return (
     <form onSubmit={(e) => void run(e)}>
       <div className={styles.body}>
-        <h1 id="setup-title" className={styles.title}>Доступ к BMC</h1>
+        <h1 id="setup-title" className={styles.title}>{t("Доступ к BMC")}</h1>
         <p className={styles.lead}>
-          Учётка, через которую панель работает с контроллером: нужна с правами администратора. Пароль хранится только на машине панели.
+          {t("Учётка, через которую панель работает с контроллером: нужна с правами администратора. Пароль хранится только на машине панели.")}
         </p>
         <div className={styles.cols}>
           <div className={styles.form}>
             <div className={styles.target}>
               <span className={styles.targetIp}>{target.ip}</span>
-              <span className="muted" style={{ fontSize: 12 }}>{[target.name, target.mac].filter(Boolean).join(" · ") || "адрес вручную"}</span>
+              <span className="muted" style={{ fontSize: 12 }}>{[target.name, target.mac].filter(Boolean).join(" · ") || t("адрес вручную")}</span>
             </div>
-            <Field label="Пользователь BMC">
+            <Field label={t("Пользователь BMC")}>
               <input autoComplete="off" autoFocus value={user} disabled={busy} onChange={(e) => setUser(e.target.value)} />
             </Field>
-            <Field label="Пароль">
+            <Field label={t("Пароль")}>
               <input type="password" autoComplete="off" value={pass} disabled={busy} onChange={(e) => setPass(e.target.value)} />
             </Field>
             {error && <div role="alert" className={styles.error}>{error}</div>}
             {check && !check.running && !check.ok && (
-              <div role="alert" className={styles.error}>Поправьте учётку или адрес и проверьте ещё раз.</div>
+              <div role="alert" className={styles.error}>{t("Поправьте учётку или адрес и проверьте ещё раз.")}</div>
             )}
           </div>
           <CheckList steps={steps} running={!!check?.running || busy} seconds={check?.seconds} />
         </div>
       </div>
       <div className={styles.foot}>
-        <Button disabled={busy} onClick={onBack}>Назад</Button>
+        <Button disabled={busy} onClick={onBack}>{t("Назад")}</Button>
         <Button type="submit" variant="primary" disabled={busy || !user.trim() || !pass}>
-          {busy ? "Проверяем…" : "Проверить и сохранить"}
+          {busy ? t("Проверяем…") : t("Проверить и сохранить")}
         </Button>
       </div>
     </form>

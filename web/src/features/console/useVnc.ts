@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import RFB from "@novnc/novnc";
 import { apiUrl } from "@/shared/config/base";
 import { comboEvents, type Key } from "./keys";
+import { t } from "./i18n";
 import { KEY_DELAY_MS } from "./text";
 
 export type VncPhase = "idle" | "connecting" | "open";
@@ -35,7 +36,7 @@ export function useVnc(host: RefObject<HTMLDivElement | null>) {
     r.addEventListener("disconnect", (e) => {
       rfb.current = null;
       setPhase("idle");
-      setMessage(e.detail.clean ? "Экран отключён" : "Связь с экраном оборвалась");
+      setMessage(e.detail.clean ? t("Экран отключён") : t("Связь с экраном оборвалась"));
     });
     rfb.current = r;
   }, [host]);

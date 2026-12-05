@@ -1,3 +1,5 @@
+import { t } from "./i18n";
+
 /** Клавиша для отправки в noVNC: X11 keysym и код физической клавиши. */
 export interface Key {
   keysym: number;
@@ -35,32 +37,32 @@ export interface ComboGroup {
 /** Сочетания, которые браузер или ОС рабочего компьютера перехватывают сами, поэтому их шлём кнопкой. */
 export const COMBO_GROUPS: ComboGroup[] = [
   {
-    title: "ЗАГРУЗКА СЕРВЕРА",
+    title: t("ЗАГРУЗКА СЕРВЕРА"),
     combos: [
-      { id: "del", label: "Del", hint: "настройки BIOS при старте", keys: [K.del] },
-      { id: "f2", label: "F2", hint: "настройки BIOS на части прошивок", keys: [fn(2)] },
-      { id: "f11", label: "F11", hint: "меню выбора загрузки", keys: [fn(11)] },
-      { id: "f12", label: "F12", hint: "загрузка по сети (PXE)", keys: [fn(12)] },
-      { id: "esc", label: "Esc", hint: "назад в меню BIOS", keys: [K.esc] },
+      { id: "del", label: "Del", hint: t("настройки BIOS при старте"), keys: [K.del] },
+      { id: "f2", label: "F2", hint: t("настройки BIOS на части прошивок"), keys: [fn(2)] },
+      { id: "f11", label: "F11", hint: t("меню выбора загрузки"), keys: [fn(11)] },
+      { id: "f12", label: "F12", hint: t("загрузка по сети (PXE)"), keys: [fn(12)] },
+      { id: "esc", label: "Esc", hint: t("назад в меню BIOS"), keys: [K.esc] },
     ],
   },
   {
-    title: "КОНСОЛЬ LINUX",
+    title: t("КОНСОЛЬ LINUX"),
     combos: [1, 2, 3, 7].map((n) => ({
       id: `vt${n}`,
       label: `Ctrl+Alt+F${n}`,
-      hint: n === 7 ? "графический сеанс, если он есть" : `текстовый терминал ${n}`,
+      hint: n === 7 ? t("графический сеанс, если он есть") : t("текстовый терминал {n}", { n }),
       keys: [K.ctrl, K.alt, fn(n)],
     })),
   },
   {
-    title: "WINDOWS",
+    title: t("WINDOWS"),
     combos: [
-      { id: "alttab", label: "Alt+Tab", hint: "переключить окно", keys: [K.alt, K.tab] },
-      { id: "altf4", label: "Alt+F4", hint: "закрыть окно", keys: [K.alt, fn(4)] },
-      { id: "win", label: "Win", hint: "меню «Пуск»", keys: [K.win] },
-      { id: "taskmgr", label: "Ctrl+Shift+Esc", hint: "диспетчер задач", keys: [K.ctrl, K.shift, K.esc] },
-      { id: "print", label: "PrtSc", hint: "снимок экрана на сервере", keys: [K.print] },
+      { id: "alttab", label: "Alt+Tab", hint: t("переключить окно"), keys: [K.alt, K.tab] },
+      { id: "altf4", label: "Alt+F4", hint: t("закрыть окно"), keys: [K.alt, fn(4)] },
+      { id: "win", label: "Win", hint: t("меню «Пуск»"), keys: [K.win] },
+      { id: "taskmgr", label: "Ctrl+Shift+Esc", hint: t("диспетчер задач"), keys: [K.ctrl, K.shift, K.esc] },
+      { id: "print", label: "PrtSc", hint: t("снимок экрана на сервере"), keys: [K.print] },
     ],
   },
 ];

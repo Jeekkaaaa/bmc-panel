@@ -147,11 +147,10 @@ func (p *Panel) startTask(kind, step string) (*BackupTask, error) {
 	p.bkMu.Lock()
 	defer p.bkMu.Unlock()
 	if t := p.bkTask; t != nil && t.Finished == nil {
-		what := "копия"
 		if t.Kind == "restore" {
-			what = "восстановление"
+			return nil, ErrConflict{Msg: "уже идёт восстановление настроек BMC, дождитесь конца"}
 		}
-		return nil, ErrConflict{Msg: "уже идёт " + what + " настроек BMC, дождитесь конца"}
+		return nil, ErrConflict{Msg: "уже идёт копия настроек BMC, дождитесь конца"}
 	}
 	p.bkTask = &BackupTask{Kind: kind, Step: step, Started: time.Now().UTC()}
 	return p.bkTask, nil
@@ -258,7 +257,7 @@ func (p *Panel) DeleteConfigBackup(user string, id int64) error {
 // питания, требует ввести имя сервера.
 func CheckRestoreConfirm(confirm, serverName string) error {
 	if !strings.EqualFold(strings.TrimSpace(confirm), serverName) {
-		return ErrInput{Msg: "для восстановления введите имя сервера " + serverName}
+		return ErrInput{Msg: fmt.Sprintf("для восстановления введите имя сервера %s", serverName)}
 	}
 	return nil
 }

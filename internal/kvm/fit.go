@@ -126,6 +126,18 @@ func windowInfo(env []string, name string) (w, h int, title string, ok bool) {
 	return w, h, title, w > 0 && h > 0
 }
 
+// topWindows — окна клиента с заголовком (JViewer, а у заглушки xclock): их просим закрыться.
+func topWindows(env []string) []uint32 {
+	out, _ := run(env, "xdotool", "search", "--name", `^(JViewer|xclock)`)
+	var ids []uint32
+	for _, f := range strings.Fields(out) {
+		if n, err := strconv.ParseUint(f, 10, 32); err == nil {
+			ids = append(ids, uint32(n))
+		}
+	}
+	return ids
+}
+
 func run(env []string, name string, args ...string) (string, error) {
 	c := exec.Command(name, args...)
 	c.Env = env

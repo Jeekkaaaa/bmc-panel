@@ -16,7 +16,7 @@ const kvmIdle = 5 * time.Minute
 
 func (p *Panel) KVMStatus() kvm.Status {
 	if p.opt.KVM == nil {
-		return kvm.Status{Error: "экран KVM в этой панели выключен"}
+		return kvm.Status{Disabled: true}
 	}
 	st := p.opt.KVM.Status()
 	p.kvmMu.Lock()

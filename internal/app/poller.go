@@ -66,6 +66,7 @@ func (p *Panel) poll(ctx context.Context) {
 	p.chassis, p.raw, p.lastOK, p.lastErr, p.lostAt = ch, sensors, now, "", time.Time{}
 	needInv := len(p.inventory.CPUs) == 0 && time.Since(p.invTried) > 10*time.Minute
 	p.mu.Unlock()
+	p.noteFans(sensors, now)
 	values := map[string]*float64{}
 	for _, s := range sensors {
 		values[s.Name] = s.Value

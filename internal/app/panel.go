@@ -46,7 +46,8 @@ type Panel struct {
 	inventory bmc.Inventory
 	invAt     time.Time // когда состав прочитан (хранится в базе панели)
 	invTried  time.Time
-	offset    time.Duration // сдвиг часов BMC от UTC
+	offset    time.Duration        // сдвиг часов BMC от UTC
+	fanSpun   map[string]time.Time // когда вентилятор последний раз крутился; нулевое — ни разу (fans.go)
 
 	services cached[[]bmc.Service]
 	ntp      cached[bmc.NTP]

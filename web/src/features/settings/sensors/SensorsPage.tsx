@@ -13,7 +13,7 @@ export function SensorsPage() {
 
   return (
     <Panel
-      title="Датчики и пороги"
+      title="Все датчики"
       actions={
         <label style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
           <input type="checkbox" checked={showHidden} onChange={(e) => setShowHidden(e.target.checked)} />

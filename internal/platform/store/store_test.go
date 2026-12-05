@@ -43,3 +43,23 @@ func TestStore(t *testing.T) {
 		t.Fatal("сессия не удалена")
 	}
 }
+
+func TestLastPositive(t *testing.T) {
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	zero, spin := 0.0, 1148.0
+	t1 := time.Unix(1_800_000_000, 0)
+	_ = s.AddReadings(t1, map[string]*float64{"Fan3": &spin, "Fan4": &zero, "Fan5": nil})
+	_ = s.AddReadings(t1.Add(time.Minute), map[string]*float64{"Fan3": &zero, "Fan4": &zero})
+	if got, err := s.LastPositive("Fan3"); err != nil || !got.Equal(t1) {
+		t.Fatalf("Fan3: %v %v", got, err)
+	}
+	for _, name := range []string{"Fan4", "Fan5", "нет такого"} {
+		if got, err := s.LastPositive(name); err != nil || !got.IsZero() {
+			t.Fatalf("%s: %v %v", name, got, err)
+		}
+	}
+}

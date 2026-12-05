@@ -8,7 +8,8 @@ import { useApiData } from "@/platform/polling/useApiData";
 import styles from "./Media.module.css";
 
 /** Образы ISO в папке панели: их BMC подключает с общей папки, или JViewer — через окно Virtual Media. */
-export function MediaPanel() {
+/** shareOn — в BMC настроена папка панели, и выше есть блок «Приводы». */
+export function MediaPanel({ shareOn }: { shareOn: boolean }) {
   const { data, error, loading, reload } = useApiData<MediaView>("/api/media");
   const input = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState<number | null>(null);
@@ -60,8 +61,9 @@ export function MediaPanel() {
       }
       footer={
         <span className="muted" style={{ fontSize: 12, lineHeight: 1.5 }}>
-          Файлы лежат на машине панели в <span className="mono">{data?.dir ?? "…"}</span>. Когда в BMC настроена папка панели,
-          он видит их сам — подключайте в «Приводах» выше. Сервер видит образ как USB-привод; загрузиться с него — CD/DVD в «Загрузке».
+          Файлы лежат на машине панели в <span className="mono">{data?.dir ?? "…"}</span>. {shareOn
+            ? "BMC видит их сам: подключайте в «Приводах» выше."
+            : "Чтобы BMC их видел, включите папку панели в блоке «Общая папка с образами» выше."} Сервер видит образ как USB-привод; загрузиться с него — CD/DVD в «Загрузке».
         </span>
       }
     >

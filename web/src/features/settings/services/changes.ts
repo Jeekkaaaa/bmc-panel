@@ -13,6 +13,6 @@ export function dangerousChanges(server: BmcService[], draft: BmcService[]): Bmc
 }
 
 export function ports(s: Pick<BmcService, "nsPort" | "secPort">): string {
-  const parts = [s.nsPort ? String(s.nsPort) : "", s.secPort ? `${s.secPort} (защищён)` : ""].filter(Boolean);
+  const parts = [s.nsPort > 0 ? String(s.nsPort) : "", s.secPort > 0 ? `${s.secPort} (защищён)` : ""].filter(Boolean);
   return parts.join(" · ") || "—";
 }

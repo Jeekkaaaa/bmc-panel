@@ -49,6 +49,7 @@ type Status struct {
 	Retrying bool `json:"retrying,omitempty"` // клиент перезапускается: экран выключен ненадолго
 	Watching bool `json:"watching,omitempty"` // панель ждёт кадров и перезапустит клиент, если их не будет
 	GaveUp   bool `json:"gaveUp,omitempty"`   // все попытки кончились, кадров нет
+	Disabled bool `json:"disabled,omitempty"` // экран выключен в настройках панели (KVM=0)
 }
 
 // noFramesAfter — сколько ждать первых кадров, прежде чем сказать, что BMC их не присылает.

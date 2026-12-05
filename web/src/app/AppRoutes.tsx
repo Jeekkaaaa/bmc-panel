@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
+import { NotFoundPage } from "./NotFoundPage";
 import { AuditPage } from "@/features/audit";
 import { BmcPage } from "@/features/bmc-maintenance";
 import { BmcLogPage } from "@/features/bmc-log";
@@ -46,7 +47,7 @@ export function AppRoutes() {
         <Route path="kvm" element={<KvmTab />} />
       </Route>
       <Route path="bmc" element={<BmcPage />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

@@ -66,7 +66,7 @@ export function SensorRow({ sensor, onChanged }: { sensor: Sensor; onChanged: ()
         </label>
       </td>
       <td className={styles.actions}>
-        <Button small variant="primary" disabled={!dirty || busy} onClick={() => void save()}>Сохранить</Button>
+        {dirty && <Button small variant="primary" disabled={busy} onClick={() => void save()}>Сохранить</Button>}
         {dirty && <Button small disabled={busy} onClick={() => { reset(); setError(null); }}>Отменить</Button>}
         {dirty && <span className={styles.dirty}>не сохранено</span>}
         {error && <span role="alert" className={styles.error}>{error}</span>}

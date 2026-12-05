@@ -7,8 +7,8 @@ export function RangeBar({ sensor }: { sensor: Sensor }) {
   const v = sensor.value;
   const lows = [t.lnr, t.lc, t.lnc].filter((x): x is number => x !== null);
   const highs = [t.unc, t.uc, t.unr].filter((x): x is number => x !== null);
+  if (lows.length === 0 && highs.length === 0) return <span className="muted">порогов нет</span>;
   const all = [...lows, ...highs, ...(v === null ? [] : [v])];
-  if (all.length === 0) return <span className="muted">—</span>;
   let lo = Math.min(...all);
   let hi = Math.max(...all);
   if (lows.length === 0) lo = Math.min(0, lo);

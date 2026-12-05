@@ -83,7 +83,7 @@ export function UpdatePage() {
           </div>
           <Table kv>
             <tbody>
-              <tr><th>Стоит</th><td className="mono">{u.current}</td></tr>
+              <tr><th>Установлена</th><td className="mono">{u.current}</td></tr>
               <tr><th>Последний выпуск</th><td className="mono">{u.latest ? u.latest.version : "—"}{u.latest?.published ? <span className="muted"> · {formatDateTime(u.latest.published)}</span> : null}</td></tr>
               <tr><th>Проверено</th><td className="mono">{u.checked ? formatDateTime(u.checked) : "ещё нет"}</td></tr>
             </tbody>

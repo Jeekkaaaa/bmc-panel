@@ -1,5 +1,5 @@
 // Package store — хранилище панели на SQLite: журнал действий, история датчиков,
-// скрытые датчики, сессии входа, копии журнала BMC перед очисткой, копии настроек BMC.
+// скрытые датчики, исходные пороги датчиков, сессии входа, копии журнала BMC перед очисткой, копии настроек BMC.
 package store
 
 import (
@@ -56,6 +56,11 @@ CREATE TABLE IF NOT EXISTS bmc_backups (
   fingerprint TEXT NOT NULL,
   size INTEGER NOT NULL,
   data BLOB NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sensor_baseline (
+  sensor TEXT PRIMARY KEY,
+  thresholds TEXT NOT NULL,
+  ts INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS kv (
   k TEXT PRIMARY KEY,

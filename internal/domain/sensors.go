@@ -2,6 +2,7 @@ package domain
 
 import (
 	"strings"
+	"time"
 
 	"bmc-panel/internal/bmc"
 )
@@ -28,6 +29,14 @@ type Sensor struct {
 	Hidden     bool           `json:"hidden"`
 	Note       string         `json:"note"`
 	Thresholds bmc.Thresholds `json:"thresholds"`
+	Original   *Original      `json:"original,omitempty"` // исходные пороги; nil — панель их ещё не запомнила
+}
+
+// Original — пороги датчика, какими панель увидела их в первый раз, до правок через панель.
+// Заводские значения IPMI не отдаёт, поэтому точка отсчёта — первый опрос.
+type Original struct {
+	Thresholds bmc.Thresholds `json:"thresholds"`
+	Since      time.Time      `json:"since"`
 }
 
 var units = map[string]struct {

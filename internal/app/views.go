@@ -52,7 +52,7 @@ func (p *Panel) Sensors() []domain.Sensor {
 	p.mu.RLock()
 	raw := p.raw
 	p.mu.RUnlock()
-	return domain.Classify(raw, p.hidden(), p.atx(), p.spun())
+	return p.withOriginals(domain.Classify(raw, p.hidden(), p.atx(), p.spun()))
 }
 
 type Series struct {

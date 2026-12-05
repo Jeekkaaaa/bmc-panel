@@ -129,6 +129,8 @@ export interface Sensor {
   hidden: boolean;
   note: string;
   thresholds: Thresholds;
+  /** Пороги, какими панель увидела их в первый раз, до правок через панель. Нет — ещё не запомнила. */
+  original?: { thresholds: Thresholds; since: string };
 }
 
 export type HistoryPeriod = "1h" | "6h" | "24h" | "7d";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fromText, toText } from "./thresholdsForm";
+import { changedKeys, fromText, sameThreshold, toText } from "./thresholdsForm";
 
 const t = { lnr: null, lc: null, lnc: null, unc: 103, uc: 110, unr: 115 };
 
@@ -17,3 +17,16 @@ describe("пороги в форме", () => {
     expect(fromText({ ...toText(t), unr: "abc" }).ok).toBe(false);
   });
 });
+
+describe("изменённые пороги", () => {
+  it("находит изменённые и не замечает округление BMC", () => {
+    const now = { ...t, unc: 98, uc: 110.04 };
+    expect(changedKeys(now, t)).toEqual(["unc"]);
+  });
+  it("заданный и пустой порог — разные", () => {
+    expect(sameThreshold(null, 5)).toBe(false);
+    expect(sameThreshold(null, null)).toBe(true);
+    expect(changedKeys({ ...t, unr: null }, t)).toEqual(["unr"]);
+  });
+});
+

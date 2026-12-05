@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Sensor } from "@/shared/api/types";
 import { DataState, Panel, Table } from "@/shared/ui";
+import { formatDateTime } from "@/shared/format/dates";
 import { useApiData } from "@/platform/polling/useApiData";
 import { SensorRow } from "./SensorRow";
 import { THRESHOLD_KEYS } from "./thresholdsForm";
@@ -11,6 +12,7 @@ export function SensorsPage() {
   const [showHidden, setShowHidden] = useState(false);
   const shown = (data ?? []).filter((s) => showHidden || !s.hidden);
   const hiddenCount = (data ?? []).filter((s) => s.hidden).length;
+  const since = (data ?? []).map((s) => s.original?.since).filter((d): d is string => !!d).sort()[0];
 
   return (
     <Panel
@@ -21,7 +23,12 @@ export function SensorsPage() {
           {hiddenCount ? t("показать скрытые ({n})", { n: hiddenCount }) : t("показать скрытые")}
         </label>
       }
-      footer={<span className="muted" style={{ fontSize: 12 }}>{t("Пороги хранятся в BMC. Пустое поле — порог не задан. «Скрыть» убирает датчик из панели, BMC от этого не меняется.")}</span>}
+      footer={
+        <span className="muted" style={{ fontSize: 12 }}>
+          {t("Пороги хранятся в BMC. Пустое поле — порог не задан. «Скрыть» убирает датчик из панели, BMC от этого не меняется.")}
+          {since && " " + t("Под изменённым порогом подписано исходное значение: каким панель увидела порог в первый раз ({date}). Заводские пороги BMC не сообщает.", { date: formatDateTime(since) })}
+        </span>
+      }
     >
       <DataState loading={loading} error={error} hasData={!!data} />
       {data && (

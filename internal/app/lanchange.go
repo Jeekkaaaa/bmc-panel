@@ -62,6 +62,7 @@ func (p *Panel) SetLan(ctx context.Context, user string, l bmc.LanConfig) error 
 		return err
 	}
 	err = p.audit(user, "network.lan", l, func() error {
+		p.lanInfo.drop()
 		if err := p.bmc.SetLan(ctx, l); err != nil && !errors.Is(err, bmc.ErrLanMaybeApplied) {
 			return err
 		}
@@ -182,6 +183,7 @@ func (p *Panel) revertLan(gen int, user, why string) error {
 		}
 	}
 	err := p.audit(user, "network.lan.revert", map[string]any{"why": why, "lan": c.Old}, func() error {
+		p.lanInfo.drop()
 		if err := p.bmc.SetLan(ctx, c.Old); err != nil && !errors.Is(err, bmc.ErrLanMaybeApplied) {
 			return err
 		}

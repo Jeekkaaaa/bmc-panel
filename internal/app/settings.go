@@ -22,7 +22,7 @@ const webTTL = 10 * time.Minute
 func (p *Panel) Network(ctx context.Context, fresh bool) (NetworkView, error) {
 	var v NetworkView
 	var err error
-	if v.Lan, err = p.bmc.Lan(ctx); err != nil {
+	if v.Lan, err = p.lanInfo.get(lanTTL, true, func() (bmc.LanConfig, error) { return p.bmc.Lan(ctx) }); err != nil {
 		return v, err
 	}
 	if v.Clock, err = p.clock(ctx); err != nil {
@@ -34,13 +34,17 @@ func (p *Panel) Network(ctx context.Context, fresh bool) (NetworkView, error) {
 	return v, nil
 }
 
-// Lan — только сетевые настройки порта BMC по IPMI: быстро, без входа в веб BMC (для обзора).
+// Lan — только сеть порта BMC, для обзора. Берётся из памяти: опрос датчиков занимает очередь IPMI
+// почти целиком (ipmitool sensor на RD450x — 8–11 с), и свежий запрос ждал бы своей очереди.
 func (p *Panel) Lan(ctx context.Context) (NetworkView, error) {
 	var v NetworkView
 	var err error
-	v.Lan, err = p.bmc.Lan(ctx)
+	v.Lan, err = p.lanInfo.get(lanTTL, false, func() (bmc.LanConfig, error) { return p.bmc.Lan(ctx) })
 	return v, err
 }
+
+// lanTTL — сколько помнить сеть BMC; после смены сети и поиска BMC память сбрасывается сразу.
+const lanTTL = 10 * time.Minute
 
 func (p *Panel) SetNTP(ctx context.Context, user string, n bmc.NTP) error {
 	defer p.ntp.drop()

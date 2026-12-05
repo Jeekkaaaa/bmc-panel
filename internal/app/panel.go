@@ -51,6 +51,7 @@ type Panel struct {
 
 	services cached[[]bmc.Service]
 	ntp      cached[bmc.NTP]
+	lanInfo  cached[bmc.LanConfig] // сеть порта BMC: меняется редко, а очередь IPMI занята опросом
 	lastOK   time.Time
 	lastErr  string
 

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Banner } from "@/shared/ui";
 import { usePanelState } from "@/platform/state/StateProvider";
 import { DiscoverButton } from "@/features/bmc-maintenance";
@@ -6,12 +6,17 @@ import { Header } from "./Header";
 import { Nav } from "./Nav";
 import styles from "./Shell.module.css";
 
+const NAV_KEY = "bmc-panel.nav.hidden";
+
 export function Shell({ children }: { children: ReactNode }) {
   const { state, error } = usePanelState();
+  // Боковое меню скрывается кнопкой в шапке; выбор запоминается в браузере.
+  const [navOpen, setNavOpen] = useState(() => { try { return localStorage.getItem(NAV_KEY) !== "1"; } catch { return true; } });
+  useEffect(() => { try { localStorage.setItem(NAV_KEY, navOpen ? "0" : "1"); } catch { /* не запоминаем */ } }, [navOpen]);
   const bmcDown = state && !state.bmc.reachable;
   return (
     <div className={styles.shell}>
-      <Header />
+      <Header navOpen={navOpen} onToggleNav={() => setNavOpen((v) => !v)} />
       {bmcDown && (
         <div className={styles.alert}>
           <Banner tone="crit">Нет связи с BMC{state.bmc.error ? `: ${state.bmc.error}` : ""}. Данные на экране могут быть устаревшими.{" "}{!state.bmc.fake && <DiscoverButton />}</Banner>
@@ -21,7 +26,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className={styles.alert}><Banner tone="crit">Нет связи с панелью: {error}</Banner></div>
       )}
       <div className={styles.body}>
-        <Nav />
+        {navOpen && <Nav />}
         <main className={styles.main}>{children}</main>
       </div>
     </div>

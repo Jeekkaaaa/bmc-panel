@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { ROUTES } from "@/shared/config/routes";
 import { STATUS_TEXT } from "@/shared/format/status";
 import { Button, StatusIcon } from "@/shared/ui";
@@ -6,17 +6,21 @@ import { useSession } from "@/platform/session/SessionProvider";
 import { usePanelState } from "@/platform/state/StateProvider";
 import { PowerMenu } from "@/features/power";
 import { UpdateBadge } from "@/features/update";
+import { UserMenu } from "./UserMenu";
 import styles from "./Header.module.css";
 
-export function Header() {
+export function Header({ navOpen, onToggleNav }: { navOpen: boolean; onToggleNav: () => void }) {
   const { state } = usePanelState();
-  const { user, logout, serverName } = useSession();
+  const { serverName } = useSession();
   const navigate = useNavigate();
   const overall = state?.overall ?? "off";
   const powerText = state ? (state.chassis.powerOn ? "вкл" : "выкл") : "…";
 
   return (
     <header className={styles.header}>
+      <button type="button" className={styles.navToggle} aria-label={navOpen ? "Скрыть меню" : "Показать меню"} aria-expanded={navOpen} aria-controls="side-nav" onClick={onToggleNav}>
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" /></svg>
+      </button>
       <span className={styles.name}>{serverName}</span>
       <span className={styles.status}><StatusIcon status={overall} />{state ? STATUS_TEXT[overall] : "Загрузка…"}</span>
       <span className={styles.dim}>Питание: {powerText}</span>
@@ -26,8 +30,7 @@ export function Header() {
       <UpdateBadge />
       <Button variant="head" onClick={() => navigate(ROUTES.console)}>Виртуальная консоль</Button>
       <PowerMenu />
-      <Link to={ROUTES.account} className={styles.user} title="Учётка панели">{user}</Link>
-      <Button variant="head" onClick={() => void logout()}>Выйти</Button>
+      <UserMenu />
     </header>
   );
 }

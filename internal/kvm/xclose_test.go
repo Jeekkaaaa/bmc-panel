@@ -1,10 +1,12 @@
 package kvm
 
 import (
+	"bytes"
 	"fmt"
 	"os"
 	"os/exec"
 	"strconv"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -25,13 +27,15 @@ func TestCloseWindows(t *testing.T) {
 	if err := x.Start(); err != nil {
 		t.Fatal(err)
 	}
-	defer func() { _ = x.Process.Kill(); _ = x.Wait() }()
-	if err := waitFor(5*time.Second, func() bool { _, err := os.Stat(sock); return err == nil }); err != nil {
+	defer func() { _ = x.Process.Signal(syscall.SIGTERM); _ = x.Wait() }() // SIGTERM: Xvfb убирает свой сокет
+	if err := waitFor(5*time.Second, func() bool { return xready(display) }); err != nil {
 		t.Fatal("Xvfb не поднялся")
 	}
 	env := []string{"DISPLAY=:" + strconv.Itoa(display)}
 	clock := exec.Command("xclock")
 	clock.Env = env
+	var clockErr bytes.Buffer
+	clock.Stderr = &clockErr
 	if err := clock.Start(); err != nil {
 		t.Fatal(err)
 	}
@@ -41,7 +45,7 @@ func TestCloseWindows(t *testing.T) {
 	_ = waitFor(5*time.Second, func() bool { wins = topWindows(env); return len(wins) > 0 })
 	if err := closeWindows(display, wins); err != nil {
 		_ = clock.Process.Kill()
-		t.Fatal(err)
+		t.Fatalf("%v; xclock: %s", err, clockErr.String())
 	}
 	select {
 	case <-done:

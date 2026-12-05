@@ -156,7 +156,7 @@ func (s *Stack) start(ctx context.Context, l *Launch, fetch Fetch) error {
 	if err := s.spawn("xvfb.log", nil, "Xvfb", disp, "-screen", "0", geom, "-nolisten", "tcp", "-nolisten", "unix", "-listen", "unix"); err != nil {
 		return fmt.Errorf("Xvfb: %w", err)
 	}
-	if err := waitFor(5*time.Second, func() bool { _, err := os.Stat(sock); return err == nil }); err != nil {
+	if err := waitFor(5*time.Second, func() bool { return xready(s.cfg.Display) }); err != nil {
 		return fmt.Errorf("виртуальный экран не поднялся")
 	}
 	env := []string{"DISPLAY=" + disp}
@@ -183,6 +183,7 @@ func (s *Stack) start(ctx context.Context, l *Launch, fetch Fetch) error {
 	}
 	if l != nil {
 		go s.fitLoop(gen, disp, `^JViewer \[`)
+		go s.capsLoop(gen)
 	}
 	return nil
 }

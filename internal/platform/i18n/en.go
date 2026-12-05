@@ -295,6 +295,8 @@ var en = map[string]string{
 	"HISTORY_DAYS: целое больше 0":       "HISTORY_DAYS: an integer greater than 0",
 	"KVM_DISPLAY: номер экрана больше 0": "KVM_DISPLAY: a screen number greater than 0",
 	"нет программы ifconfig (пакет net-tools): без неё клиент KVM не получает видео": "ifconfig is missing (the net-tools package): without it the KVM client gets no video",
+	"в X-сервере нет XKEYBOARD":                               "the X server has no XKEYBOARD",
+	"X-сервер не принял XKB 1.0":                              "the X server did not accept XKB 1.0",
 	"KVM_VNC_PORT: порт от 1024":                              "KVM_VNC_PORT: a port from 1024",
 	"BASE_PATH должен начинаться с /":                         "BASE_PATH must start with /",
 	"BMC_USER и BMC_PASSWORD задаются вместе":                 "BMC_USER and BMC_PASSWORD must be set together",

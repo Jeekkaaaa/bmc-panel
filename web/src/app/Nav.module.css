@@ -13,6 +13,5 @@
 .label { flex: 1; min-width: 0; }
 .dotWarn, .dotCrit { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); flex-shrink: 0; }
 .dotCrit { background: var(--crit); }
-.new { font-size: 11px; color: var(--accent-text); }
 @media (prefers-reduced-motion: reduce) { .chev, .chevOpen { transition: none; } }
 @media (max-width: 800px) { .nav { flex-basis: 100%; border-right: 0; border-bottom: 1px solid var(--border); } }

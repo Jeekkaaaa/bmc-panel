@@ -4,5 +4,5 @@
 .dim { opacity: 0.8; }
 .fake { font-size: 11px; color: var(--muted); border: 1px solid var(--head-border); border-radius: var(--radius); padding: 1px 6px; }
 .spacer { flex: 1; }
-.user { color: var(--head-text); text-decoration: none; border: 1px solid var(--head-border); border-radius: var(--radius); padding: 5px 10px; font-size: 13px; }
-.user:hover { background: var(--bg); }
+.navToggle { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-left: -6px; background: none; border: 1px solid transparent; border-radius: var(--radius); color: var(--head-text); cursor: pointer; }
+.navToggle:hover { border-color: var(--head-border); background: var(--bg); }

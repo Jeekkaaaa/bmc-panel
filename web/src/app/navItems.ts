@@ -3,11 +3,11 @@ import { ROUTES } from "@/shared/config/routes";
 /** Ключи подсистем из /api/state: если какая-то не в норме, у пункта меню метка. */
 export type HealthKey = "cpu" | "memory" | "cooling" | "temps" | "voltages" | "psu" | "chassis" | "disks";
 
-export interface NavItem { to: string; label: string; end?: boolean; health?: HealthKey[]; update?: boolean }
-export type NavIcon = "server" | "console" | "logs" | "bmc" | "panel";
+export interface NavItem { to: string; label: string; end?: boolean; health?: HealthKey[] }
+export type NavIcon = "server" | "console" | "logs" | "bmc";
 export interface NavGroup { key: string; title: string; icon: NavIcon; items: NavItem[] }
 
-/** Меню по тому, к чему относится раздел: сам сервер, консоль, журналы, BMC, панель. */
+/** Меню по тому, к чему относится раздел: сам сервер, консоль, журналы, BMC. Учётка и настройки самой панели — в меню имени в шапке. */
 export const NAV: NavGroup[] = [
   {
     key: "server", title: "Сервер", icon: "server",
@@ -44,14 +44,6 @@ export const NAV: NavGroup[] = [
       { to: ROUTES.settingsSensors, label: "Датчики и пороги" },
       { to: ROUTES.bmcBackups, label: "Копии настроек" },
       { to: ROUTES.bmc, label: "Маяк и перезапуск" },
-    ],
-  },
-  {
-    key: "panel", title: "Панель", icon: "panel",
-    items: [
-      { to: ROUTES.account, label: "Учётка" },
-      { to: ROUTES.settingsServer, label: "Название и правила" },
-      { to: ROUTES.update, label: "Обновление", update: true },
     ],
   },
 ];

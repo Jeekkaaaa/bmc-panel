@@ -1,4 +1,12 @@
-.shell { min-height: 100vh; display: flex; flex-direction: column; }
+/* Шапка и меню стоят на месте, прокручивается только рабочая область. */
+.shell { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 .alert { padding: 8px 18px 0; }
-.body { flex: 1; display: flex; flex-wrap: wrap; min-height: 0; }
-.main { flex: 1 1 760px; min-width: 0; padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+.body { flex: 1; display: flex; min-height: 0; }
+.body > nav { overflow-y: auto; }
+.main { flex: 1 1 760px; min-width: 0; padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+/* На узком экране меню встаёт над страницей, и прокручивается страница целиком. */
+@media (max-width: 800px) {
+  .shell { height: auto; min-height: 100vh; overflow: visible; }
+  .body { flex-wrap: wrap; }
+  .body > nav, .main { overflow: visible; }
+}

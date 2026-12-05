@@ -33,7 +33,7 @@
 
 ## Установка
 
-Как поставить панель, чтобы дойти до мастера, — [deploy/install/README.md](../deploy/install/README.md).
+Как поставить панель, чтобы дойти до мастера, — [deploy/install/README.ru.md](../deploy/install/README.ru.md).
 
 ## Где в коде
 

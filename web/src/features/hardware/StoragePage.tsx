@@ -14,7 +14,7 @@ export function StoragePage() {
   const { data, error, loading, reload } = useApiData<Inventory>("/api/inventory");
   return (
     <>
-      <PageHeader path="Система / Хранилище" title="Хранилище" actions={<InventoryRefresh readAt={data?.readAt} onDone={reload} />} />
+      <PageHeader path="Сервер / Хранилище" title="Хранилище" actions={<InventoryRefresh readAt={data?.readAt} onDone={reload} />} />
       <DataState loading={loading} error={error} hasData={!!data} />
       {data && (
         <>

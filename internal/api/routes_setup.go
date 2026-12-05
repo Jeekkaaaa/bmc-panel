@@ -4,7 +4,6 @@ import (
 	"crypto/rand"
 	"encoding/base32"
 	"net/http"
-	"net/url"
 	"strings"
 	"time"
 )
@@ -33,7 +32,7 @@ func (s *Server) routesSetup(m *http.ServeMux) {
 			return
 		}
 		user := strings.TrimSpace(in.User)
-		if err := s.startSession(w, user); err != nil {
+		if err := s.startSession(w, r, user); err != nil {
 			writeError(w, http.StatusInternalServerError, "учётка создана, но войти не удалось: войдите сами")
 			return
 		}
@@ -45,7 +44,7 @@ func (s *Server) routesSetup(m *http.ServeMux) {
 			s.panel.SetPendingTOTP(secret)
 			enc := base32.StdEncoding.WithPadding(base32.NoPadding).EncodeToString(secret)
 			out["totpSecret"] = enc
-			out["otpauth"] = "otpauth://totp/" + url.PathEscape("bmc-panel:"+user) + "?secret=" + enc + "&issuer=bmc-panel"
+			out["otpauth"] = otpauth(user, enc)
 		}
 		writeJSON(w, http.StatusOK, out)
 	})

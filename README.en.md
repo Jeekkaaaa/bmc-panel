@@ -48,6 +48,7 @@ Details, updating and removal: [deploy/install/README.en.md](deploy/install/READ
 - **Hardware.** CPUs and a memory slot map, cooling, voltages and power with threshold scales, drive bays and PCIe.
 - **Logs.** BMC events with filters, explanations for known entries and CSV export; clearing the log saves a copy first. BMC login history. Panel action log.
 - **Settings.** Boot device, power restore policy, sensor thresholds and hiding false ones, BMC network and time, services, users, BMC configuration backups.
+- **Panel account.** Change the password and login name, turn on one-time codes with a QR code for the authenticator app, see sessions with address and browser and end the ones you don't need.
 - **Console.** Serial-over-LAN text console in the browser. Remote screen (KVM): the panel runs the BMC's own Java client on a virtual display and shows it in the browser via noVNC, with Ctrl+Alt+Del and full screen.
 - **Disk images.** Upload ISO images to the panel and attach them to the server as a virtual drive.
 - **BMC discovery** in your subnets by IPMI ping, verified by MAC and serial number: on first start, after 3 minutes without contact, and on demand.
@@ -98,7 +99,7 @@ Everything comes from the environment; on a server, from the service environment
 | `PANEL_USER` | login name, default `admin` |
 | `PANEL_PASSWORD_HASH` | bcrypt hash of the login password (empty together with `PANEL_PASSWORD` means the wizard creates the account): `echo 'password' \| bmc-panel hash-password` |
 | `PANEL_PASSWORD` | plain password, development only |
-| `PANEL_TOTP_SECRET` | one-time code secret: `bmc-panel totp-secret`, add it to an authenticator app |
+| `PANEL_TOTP_SECRET` | one-time code secret: `bmc-panel totp-secret`, add it to an authenticator app. Codes can also be turned on in the panel, on the account page; lost the phone — run `bmc-panel totp-off` on the panel machine |
 | `LISTEN` | listen address, default `127.0.0.1:8090` |
 | `BASE_PATH` | prefix behind a reverse proxy, e.g. `/bmc`; empty means root |
 | `DATA_DIR` | where `panel.db` lives, default `./data` |

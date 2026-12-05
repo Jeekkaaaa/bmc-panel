@@ -123,6 +123,15 @@ func (s *Server) setCookie(w http.ResponseWriter, value string, maxAge int) {
 		HttpOnly: true, Secure: s.auth.Secure, SameSite: http.SameSiteStrictMode})
 }
 
+// currentHash — хеш токена сеанса, из которого пришёл запрос.
+func currentHash(r *http.Request) string {
+	c, err := r.Cookie(cookieName)
+	if err != nil || c.Value == "" {
+		return ""
+	}
+	return hashToken(c.Value)
+}
+
 // sessionUser — кто вошёл, или "".
 func (s *Server) sessionUser(r *http.Request) string {
 	c, err := r.Cookie(cookieName)
@@ -177,7 +186,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, "неверный пароль или код")
 		return
 	}
-	if err := s.startSession(w, user); err != nil {
+	if err := s.startSession(w, r, user); err != nil {
 		writeError(w, http.StatusInternalServerError, "не удалось создать сессию")
 		return
 	}
@@ -193,9 +202,13 @@ func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func (s *Server) startSession(w http.ResponseWriter, user string) error {
+func (s *Server) startSession(w http.ResponseWriter, r *http.Request, user string) error {
 	tok := newToken()
-	if err := s.store.AddSession(hashToken(tok), user, time.Now().Add(sessionTTL)); err != nil {
+	agent := r.UserAgent()
+	if len(agent) > 300 {
+		agent = agent[:300]
+	}
+	if err := s.store.AddSession(hashToken(tok), user, time.Now().Add(sessionTTL), clientIP(r), agent); err != nil {
 		return err
 	}
 	s.setCookie(w, tok, int(sessionTTL.Seconds()))

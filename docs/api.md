@@ -12,7 +12,22 @@ HTTP + JSON, всё под `/api`. Вход — cookie `bmcpanel_session` (HttpO
 | POST | `/api/login` | `{"password": "…", "code": "123456", "user": "admin"}` | 204, ставит cookie. `user` необязателен. 409 — учётки ещё нет. 429 после 5 ошибок за 10 минут |
 | POST | `/api/logout` | — | 204 |
 
-`totp` — нужен ли одноразовый код (задан `PANEL_TOTP_SECRET` или включён мастером). `setup: true` — учётки панели нет, открыть мастер.
+`totp` — нужен ли одноразовый код (задан `PANEL_TOTP_SECRET` или включён в мастере либо на странице «Учётка»). `setup: true` — учётки панели нет, открыть мастер.
+
+## Учётка панели
+
+| Метод | Адрес | Тело | Ответ |
+|---|---|---|---|
+| GET | `/api/account` | — | `{"user", "env", "totp", "totpEnv", "minLen", "sessions": [{"id", "current", "created", "ip", "agent"}]}` |
+| PUT | `/api/account/password` | `{"current", "password"}` | 204, остальные сеансы завершены; 400 — текущий пароль не подошёл; 409 — учётка из окружения |
+| PUT | `/api/account/user` | `{"name"}` | 204; 409 — учётка из окружения |
+| POST | `/api/account/totp` | `{"password"}` | `{"secret", "otpauth", "qr"}` (`qr` — PNG в data:); коды ещё не включены |
+| POST | `/api/account/totp/confirm` | `{"code"}` | 204 — коды включены; 400 — код не подошёл |
+| DELETE | `/api/account/totp` | `{"password", "code"}` | 204 — коды выключены |
+| DELETE | `/api/account/sessions/{id}` | `{}` | 204; свой сеанс так не завершить (400) |
+| DELETE | `/api/account/sessions` | `{}` | 204 — завершены все, кроме своего |
+
+`env` — пароль задан в окружении (`PANEL_PASSWORD`, `PANEL_PASSWORD_HASH`), `totpEnv` — коды заданы `PANEL_TOTP_SECRET`: такие панель не меняет. Проверки пароля считаются вместе с неудачными входами (429 после 5 ошибок за 10 минут). Сеанс хранит время входа, адрес и User-Agent; `id` — начало хеша токена. Потерян телефон с кодами — на машине панели `bmc-panel totp-off` (папка данных из `DATA_DIR`, иначе `/var/lib/bmc-panel`).
 
 ## Первичная настройка
 

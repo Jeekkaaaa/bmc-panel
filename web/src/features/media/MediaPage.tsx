@@ -13,7 +13,7 @@ export function MediaPage() {
   return (
     <>
       <PageHeader
-        path="Обслуживание / Образы и приводы"
+        path="Консоль и образы / Образы и приводы"
         title="Образы и приводы"
         actions={<RefreshButton run={async () => remote.reload()} label="Обновить" />}
       />

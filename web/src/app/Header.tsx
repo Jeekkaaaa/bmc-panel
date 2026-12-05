@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ROUTES } from "@/shared/config/routes";
 import { STATUS_TEXT } from "@/shared/format/status";
 import { Button, StatusIcon } from "@/shared/ui";
@@ -26,7 +26,7 @@ export function Header() {
       <UpdateBadge />
       <Button variant="head" onClick={() => navigate(ROUTES.console)}>Виртуальная консоль</Button>
       <PowerMenu />
-      <span className={styles.dim}>{user}</span>
+      <Link to={ROUTES.account} className={styles.user} title="Учётка панели">{user}</Link>
       <Button variant="head" onClick={() => void logout()}>Выйти</Button>
     </header>
   );

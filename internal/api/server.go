@@ -61,6 +61,7 @@ func (s *Server) Handler() http.Handler {
 	s.routesBackups(m)
 	s.routesRemoteMedia(m)
 	s.routesSetup(m)
+	s.routesAccount(m)
 	s.routesUpdate(m)
 	m.HandleFunc("GET /api/sol", s.handleSOL)
 	m.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) {

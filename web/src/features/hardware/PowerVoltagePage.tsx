@@ -24,7 +24,7 @@ export function PowerVoltagePage({ actions, policy }: Props) {
 
   return (
     <>
-      <PageHeader path="Система / Питание и напряжения" title="Питание и напряжения" />
+      <PageHeader path="Сервер / Питание" title="Питание" />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: 14, alignItems: "start" }}>
         <Panel title="Состояние питания">
           <Table kv>

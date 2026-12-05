@@ -58,7 +58,7 @@ export function BackupsPage() {
   const task = list.data?.task;
   return (
     <>
-      <PageHeader path="Обслуживание / Копии настроек BMC" title="Копии настроек BMC" />
+      <PageHeader path="BMC / Копии настроек" title="Копии настроек" />
       <Panel
         title="Копии в панели"
         actions={

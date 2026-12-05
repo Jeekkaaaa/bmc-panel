@@ -23,7 +23,7 @@ export function PowerActions() {
           </div>
         ))}
         <div className={styles.row}>
-          <div><div>{t("Маяк")}</div><div className={styles.hint}>{t("мигает 60 секунд")}</div></div>
+          <div><div>{t("Маяк")}</div><div className={styles.hint}>{t("индикатор на корпусе мигает 60 секунд, чтобы найти сервер в стойке")}</div></div>
           <Button small onClick={() => void c.identify(60)}>{t("Помигать")}</Button>
         </div>
       </div>

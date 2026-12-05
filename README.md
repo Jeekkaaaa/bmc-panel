@@ -44,7 +44,7 @@ Details, updating and removal: [deploy/install/README.md](deploy/install/README.
 ## Features
 
 - **Dashboard.** Subsystem health, server details, temperature, fan and power charts (history is kept by the panel), latest events.
-- **Power.** Power on, graceful shutdown, identify LED. Emergency actions are grouped separately: reset, power cycle, power off. Every action needs confirmation; power off requires typing the server name. Everything goes to the action log.
+- **Power.** Power on, graceful shutdown, identify LED. Emergency actions are grouped separately: hard reset, power cycle, hard power off. Every action needs confirmation; emergency ones require typing the server name. Everything goes to the action log.
 - **Hardware.** CPUs and a memory slot map, cooling, voltages and power with threshold scales, drive bays and PCIe.
 - **Logs.** BMC events with filters, explanations for known entries and CSV export; clearing the log saves a copy first. BMC login history. Panel action log.
 - **Settings.** Boot device, power restore policy, sensor thresholds and hiding false ones, BMC network and time, services, users, BMC configuration backups.

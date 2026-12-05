@@ -4,12 +4,28 @@ import { apiUrl } from "@/shared/config/base";
 import { comboEvents, type Key } from "./keys";
 import { t } from "./i18n";
 import { KEY_DELAY_MS } from "./text";
+import { makeLayoutFix } from "./layout";
 
 export type VncPhase = "idle" | "connecting" | "open";
 
 function vncUrl(): string {
   const loc = window.location;
   return `${loc.protocol === "https:" ? "wss" : "ws"}://${loc.host}${apiUrl("/api/kvm/vnc")}`;
+}
+
+type KeyEventFn = (keysym: number, code: string | null, down: boolean, ...rest: unknown[]) => void;
+
+/**
+ * Встраивает правку раскладки (layout.ts) между клавиатурой noVNC и отправкой на сервер.
+ * У RFB для этого нет открытого API, поэтому подменяем обработчик его внутренней клавиатуры
+ * (`_keyboard.onkeyevent`, noVNC 1.x). Если устройство noVNC поменяется, ввод просто идёт без правки.
+ */
+function fixLayout(r: RFB) {
+  const kb = (r as unknown as { _keyboard?: { onkeyevent?: KeyEventFn } })._keyboard;
+  const orig = kb?.onkeyevent;
+  if (!kb || typeof orig !== "function") return;
+  const fix = makeLayoutFix();
+  kb.onkeyevent = (keysym, code, down, ...rest) => orig(fix(keysym, code, down), code, down, ...rest);
 }
 
 /** Подключение noVNC к экрану панели. Экран рисуется в host. */
@@ -32,6 +48,7 @@ export function useVnc(host: RefObject<HTMLDivElement | null>) {
     r.scaleViewport = true;
     r.resizeSession = false;
     r.background = "#000";
+    fixLayout(r);
     r.addEventListener("connect", () => { setPhase("open"); r.focus(); });
     r.addEventListener("disconnect", (e) => {
       rfb.current = null;

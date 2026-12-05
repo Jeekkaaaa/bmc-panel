@@ -162,13 +162,23 @@ func (c *Client) call(ctx context.Context, method string, params url.Values) ([]
 	return nil, errSession
 }
 
-// Close завершает веб-сессию, чтобы не занимать слот BMC.
+// Close завершает веб-сессию, чтобы не занимать слот BMC. Ждёт не дольше ctx: запрос к вебу
+// BMC держит блокировку до 30 секунд и больше, и остановка панели ждала его целиком, пока
+// systemd не добивал её. Не успели — сессия BMC истечёт сама.
 func (c *Client) Close(ctx context.Context) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if c.cookie != "" {
-		_, _ = c.post(ctx, c.host, "/rpc/WEBSES/logout.asp", "", c.cookie, c.csrf)
-		c.cookie = ""
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		if c.cookie != "" && ctx.Err() == nil {
+			_, _ = c.post(ctx, c.host, "/rpc/WEBSES/logout.asp", "", c.cookie, c.csrf)
+			c.cookie = ""
+		}
+	}()
+	select {
+	case <-done:
+	case <-ctx.Done():
 	}
 }
 

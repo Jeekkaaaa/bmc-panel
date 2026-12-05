@@ -38,7 +38,7 @@ curl -fsSL https://raw.githubusercontent.com/Jeekkaaaa/bmc-panel/main/deploy/ins
 
 or from an extracted release: `BMC_PANEL_TARBALL=bmc-panel-linux-amd64.tar.gz bash bmc-panel/install.sh`.
 
-The installer installs `ipmitool` and, for the KVM screen, Java, Xvfb, x11vnc and xdotool (`BMC_PANEL_KVM=0` skips the screen;
+The installer installs `ipmitool` and, for the KVM screen, Java, Xvfb, x11vnc, xdotool and net-tools (`BMC_PANEL_KVM=0` skips the screen;
 on RHEL-like systems EPEL is enabled for them, and on Fedora without Java 21 a newer Java is used; the KVM screen was tested with Java 21).
 It puts the panel in `/opt/bmc-panel`, data in `/var/lib/bmc-panel`, settings in `/etc/bmc-panel.env`,
 enables the `bmc-panel` service and opens the port in firewalld or ufw if they are active. Subnets to search for the BMC

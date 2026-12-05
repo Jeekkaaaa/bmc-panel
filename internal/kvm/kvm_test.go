@@ -156,3 +156,31 @@ func TestNoFramesOnlyBeforeFirstFrame(t *testing.T) {
 		t.Fatal("после первого кадра неподвижный экран — не noFrames")
 	}
 }
+
+// Первый кадр узнаём и по размеру окна: на неподвижном экране счётчик в заголовке стоит на 0.
+func TestFirstFrameByWindowSize(t *testing.T) {
+	s := NewStack(Config{})
+	s.noteWindow(idleW, idleH, "JViewer [192.0.2.107] - 0 fps")
+	if !s.frameAt.IsZero() {
+		t.Fatal("окно на размере по умолчанию и 0 к/с — кадров ещё не было")
+	}
+	s.noteWindow(1024, 859, "JViewer [192.0.2.107] - 0 fps")
+	if s.frameAt.IsZero() {
+		t.Fatal("окно подстроилось под экран сервера — первый кадр пришёл")
+	}
+	at := s.frameAt
+	s.noteWindow(1024, 859, "JViewer [192.0.2.107] - 0 fps")
+	if s.frameAt != at {
+		t.Fatal("неподвижный экран не должен сдвигать время последнего кадра")
+	}
+}
+
+// Без ifconfig JViewer не просит видео — панель не запускает его и говорит почему.
+func TestStartNeedsIfconfig(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	s := NewStack(Config{Dir: t.TempDir()})
+	err := s.start(context.Background(), &Launch{}, nil)
+	if err == nil || err.Error() != errNoIfconfig {
+		t.Fatalf("ждали ошибку про ifconfig, получили %v", err)
+	}
+}

@@ -291,9 +291,10 @@ var en = map[string]string{
 	"тайм-аут":                       "timeout",
 
 	// platform
-	"POLL_INTERVAL: не меньше 1s":                             "POLL_INTERVAL: at least 1s",
-	"HISTORY_DAYS: целое больше 0":                            "HISTORY_DAYS: an integer greater than 0",
-	"KVM_DISPLAY: номер экрана больше 0":                      "KVM_DISPLAY: a screen number greater than 0",
+	"POLL_INTERVAL: не меньше 1s":        "POLL_INTERVAL: at least 1s",
+	"HISTORY_DAYS: целое больше 0":       "HISTORY_DAYS: an integer greater than 0",
+	"KVM_DISPLAY: номер экрана больше 0": "KVM_DISPLAY: a screen number greater than 0",
+	"нет программы ifconfig (пакет net-tools): без неё клиент KVM не получает видео": "ifconfig is missing (the net-tools package): without it the KVM client gets no video",
 	"KVM_VNC_PORT: порт от 1024":                              "KVM_VNC_PORT: a port from 1024",
 	"BASE_PATH должен начинаться с /":                         "BASE_PATH must start with /",
 	"BMC_USER и BMC_PASSWORD задаются вместе":                 "BMC_USER and BMC_PASSWORD must be set together",

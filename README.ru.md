@@ -85,7 +85,7 @@ cd web && pnpm lint && pnpm test && pnpm build
 | `BMC_HOST` | адрес BMC; можно не задавать, панель найдёт сама |
 | `BMC_SUBNETS` | где искать BMC, по умолчанию `10.0.0.0/24,192.168.0.0/24` |
 | `BMC_MAC` | MAC порта BMC для проверки находки; пусто — запомнить при первом подключении |
-| `KVM` | `1` (по умолчанию) — экран KVM включён; нужны `Xvfb`, `x11vnc`, `xdotool` и Java с поддержкой окон (`openjdk-21-jre`, не headless) |
+| `KVM` | `1` (по умолчанию) — экран KVM включён; нужны `Xvfb`, `x11vnc`, `xdotool`, `ifconfig` (`net-tools`) и Java с поддержкой окон (`openjdk-21-jre`, не headless) |
 | `KVM_JAVA` | путь к java для JViewer, по умолчанию `java` |
 | `KVM_DISPLAY`, `KVM_VNC_PORT` | номер виртуального экрана (77) и порт VNC на 127.0.0.1 (5977) |
 | `UPDATE_URL` | откуда панель берёт свои выпуски: по умолчанию `https://api.github.com/repos/Jeekkaaaa/bmc-panel`, подойдёт и API проекта GitLab (`https://gitlab.example.com/api/v4/projects/группа%2Fbmc-panel`); `off` — не проверять и не обновляться из панели |

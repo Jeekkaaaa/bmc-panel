@@ -56,6 +56,8 @@ type Status struct {
 // noFramesAfter — сколько ждать первых кадров, прежде чем сказать, что BMC их не присылает.
 const noFramesAfter = 25 * time.Second
 
+const errNoIfconfig = "нет программы ifconfig (пакет net-tools): без неё клиент KVM не получает видео"
+
 // Stack — одна связка Xvfb + клиент + x11vnc. Одновременно работает не больше одной.
 type Stack struct {
 	cfg Config
@@ -134,6 +136,11 @@ func (s *Stack) start(ctx context.Context, l *Launch, fetch Fetch) error {
 	if l == nil {
 		client = []string{"xclock", "-update", "1", "-geometry", "480x480+80+80"}
 	} else {
+		// JViewer узнаёт адрес сетевой карты через `ifconfig -a`. Без ifconfig он подключается
+		// к BMC, но видео так и не просит: окно чёрное, кнопки серые.
+		if _, err := exec.LookPath("ifconfig"); err != nil {
+			return errors.New(errNoIfconfig)
+		}
 		args, err := s.prepare(ctx, *l, fetch)
 		if err != nil {
 			return err

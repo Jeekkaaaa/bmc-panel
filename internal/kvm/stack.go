@@ -390,6 +390,7 @@ func (s *Stack) Stop() {
 
 func (s *Stack) stopLocked() {
 	s.gen++
+	s.closeClient()
 	for i := len(s.procs) - 1; i >= 0; i-- {
 		c := s.procs[i]
 		if c.Process != nil {
@@ -406,6 +407,24 @@ func (s *Stack) stopLocked() {
 			}
 		}
 	}()
+}
+
+// clientGrace — сколько ждём, пока JViewer сам закроет сеанс на BMC и выйдет.
+const clientGrace = 6 * time.Second
+
+// closeClient просит окно клиента закрыться (WM_DELETE_WINDOW) и ждёт выхода процесса.
+// JViewer при этом останавливает видео на BMC; не вышел за clientGrace — дальше SIGTERM.
+// Процесс подбирает watch (c.Wait), поэтому выход видно по kill(pid, 0) == ESRCH.
+func (s *Stack) closeClient() {
+	if len(s.procs) < 2 || s.procs[1].Process == nil {
+		return
+	}
+	pid := s.procs[1].Process.Pid
+	env := []string{"DISPLAY=:" + strconv.Itoa(s.cfg.Display)}
+	if err := closeWindows(s.cfg.Display, topWindows(env)); err != nil {
+		return
+	}
+	_ = waitFor(clientGrace, func() bool { return syscall.Kill(pid, 0) == syscall.ESRCH })
 }
 
 func waitFor(d time.Duration, ok func() bool) error {

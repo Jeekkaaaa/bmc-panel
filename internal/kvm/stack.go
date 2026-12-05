@@ -41,7 +41,8 @@ type Status struct {
 	Error   string    `json:"error"`
 	Log     string    `json:"log"`           // хвост вывода Java, если клиент упал
 	FPS     *int      `json:"fps,omitempty"` // кадров в секунду по заголовку JViewer; nil — неизвестно
-	// NoFrames — клиент работает дольше noFramesAfter, а кадров от BMC так и нет.
+	// NoFrames — клиент работает дольше noFramesAfter, а от BMC не пришло ни одного кадра.
+	// BMC шлёт кадры только при изменениях картинки: неподвижный экран после первого кадра — норма.
 	NoFrames bool `json:"noFrames"`
 	// Retry — какая по счёту попытка перезапуска клиента идёт (из RetryMax); заполняет панель.
 	Retry    int  `json:"retry,omitempty"`
@@ -65,7 +66,7 @@ type Stack struct {
 	demo    bool
 	since   time.Time
 	fps     int       // кадров в секунду по заголовку окна; -1 — неизвестно
-	frameAt time.Time // когда последний раз шли кадры
+	frameAt time.Time // когда последний раз шли кадры; нулевое — кадров ещё не было
 	err     string
 	gen     int // номер запуска: старый сторож не трогает новый запуск
 	chrome  bool
@@ -96,7 +97,7 @@ func (s *Stack) Status() Status {
 			fps := s.fps
 			st.FPS = &fps
 		}
-		st.NoFrames = !s.demo && time.Since(s.since) > noFramesAfter && time.Since(s.frameAt) > noFramesAfter
+		st.NoFrames = !s.demo && time.Since(s.since) > noFramesAfter && s.frameAt.IsZero()
 	}
 	if s.err != "" {
 		st.Log = tail(filepath.Join(s.cfg.Dir, "client.log"), 2000)

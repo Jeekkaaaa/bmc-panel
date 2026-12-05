@@ -48,7 +48,7 @@ func (s *Stack) fitLoop(gen int, display, window string) {
 		}
 		w, h, title, ok := windowInfo(env, window)
 		if ok {
-			s.noteFPS(title)
+			s.noteWindow(w, h, title)
 		}
 		if ok && w >= 200 && h >= 150 {
 			clip := clipFor(min(w, s.cfg.Width), min(h, s.cfg.Height), chrome)
@@ -89,13 +89,19 @@ func parseFPS(title string) int {
 	return n
 }
 
-// noteFPS запоминает, когда от BMC последний раз шли кадры.
-func (s *Stack) noteFPS(title string) {
+// Пока видео нет, окно JViewer стоит на размере по умолчанию. С первым кадром оно подстраивается
+// под экран сервера (1024×768 → 1024×859 вместе с меню). Счётчик в заголовке на неподвижном
+// экране показывает 0, поэтому первый кадр узнаём и по размеру окна.
+const idleW, idleH = 800, 600
+
+// noteWindow запоминает, когда от BMC последний раз шли кадры: по счётчику в заголовке или
+// по тому, что окно ушло с размера по умолчанию.
+func (s *Stack) noteWindow(w, h int, title string) {
 	n := parseFPS(title)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.fps = n
-	if n > 0 {
+	if n > 0 || (s.frameAt.IsZero() && (w != idleW || h != idleH)) {
 		s.frameAt = time.Now()
 	}
 }

@@ -8,7 +8,7 @@
 #   BMC_PANEL_REPO     адрес репозитория на GitHub или GitLab, откуда качать выпуск
 #   BMC_PANEL_PORT     порт панели, по умолчанию 8095
 #   BMC_PANEL_SUBNETS  где искать BMC, через запятую; пусто — сети этой машины
-#   BMC_PANEL_KVM      1 — ставить экран KVM (Java, Xvfb, x11vnc), 0 — без него
+#   BMC_PANEL_KVM      1 — ставить экран KVM (Java, Xvfb, x11vnc, net-tools), 0 — без него
 set -euo pipefail
 
 REPO=${BMC_PANEL_REPO:-https://github.com/Jeekkaaaa/bmc-panel}
@@ -59,7 +59,7 @@ apt)
 	if [ "$KVM" = 1 ]; then
 		java=openjdk-21-jre
 		apt-cache show "$java" >/dev/null 2>&1 || java=openjdk-17-jre
-		pkgs+=("$java" xvfb x11vnc xdotool)
+		pkgs+=("$java" xvfb x11vnc xdotool net-tools)
 	fi
 	apt-get install -y -qq "${pkgs[@]}" >/dev/null
 	;;
@@ -77,13 +77,13 @@ dnf)
 		done
 		[ -n "$java" ] || die "не нашёл Java для экрана KVM (или BMC_PANEL_KVM=0)"
 		[ "$java" = java-21-openjdk ] || say "Java 21 в этой системе нет, ставлю $java: экран KVM проверялся на Java 21"
-		pkgs+=("$java" xorg-x11-server-Xvfb x11vnc xdotool)
+		pkgs+=("$java" xorg-x11-server-Xvfb x11vnc xdotool net-tools)
 	fi
 	dnf install -y -q "${pkgs[@]}" >/dev/null
 	;;
 pacman)
 	pkgs=(ipmitool ca-certificates curl tar iproute2)
-	[ "$KVM" = 1 ] && pkgs+=(jre21-openjdk xorg-server-xvfb x11vnc xdotool)
+	[ "$KVM" = 1 ] && pkgs+=(jre21-openjdk xorg-server-xvfb x11vnc xdotool net-tools)
 	# Частичное обновление в Arch ломает систему, поэтому вместе с пакетами — обновление всей системы.
 	# В свежем образе ключей pacman ещё нет.
 	if ! pacman-key --list-keys >/dev/null 2>&1; then

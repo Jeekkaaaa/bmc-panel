@@ -10,7 +10,7 @@
 
 - Debian 12/13, 2 ядра, 1 ГБ памяти + 512 МБ swap, 8 ГБ диска, без привилегий, nesting, автозапуск.
 - Сеть, из которой виден BMC: UDP 623, TCP 443 и 7578/7582. Лучше всего — та же сеть, что у BMC.
-- Пакеты: `ipmitool`, для экрана KVM — `xvfb x11vnc xdotool openjdk-21-jre` (Java с поддержкой окон, не headless).
+- Пакеты: `ipmitool`, для экрана KVM — `xvfb x11vnc xdotool net-tools openjdk-21-jre` (Java с поддержкой окон, не headless; `net-tools` даёт `ifconfig`, без него JViewer не получает видео).
   Для папки образов — `samba`, для правил доступа — `nftables`.
 
 ## Файлы

@@ -91,7 +91,7 @@ Everything comes from the environment; on a server, from the service environment
 | `BMC_HOST` | BMC address; optional, the panel finds it |
 | `BMC_SUBNETS` | where to look for the BMC, default `10.0.0.0/24,192.168.0.0/24` |
 | `BMC_MAC` | MAC of the BMC port to verify a match; empty means remember it on first connect |
-| `KVM` | `1` (default) enables the remote screen; needs `Xvfb`, `x11vnc`, `xdotool` and a Java runtime with GUI support (`openjdk-21-jre`, not headless) |
+| `KVM` | `1` (default) enables the remote screen; needs `Xvfb`, `x11vnc`, `xdotool`, `ifconfig` (`net-tools`) and a Java runtime with GUI support (`openjdk-21-jre`, not headless) |
 | `KVM_JAVA` | path to java for JViewer, default `java` |
 | `KVM_DISPLAY`, `KVM_VNC_PORT` | virtual display number (77) and VNC port on 127.0.0.1 (5977) |
 | `UPDATE_URL` | where the panel looks for its releases: default `https://api.github.com/repos/Jeekkaaaa/bmc-panel`, a GitLab project API URL also works; `off` disables update checks and in-panel updates |

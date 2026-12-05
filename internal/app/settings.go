@@ -34,6 +34,14 @@ func (p *Panel) Network(ctx context.Context, fresh bool) (NetworkView, error) {
 	return v, nil
 }
 
+// Lan — только сетевые настройки порта BMC по IPMI: быстро, без входа в веб BMC (для обзора).
+func (p *Panel) Lan(ctx context.Context) (NetworkView, error) {
+	var v NetworkView
+	var err error
+	v.Lan, err = p.bmc.Lan(ctx)
+	return v, err
+}
+
 func (p *Panel) SetNTP(ctx context.Context, user string, n bmc.NTP) error {
 	defer p.ntp.drop()
 	return p.audit(user, "network.ntp", n, func() error { return p.bmc.SetNTP(ctx, n) })

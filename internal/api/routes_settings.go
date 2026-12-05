@@ -59,6 +59,7 @@ func (s *Server) routesSettings(m *http.ServeMux) {
 		}
 	}))
 
+	m.HandleFunc("GET /api/network/lan", s.private(get(func(r *http.Request) (any, error) { return p.Lan(r.Context()) })))
 	m.HandleFunc("GET /api/network", s.private(get(func(r *http.Request) (any, error) { return p.Network(r.Context(), fresh(r)) })))
 	m.HandleFunc("PUT /api/network/lan", s.private(func(w http.ResponseWriter, r *http.Request) {
 		var in struct {

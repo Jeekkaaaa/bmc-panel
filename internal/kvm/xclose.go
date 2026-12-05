@@ -50,6 +50,17 @@ func xdial(display int) (*xconn, error) {
 
 func (x *xconn) Close() { x.c.Close() }
 
+// xready — X-сервер на экране display уже принимает подключения. Файл сокета Xvfb создаёт
+// раньше, чем готов: клиент, запущенный сразу, падает с «Can't open display».
+func xready(display int) bool {
+	x, err := xdial(display)
+	if err != nil {
+		return false
+	}
+	x.Close()
+	return true
+}
+
 // reply читает ответ на запрос; ошибка X приходит пакетом с первым байтом 0.
 func (x *xconn) reply() ([]byte, error) {
 	b := make([]byte, 32)

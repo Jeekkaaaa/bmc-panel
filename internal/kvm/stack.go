@@ -43,6 +43,12 @@ type Status struct {
 	FPS     *int      `json:"fps,omitempty"` // кадров в секунду по заголовку JViewer; nil — неизвестно
 	// NoFrames — клиент работает дольше noFramesAfter, а кадров от BMC так и нет.
 	NoFrames bool `json:"noFrames"`
+	// Retry — какая по счёту попытка перезапуска клиента идёт (из RetryMax); заполняет панель.
+	Retry    int  `json:"retry,omitempty"`
+	RetryMax int  `json:"retryMax,omitempty"`
+	Retrying bool `json:"retrying,omitempty"` // клиент перезапускается: экран выключен ненадолго
+	Watching bool `json:"watching,omitempty"` // панель ждёт кадров и перезапустит клиент, если их не будет
+	GaveUp   bool `json:"gaveUp,omitempty"`   // все попытки кончились, кадров нет
 }
 
 // noFramesAfter — сколько ждать первых кадров, прежде чем сказать, что BMC их не присылает.

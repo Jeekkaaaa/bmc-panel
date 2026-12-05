@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { KvmStatus } from "@/shared/api/types";
 import { Banner, Button, Panel, ToggleGroup } from "@/shared/ui";
 import { apiPost, apiPut } from "@/platform/api/client";
@@ -14,7 +14,8 @@ import styles from "./Console.module.css";
 const PHASE_TEXT = { idle: "Отключено", connecting: "Подключение…", open: "Подключено" } as const;
 
 export function KvmTab() {
-  const status = useApiData<KvmStatus>("/api/kvm", { interval: 10_000 });
+  const [watch, setWatch] = useState(false);
+  const status = useApiData<KvmStatus>("/api/kvm", { interval: watch ? 2000 : 10_000 });
   const host = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const vnc = useVnc(host);
@@ -23,12 +24,16 @@ export function KvmTab() {
   const [fit, setFit] = useState("fit");
   const [typing, setTyping] = useState(false);
   const st = status.data;
+  // Человек хочет видеть экран: после перезапуска клиента панелью переподключаемся сами.
+  const wanted = useRef(false);
+  const shownSince = useRef<string | undefined>(undefined);
 
   const start = async () => {
     setBusy(true);
     setError(null);
     try {
       await apiPost("/api/kvm/start");
+      wanted.current = true;
       status.reload();
       vnc.connect();
     } catch (e) {
@@ -40,6 +45,7 @@ export function KvmTab() {
   };
 
   const stop = async () => {
+    wanted.current = false;
     vnc.disconnect();
     setBusy(true);
     try {
@@ -65,6 +71,19 @@ export function KvmTab() {
   };
 
   const running = !!st?.running;
+  const retrying = !!st?.retrying;
+  // Пока клиент ждёт первых кадров или перезапускается, состояние нужно чаще.
+  useEffect(() => { setWatch(!!st?.watching); }, [st?.watching]);
+  useEffect(() => {
+    if (vnc.phase === "open") { wanted.current = true; shownSince.current = st?.since; }
+  }, [vnc.phase, st?.since]);
+  useEffect(() => {
+    // Клиент запущен заново (сменилось время запуска), а мы отключились: подключаемся к новому.
+    if (wanted.current && running && vnc.phase === "idle" && st?.since && st.since !== shownSince.current) {
+      shownSince.current = st.since;
+      vnc.connect();
+    }
+  }, [running, vnc, st?.since]);
   const setChrome = async (on: boolean) => {
     await apiPut("/api/kvm/chrome", { on }).catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
     status.reload();
@@ -78,7 +97,7 @@ export function KvmTab() {
             <span className={styles.phase} aria-live="polite">{busy ? "Запуск клиента…" : PHASE_TEXT[vnc.phase]}
               {!busy && vnc.phase === "open" && st?.fps !== undefined && <span className="mono"> · {st.fps} кадр/с</span>}</span>
             {vnc.phase === "idle" && (
-              <Button variant="primary" small disabled={busy} onClick={() => (running ? vnc.connect() : void start())}>
+              <Button variant="primary" small disabled={busy || retrying} onClick={() => (running ? vnc.connect() : void start())}>
                 {running ? "Подключиться" : "Включить экран"}
               </Button>
             )}
@@ -101,7 +120,7 @@ export function KvmTab() {
               />
             )}
             <Button small disabled={vnc.phase !== "open"} onClick={() => void frame.current?.requestFullscreen()}>Во весь экран</Button>
-            <Button small disabled={!running || busy} onClick={() => void stop()}>Выключить экран</Button>
+            <Button small disabled={(!running && !retrying) || busy} onClick={() => void stop()}>Выключить экран</Button>
           </>
         }
         footer={
@@ -117,19 +136,27 @@ export function KvmTab() {
             {st?.log && <pre className={styles.log}>{st.log}</pre>}
           </div>
         )}
-        {running && st?.noFrames && (
+        {st?.watching && st.retry !== undefined && (
+          <div className={styles.banner}>
+            <Banner tone="info">
+              BMC не присылал картинку, панель перезапускает клиент: попытка {st.retry} из {st.retryMax}.
+              Экран переподключится сам.
+            </Banner>
+          </div>
+        )}
+        {running && st?.noFrames && !st.watching && (
           <div className={styles.banner}>
             <Banner tone="warn">
-              BMC не присылает картинку: клиент подключился, но кадров нет. Выключите и снова включите экран.
+              {st.gaveUp ? `BMC так и не прислал картинку за ${st.retryMax} попыток.` : "BMC перестал присылать картинку."}{" "}
+              Выключите экран и включите снова через пару минут.
               Не помогло — перезапустите BMC на странице «BMC: маяк и перезапуск», сервер это не затрагивает.
-              Если и это не помогает, зависла видеочасть платы: она сбрасывается только полным обесточиванием сервера.
             </Banner>
           </div>
         )}
         {vnc.message && vnc.phase === "idle" && !error && <div className={styles.banner}><Banner tone="info">{vnc.message}</Banner></div>}
         <div ref={frame} className={styles.vnc}>
           <div ref={host} className={styles.vncHost} />
-          {vnc.phase === "idle" && <div className={styles.vncIdle}>{running ? "Экран запущен, нажмите «Подключиться»" : "Экран выключен"}</div>}
+          {vnc.phase === "idle" && <div className={styles.vncIdle}>{retrying ? "Клиент перезапускается…" : running ? "Экран запущен, нажмите «Подключиться»" : "Экран выключен"}</div>}
         </div>
       </Panel>
       <p className="muted" style={{ fontSize: 12, margin: 0 }}>

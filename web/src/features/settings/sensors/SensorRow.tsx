@@ -1,10 +1,10 @@
 import { useState } from "react";
 import type { Sensor } from "@/shared/api/types";
-import { formatWithUnit } from "@/shared/format/numbers";
+import { formatNumber, formatWithUnit } from "@/shared/format/numbers";
 import { Button, useToast } from "@/shared/ui";
 import { useDraft } from "@/shared/forms/useDraft";
 import { apiPut } from "@/platform/api/client";
-import { fromText, THRESHOLD_KEYS, toText, type ThresholdText } from "./thresholdsForm";
+import { changedKeys, fromText, THRESHOLD_KEYS, toText, type ThresholdText } from "./thresholdsForm";
 import styles from "./SensorRow.module.css";
 import { t } from "../i18n";
 
@@ -15,6 +15,24 @@ export function SensorRow({ sensor, onChanged }: { sensor: Sensor; onChanged: ()
   const { draft, setDraft, reset, dirty } = useDraft<ThresholdText>(toText(sensor.thresholds));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const original = sensor.original?.thresholds;
+  const changed = original ? changedKeys(sensor.thresholds, original) : [];
+
+  const restore = async () => {
+    if (!original) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await apiPut("/api/sensors/thresholds", { name: sensor.name, thresholds: original });
+      toast.show(t("Пороги «{name}» возвращены к исходным", { name: sensor.name }));
+      onChanged();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const save = async () => {
     if (!draft) return;
@@ -58,6 +76,11 @@ export function SensorRow({ sensor, onChanged }: { sensor: Sensor; onChanged: ()
             value={draft?.[key] ?? ""}
             onChange={(e) => draft && setDraft({ ...draft, [key]: e.target.value })}
           />
+          {original && changed.includes(key) && (
+            <span className={styles.was}>
+              {original[key] === null ? t("было: не задан") : t("было {value}", { value: formatNumber(original[key]) })}
+            </span>
+          )}
         </td>
       ))}
       <td>
@@ -70,6 +93,11 @@ export function SensorRow({ sensor, onChanged }: { sensor: Sensor; onChanged: ()
         {dirty && <Button small variant="primary" disabled={busy} onClick={() => void save()}>{t("Сохранить")}</Button>}
         {dirty && <Button small disabled={busy} onClick={() => { reset(); setError(null); }}>{t("Отменить")}</Button>}
         {dirty && <span className={styles.dirty}>{t("не сохранено")}</span>}
+        {!dirty && changed.length > 0 && (
+          <Button small disabled={busy} onClick={() => void restore()} title={t("Поставить пороги, какими панель увидела их в первый раз")}>
+            {t("Вернуть исходные")}
+          </Button>
+        )}
         {error && <span role="alert" className={styles.error}>{error}</span>}
       </td>
     </tr>

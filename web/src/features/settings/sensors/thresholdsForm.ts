@@ -30,3 +30,17 @@ export function fromText(text: ThresholdText): { ok: true; value: Thresholds } |
   }
   return { ok: true, value };
 }
+
+/**
+ * Один и тот же ли порог. Исходные значения прочитаны из BMC, поэтому возвращаются в него без
+ * округления; небольшой допуск — на перевод значения в шаг датчика и обратно.
+ */
+export function sameThreshold(a: number | null | undefined, b: number | null | undefined): boolean {
+  if (a === null || a === undefined || b === null || b === undefined) return (a ?? null) === (b ?? null);
+  return Math.abs(a - b) <= 1e-6 + Math.abs(b) * 1e-3;
+}
+
+/** Какие пороги отличаются от исходных. */
+export function changedKeys(current: Thresholds, original: Thresholds): Array<keyof Thresholds> {
+  return THRESHOLD_KEYS.map(({ key }) => key).filter((key) => !sameThreshold(current[key], original[key]));
+}

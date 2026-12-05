@@ -52,6 +52,9 @@ type Panel struct {
 	services cached[[]bmc.Service]
 	ntp      cached[bmc.NTP]
 	lanInfo  cached[bmc.LanConfig] // сеть порта BMC: меняется редко, а очередь IPMI занята опросом
+
+	baseMu   sync.Mutex
+	baseSeen map[string]bool // датчики, чьи исходные пороги уже в базе (baseline.go); nil — ещё не читали
 	lastOK   time.Time
 	lastErr  string
 

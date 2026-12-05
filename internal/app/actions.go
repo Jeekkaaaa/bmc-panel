@@ -62,14 +62,34 @@ func (p *Panel) SetThresholds(ctx context.Context, user, name string, t bmc.Thre
 	if !known {
 		return ErrInput{fmt.Sprintf("нет датчика %q", name)}
 	}
+	p.mu.RLock()
+	raw := p.raw
+	p.mu.RUnlock()
+	p.noteBaselines(raw) // пороги до правки — исходные, если опрос их ещё не запомнил
 	ctx, cancel := ctxShort(ctx)
 	defer cancel()
 	err := p.audit(user, "sensor.thresholds", map[string]any{"name": name, "thresholds": t},
 		func() error { return p.bmc.SetThresholds(ctx, name, t) })
 	if err == nil {
+		p.applyThresholds(name, t)
 		go p.poll(context.Background())
 	}
 	return err
+}
+
+// applyThresholds сразу ставит записанные пороги в память панели: страница перечитывает датчики
+// сразу после записи, а фоновый опрос заканчивается позже. Округление BMC опрос потом уточнит.
+func (p *Panel) applyThresholds(name string, t bmc.Thresholds) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	raw := make([]bmc.Sensor, len(p.raw))
+	copy(raw, p.raw)
+	for i := range raw {
+		if raw[i].Name == name {
+			raw[i].Thresholds = t
+		}
+	}
+	p.raw = raw
 }
 
 func (p *Panel) SetHidden(user, name string, hidden bool) error {

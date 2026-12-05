@@ -1,6 +1,12 @@
 import { makeT } from "@/shared/i18n";
 
 export const t = makeT({
+  "Пороги «{name}» возвращены к исходным": "Thresholds for \"{name}\" restored to the originals",
+  "было: не задан": "was: not set",
+  "было {value}": "was {value}",
+  "Вернуть исходные": "Restore originals",
+  "Поставить пороги, какими панель увидела их в первый раз": "Set the thresholds as the panel first saw them",
+  "Под изменённым порогом подписано исходное значение: каким панель увидела порог в первый раз ({date}). Заводские пороги BMC не сообщает.": "Under a changed threshold is its original value, as the panel first saw it ({date}). The BMC does not report factory thresholds.",
   "Нужен вид 192.168.1.20": "Use the form 192.168.1.20",
   "Маска указана неверно, например 255.255.255.0": "Invalid mask, for example 255.255.255.0",
   "Нужен вид 192.168.1.1": "Use the form 192.168.1.1",

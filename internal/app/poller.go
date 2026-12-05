@@ -25,6 +25,7 @@ func (p *Panel) Run(ctx context.Context) {
 	go p.updateLoop(ctx)
 	p.poll(ctx)
 	go p.clock(ctx) //nolint:errcheck // сдвиг часов для журнала
+	go p.Lan(ctx)   //nolint:errcheck // адрес и MAC для обзора — заранее
 	for {
 		select {
 		case <-ctx.Done():
@@ -103,6 +104,7 @@ func (p *Panel) discover() error {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 	_, err := p.opt.Rediscover(ctx)
+	p.lanInfo.drop()
 	return err
 }
 

@@ -77,13 +77,19 @@ export function KvmTab() {
   useEffect(() => {
     if (vnc.phase === "open") { wanted.current = true; shownSince.current = st?.since; }
   }, [vnc.phase, st?.since]);
+  // Клиент запущен заново (сменилось время запуска), а мы отключились: подключаемся к новому.
+  // VNC нового клиента поднимается чуть позже, чем панель говорит «запущен», поэтому при отказе
+  // пробуем ещё раз через 3 с, до 10 раз на один запуск.
+  const autoTry = useRef<{ since?: string; n: number; at: number }>({ n: 0, at: 0 });
   useEffect(() => {
-    // Клиент запущен заново (сменилось время запуска), а мы отключились: подключаемся к новому.
-    if (wanted.current && running && vnc.phase === "idle" && st?.since && st.since !== shownSince.current) {
-      shownSince.current = st.since;
-      vnc.connect();
-    }
-  }, [running, vnc, st?.since]);
+    if (!wanted.current || !running || vnc.phase !== "idle" || !st?.since || st.since === shownSince.current) return;
+    const t = autoTry.current;
+    if (t.since !== st.since) Object.assign(t, { since: st.since, n: 0, at: 0 });
+    if (t.n >= 10 || Date.now() - t.at < 3000) return;
+    t.n++;
+    t.at = Date.now();
+    vnc.connect();
+  }, [running, vnc, st]);
   const setChrome = async (on: boolean) => {
     await apiPut("/api/kvm/chrome", { on }).catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
     status.reload();

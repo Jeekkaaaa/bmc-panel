@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Dialog, Field, useToast } from "@/shared/ui";
+import { Button, Dialog, Field, useToast, PasswordInput } from "@/shared/ui";
 import { api } from "@/platform/api/client";
 import { t } from "./i18n";
 import styles from "./account.module.css";
@@ -41,7 +41,7 @@ export function TotpDisableDialog({ onClose }: { onClose: (changed: boolean) => 
       <p className={styles.text}>{t("После этого в панель будет пускать один пароль.")}</p>
       <form className={styles.stack} style={{ gap: 10 }} onSubmit={(e) => { e.preventDefault(); void submit(); }}>
         <Field label={t("Пароль панели")}>
-          <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <PasswordInput autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
         <Field label={t("Код из приложения")}>
           <input className={`${styles.code} mono`} inputMode="numeric" autoComplete="one-time-code" maxLength={7} value={code} onChange={(e) => setCode(e.target.value)} />

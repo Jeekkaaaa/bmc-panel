@@ -5,7 +5,7 @@
 .kvm { padding: 14px; line-height: 1.6; max-width: 640px; }
 .kvm p { margin: 0 0 8px; }
 .log { margin: 8px 0 0; max-height: 160px; overflow: auto; font: 11px/1.4 var(--mono, monospace); color: var(--muted); white-space: pre-wrap; }
-.vnc { position: relative; background: #000; height: calc(100vh - 250px); min-height: 360px; }
-.vnc:fullscreen { height: 100vh; }
+.vnc { position: relative; background: #000; height: calc(100dvh - 250px); min-height: 360px; }
+.vnc:fullscreen { height: 100dvh; }
 .vncHost { width: 100%; height: 100%; }
 .vncIdle { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; pointer-events: none; }

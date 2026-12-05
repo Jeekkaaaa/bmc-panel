@@ -9,4 +9,7 @@ export const t = makeT({
   "Не удалось": "Failed",
   "Читаю…": "Reading…",
   "Применено": "Applied",
+  "Уйти без сохранения?": "Leave without saving?",
+  "На этой странице есть несохранённые изменения. Если уйти, они пропадут.": "This page has unsaved changes. If you leave, they will be lost.",
+  "Уйти": "Leave",
 });

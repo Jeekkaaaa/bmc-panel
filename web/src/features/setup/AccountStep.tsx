@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Button, Field } from "@/shared/ui";
+import { Button, Field, PasswordInput } from "@/shared/ui";
 import type { SetupAccountResult } from "@/shared/api/types";
 import { api } from "@/platform/api/client";
 import { useSession } from "@/platform/session/SessionProvider";
@@ -99,7 +99,7 @@ export function AccountStep({ onDone }: { onDone: () => void }) {
               <input autoComplete="username" value={user} onChange={(e) => setUser(e.target.value)} />
             </Field>
             <Field label={t("Пароль")}>
-              <input type="password" autoComplete="new-password" autoFocus value={pass} onChange={(e) => setPass(e.target.value)} />
+              <PasswordInput autoComplete="new-password" autoFocus value={pass} onChange={(e) => setPass(e.target.value)} />
             </Field>
             <div className={styles.meter} aria-live="polite">
               <div className={styles.meterBar}>
@@ -108,7 +108,7 @@ export function AccountStep({ onDone }: { onDone: () => void }) {
               <span>{strength.label || t("не короче {n} символов", { n: PASSWORD_MIN })}</span>
             </div>
             <Field label={t("Пароль ещё раз")} hint={mismatch ? <span style={{ color: "var(--crit)" }}>{t("не совпадает")}</span> : undefined}>
-              <input type="password" autoComplete="new-password" value={pass2} onChange={(e) => setPass2(e.target.value)} />
+              <PasswordInput autoComplete="new-password" value={pass2} onChange={(e) => setPass2(e.target.value)} />
             </Field>
           </div>
           <div className={styles.form}>

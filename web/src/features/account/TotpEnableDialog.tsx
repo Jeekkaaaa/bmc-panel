@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { TotpStart } from "@/shared/api/types";
-import { Banner, Button, Dialog, Field, useToast } from "@/shared/ui";
+import { Banner, Button, Dialog, Field, useToast, PasswordInput } from "@/shared/ui";
 import { apiPost } from "@/platform/api/client";
 import { t } from "./i18n";
 import styles from "./account.module.css";
@@ -47,7 +47,7 @@ export function TotpEnableDialog({ onClose }: { onClose: (changed: boolean) => v
       {!start && (
         <form onSubmit={(e) => { e.preventDefault(); void begin(); }}>
           <Field label={t("Пароль панели")} hint={t("чтобы включить коды, подтвердите, что это вы")}>
-            <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <PasswordInput autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </Field>
         </form>
       )}

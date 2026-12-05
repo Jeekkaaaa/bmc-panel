@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Field, Panel } from "@/shared/ui";
 import { FormFooter } from "@/shared/forms/FormFooter";
 import { useAction } from "@/shared/forms/useAction";
+import { useUnsavedMark } from "@/shared/forms/unsaved";
 import { apiPut } from "@/platform/api/client";
 import { t } from "./i18n";
 import styles from "./account.module.css";
@@ -10,6 +11,7 @@ import styles from "./account.module.css";
 export function NamePanel({ user, env, onChanged }: { user: string; env: boolean; onChanged: () => Promise<void> }) {
   const [name, setName] = useState(user);
   const action = useAction();
+  useUnsavedMark(!env && name.trim() !== user);
 
   if (env) {
     return (

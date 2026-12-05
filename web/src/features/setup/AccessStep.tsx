@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Button, Field } from "@/shared/ui";
+import { Button, Field, PasswordInput } from "@/shared/ui";
 import type { CheckStep, SetupCheck } from "@/shared/api/types";
 import { api } from "@/platform/api/client";
 import { CheckList } from "./CheckList";
@@ -75,7 +75,7 @@ export function AccessStep({ target, onBack, onDone }: Props) {
               <input autoComplete="off" autoFocus value={user} disabled={busy} onChange={(e) => setUser(e.target.value)} />
             </Field>
             <Field label={t("Пароль")}>
-              <input type="password" autoComplete="off" value={pass} disabled={busy} onChange={(e) => setPass(e.target.value)} />
+              <PasswordInput autoComplete="off" value={pass} disabled={busy} onChange={(e) => setPass(e.target.value)} />
             </Field>
             {error && <div role="alert" className={styles.error}>{error}</div>}
             {check && !check.running && !check.ok && (

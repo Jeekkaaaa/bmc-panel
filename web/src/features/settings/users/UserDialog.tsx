@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { BmcUser, UserPrivilege } from "@/shared/api/types";
-import { Button, Dialog, Field, ToggleGroup } from "@/shared/ui";
+import { Button, Dialog, Field, ToggleGroup, PasswordInput } from "@/shared/ui";
 import { apiPut } from "@/platform/api/client";
 import { checkPassword, PASSWORD_HINT } from "./password";
 import styles from "./Users.module.css";
@@ -31,13 +31,20 @@ export function UserDialog({ user, free, onDone, onCancel }: Props) {
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [errs, setErrs] = useState<{ name?: string; pw?: string; pw2?: string }>({});
   const [busy, setBusy] = useState(false);
 
   const save = async () => {
     const pwError = checkPassword(pw, pw2, isNew);
-    if (isNew && !name.trim()) return setError(t("Укажите имя"));
     if (isNew && !id) return setError(t("Нет свободных номеров"));
-    if (pwError) return setError(pwError);
+    // Ошибка — у того поля, которое надо поправить: несовпадение у повтора, остальное у пароля.
+    const e = {
+      name: isNew && !name.trim() ? t("Укажите имя") : undefined,
+      pw: pwError && pwError !== t("Пароли не совпадают") ? pwError : undefined,
+      pw2: pwError === t("Пароли не совпадают") ? pwError : undefined,
+    };
+    setErrs(e);
+    if (e.name || e.pw || e.pw2) return;
     const body: Record<string, unknown> = {};
     if (isNew || name !== user.name) body.name = name.trim();
     if (isNew || enabled !== user.enabled) body.enabled = enabled;
@@ -60,6 +67,7 @@ export function UserDialog({ user, free, onDone, onCancel }: Props) {
     <Dialog
       title={isNew ? t("Новый пользователь BMC") : t("Пользователь {name}", { name: user.name || user.id })}
       onClose={onCancel}
+      dirty={(user ? name !== user.name || enabled !== user.enabled || privilege !== user.privilege : name !== "") || pw !== "" || pw2 !== ""}
       footer={<><Button onClick={onCancel}>{t("Отмена")}</Button><Button variant="primary" disabled={busy} onClick={() => void save()}>{busy ? t("Сохраняется…") : t("Сохранить")}</Button></>}
     >
       {locked && <span className={styles.warn}>{t("Через эту учётку панель работает с BMC, поэтому её нельзя выключить или понизить в правах. Имя и пароль менять можно, но пароль придётся поменять и в настройках панели.")}</span>}
@@ -70,7 +78,7 @@ export function UserDialog({ user, free, onDone, onCancel }: Props) {
           </select>
         </Field>
       )}
-      <Field label={t("Имя")}><input value={name} maxLength={16} autoComplete="off" onChange={(e) => setName(e.target.value)} /></Field>
+      <Field label={t("Имя")} error={errs.name}><input value={name} maxLength={16} autoComplete="off" onChange={(e) => { setName(e.target.value); setErrs({ ...errs, name: undefined }); }} /></Field>
       <Field label={t("Права")}>
         <select value={privilege} disabled={locked} onChange={(e) => setPrivilege(e.target.value as UserPrivilege)}>
           {PRIVILEGES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
@@ -80,11 +88,11 @@ export function UserDialog({ user, free, onDone, onCancel }: Props) {
         <span className="muted">{t("Состояние")}</span>
         <ToggleGroup label={t("Состояние учётки")} value={enabled ? "on" : "off"} disabled={locked} options={[{ value: "on", label: t("Включена") }, { value: "off", label: t("Выключена") }]} onChange={(v) => setEnabled(v === "on")} />
       </div>
-      <Field label={isNew ? t("Пароль") : t("Новый пароль")} hint={isNew ? PASSWORD_HINT : t("{hint}. Пусто — не менять", { hint: PASSWORD_HINT })}>
-        <input type="password" autoComplete="new-password" maxLength={16} value={pw} onChange={(e) => setPw(e.target.value)} />
+      <Field label={isNew ? t("Пароль") : t("Новый пароль")} hint={isNew ? PASSWORD_HINT : t("{hint}. Пусто — не менять", { hint: PASSWORD_HINT })} error={errs.pw}>
+        <PasswordInput autoComplete="new-password" maxLength={16} value={pw} onChange={(e) => { setPw(e.target.value); setErrs({ ...errs, pw: undefined }); }} />
       </Field>
-      <Field label={t("Пароль ещё раз")}>
-        <input type="password" autoComplete="new-password" maxLength={16} value={pw2} onChange={(e) => setPw2(e.target.value)} />
+      <Field label={t("Пароль ещё раз")} error={errs.pw2}>
+        <PasswordInput autoComplete="new-password" maxLength={16} value={pw2} onChange={(e) => { setPw2(e.target.value); setErrs({ ...errs, pw2: undefined }); }} />
       </Field>
       {error && <span role="alert" style={{ color: "var(--crit)" }}>{error}</span>}
     </Dialog>

@@ -1,6 +1,10 @@
 import { makeT } from "@/shared/i18n";
 
 export const t = makeT({
+  "Введите текущий пароль": "Enter the current password",
+  "Введите новый пароль": "Enter a new password",
+  "Не короче {n} символов": "At least {n} characters",
+  "Пароли не совпадают": "The passwords do not match",
   "неизвестный браузер": "unknown browser",
   "браузер": "browser",
   "Панель": "Panel",

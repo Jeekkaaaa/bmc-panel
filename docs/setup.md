@@ -1,52 +1,54 @@
-# Мастер первичной настройки
+# Setup wizard
 
-Мастер нужен, чтобы поставить панель без правки файла окружения: учётки панели и BMC задаются в браузере
-и сохраняются в базе панели (`DATA_DIR/panel.db`, таблица `kv`).
+[Русский](setup.ru.md) · **English**
 
-## Когда открывается
+The wizard lets you install the panel without editing the environment file: the panel and BMC accounts are set in the browser
+and saved in the panel database (`DATA_DIR/panel.db`, table `kv`).
 
-- Учётки панели нет ни в окружении (`PANEL_PASSWORD_HASH`, `PANEL_PASSWORD`), ни в базе — мастер с первого шага, без входа.
-- Учётка панели есть, а учётки BMC нет (`BMC_USER`, `BMC_PASSWORD` пусты и в базе ничего) — после входа мастер со второго шага.
-- Всё задано — мастера нет, обычный вход. Заданное в окружении важнее сохранённого мастером.
+## When it opens
 
-Пока учётки панели нет, первую учётку может создать любой, кто откроет адрес панели. Поэтому мастер проходят сразу после установки,
-а наружу панель открывают только после него. Второй раз создать учётку нельзя: `POST /api/setup/account` отвечает 409.
+- There is no panel account in the environment (`PANEL_PASSWORD_HASH`, `PANEL_PASSWORD`) or in the database: the wizard starts at the first step, without login.
+- There is a panel account but no BMC account (`BMC_USER`, `BMC_PASSWORD` are empty and there is nothing in the database): after login the wizard starts at the second step.
+- Everything is set: there is no wizard, just the normal login. Values from the environment take priority over those saved by the wizard.
 
-## Шаги
+While there is no panel account, anyone who opens the panel address can create the first account. So run the wizard right after installation,
+and expose the panel to the outside only after it. The account cannot be created a second time: `POST /api/setup/account` answers 409.
 
-1. **Учётка.** Имя (по умолчанию `admin`), пароль не короче 12 символов, хранится bcrypt. По желанию — одноразовые коды:
-   панель показывает ключ и ссылку `otpauth://`, коды включаются только после ввода верного кода.
-2. **Поиск BMC.** IPMI-пинг (RMCP, 623/udp) по `BMC_SUBNETS`; у ответивших панель смотрит заголовок веб-страницы
-   (так узнаёт AMI MegaRAC, Supermicro, iDRAC, iLO, XClarity, OpenBMC) и порт KVM 7578. MAC виден, только если BMC
-   в одной сети с панелью; иначе он появится после проверки доступа. Поиск начинается при входе на шаг или по кнопке
-   «Искать заново», идёт не дольше 3 минут и останавливается кнопкой; сам по себе, вне мастера, не запускается. Есть ввод адреса вручную.
-3. **Доступ.** Учётка BMC с правами администратора. Проверка идёт по пунктам, ход видно сразу:
-   - сеть — ответ на 623/udp и 443/tcp;
-   - IPMI — вход по lanplus и чтение настроек LAN (заодно MAC);
-   - веб — вход в веб BMC и уровень прав;
-   - плата — модель и серийный номер из FRU;
-   - часы — расхождение с панелью; целые часы — пояс BMC, панель сама поправит время журнала.
-   Ошибка сети или IPMI останавливает проверку, остальные пункты — только замечания. Сохраняется лишь учётка,
-   прошедшая проверку: пароль держится в памяти до `POST /api/setup/bmc` и в ответах не возвращается.
-4. **Готово.** Название сервера (по умолчанию модель из FRU, у RD450x — `RD450x`), сводка и то, что панель делает сама: опрос, журнал входов в BMC, копия настроек раз в сутки,
-   поиск BMC по MAC при смене адреса.
+## Steps
 
-## Установка
+1. **Account.** Name (`admin` by default), password of at least 12 characters, stored as bcrypt. Optionally, one-time codes:
+   the panel shows a key and an `otpauth://` link, and the codes are enabled only after a correct code is entered.
+2. **BMC discovery.** IPMI ping (RMCP, 623/udp) across `BMC_SUBNETS`; for the hosts that answer, the panel reads the web page title
+   (this is how it recognises AMI MegaRAC, Supermicro, iDRAC, iLO, XClarity, OpenBMC) and the KVM port 7578. The MAC is visible only if the BMC
+   is on the same network as the panel; otherwise it appears after the access check. The search starts when you enter the step or with the
+   "Search again" button, runs for at most 3 minutes and can be stopped with a button; on its own, outside the wizard, it does not start. You can also enter the address manually.
+3. **Access.** A BMC account with administrator rights. The check runs item by item, and progress is visible right away:
+   - network: a response on 623/udp and 443/tcp;
+   - IPMI: lanplus login and reading the LAN settings (also gives the MAC);
+   - web: login to the BMC web UI and the privilege level;
+   - board: model and serial number from FRU;
+   - clock: difference from the panel; whole hours mean the BMC time zone, and the panel corrects the log time by itself.
+   A network or IPMI error stops the check; the other items are only warnings. Only an account
+   that passed the check is saved: the password is kept in memory until `POST /api/setup/bmc` and is not returned in responses.
+4. **Done.** Server name (by default the model from FRU, `RD450x` for the RD450x), a summary, and what the panel does by itself: polling, the BMC login log, a settings copy once a day,
+   searching for the BMC by MAC when the address changes.
 
-Как поставить панель, чтобы дойти до мастера, — [deploy/install/README.ru.md](../deploy/install/README.ru.md).
+## Installation
 
-## Где в коде
+How to install the panel so that you reach the wizard: [deploy/install/README.md](../deploy/install/README.md).
 
-- `internal/app/setup.go` — состояние мастера, правила пароля, поиск и проверка в фоне.
-- `cmd/bmc-panel/setup.go` — настоящий поиск и проверка (`realSetup`) и заглушка (`fakeSetup`, пароль `wrong` роняет проверку).
-- `cmd/bmc-panel/creds.go` — учётка BMC: окружение, иначе база.
-- `internal/api/routes_setup.go` — запросы мастера, см. [api.md](api.md#первичная-настройка).
-- `web/src/features/setup` — экраны мастера.
+## Where it is in the code
 
-## Как проверить локально
+- `internal/app/setup.go`: wizard state, password rules, background search and check.
+- `cmd/bmc-panel/setup.go`: the real search and check (`realSetup`) and the fake BMC (`fakeSetup`, the password `wrong` makes the check fail).
+- `cmd/bmc-panel/creds.go`: the BMC account: environment, otherwise the database.
+- `internal/api/routes_setup.go`: wizard requests, see [api.md](api.md#initial-setup).
+- `web/src/features/setup`: wizard screens.
+
+## How to check locally
 
 ```bash
 cd web && pnpm build && cd ..
 BMC_FAKE=1 COOKIE_SECURE=0 DATA_DIR=/tmp/bmc-setup go run ./cmd/bmc-panel
-# открыть http://127.0.0.1:8090/ ; заново — удалить /tmp/bmc-setup
+# open http://127.0.0.1:8090/ ; to start over, delete /tmp/bmc-setup
 ```

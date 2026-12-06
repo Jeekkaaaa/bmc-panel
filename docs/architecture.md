@@ -1,80 +1,82 @@
-# Устройство
+# Architecture
 
-## Где работает
+[Русский](architecture.ru.md) · **English**
 
-LXC на том же узле Proxmox, которым панель управляет. Это осознанный выбор: так проще. Цена — когда сервер выключен, панели нет, и включать его приходится через родной веб BMC или `ipmitool`. Поэтому в окне подтверждения выключения об этом прямо написано.
+## Where it runs
 
-## Слои
+In an LXC container on the same Proxmox node that the panel manages. This is a deliberate choice: it is simpler. The cost is that when the server is off, the panel is off too, and you have to power the server on through the native BMC web UI or `ipmitool`. The power-off confirmation dialog says this explicitly.
 
-Зависимости идут только сверху вниз. Файлы небольшие, у каждого одна задача. Границы проверяет тест `internal/archtest`: если он упал, исключение не добавляют, а переносят общее ниже.
+## Layers
+
+Dependencies only go from top to bottom. Files are small and each has one job. The `internal/archtest` test checks the boundaries: if it fails, do not add an exception. Move the shared code lower instead.
 
 ```
-cmd/bmc-panel/        сборка: читает настройки, выбирает реализацию BMC, запускает сервер
+cmd/bmc-panel/        assembly: reads settings, picks the BMC implementation, starts the server
 internal/
-  api/                HTTP-маршруты, вход (пароль + TOTP), сессии, консоль SOL по WebSocket
-  app/                сценарии: опрос, сводка, действия с записью в журнал панели
-  domain/             правила без ввода-вывода: отклонения, ложные датчики ATX, серьёзность событий, подтверждения
-  bmc/                интерфейс bmc.Client и типы
-    ipmitool/         IPMI через ipmitool: питание, датчики, журнал, загрузка, сеть, учётки, SOL
-    web/              веб-API MegaRAC: состав железа, службы, NTP, файл запуска KVM
-    megarac/          собирает ipmitool и web в один bmc.Client
-    fake/             заглушка BMC для разработки и проверки опасных действий
-  discovery/          поиск BMC в сети: IPMI-пинг по подсетям
-  kvm/                экран KVM: разбор JNLP, связка Xvfb + JViewer + x11vnc
+  api/                HTTP routes, login (password + TOTP), sessions, SOL console over WebSocket
+  app/                use cases: polling, summary, actions written to the panel audit log
+  domain/             rules without I/O: deviations, fake ATX sensors, event severity, confirmations
+  bmc/                the bmc.Client interface and types
+    ipmitool/         IPMI via ipmitool: power, sensors, log, boot, network, accounts, SOL
+    web/              MegaRAC web API: hardware inventory, services, NTP, KVM launch file
+    megarac/          combines ipmitool and web into one bmc.Client
+    fake/             fake BMC for development and for testing dangerous actions
+  discovery/          BMC discovery on the network: IPMI ping across subnets
+  kvm/                KVM screen: JNLP parsing, Xvfb + JViewer + x11vnc chain
   platform/
-    config/           настройки из окружения
-    store/            SQLite: журнал действий, история, скрытые датчики, сессии, копии журнала BMC
-  archtest/           тест границ слоёв
-web/                  интерфейс (React + TypeScript), сборка вшивается в исполняемый файл
-  src/shared          API-типы, UI-примитивы, графики, форматирование
-  src/platform        API-клиент, опрос, сессия, состояние сервера
-  src/features        разделы: панель, железо, журналы, настройка, консоль, питание, обслуживание BMC
-  src/app             каркас: шапка, меню, маршруты, вход — собирает разделы вместе
+    config/           settings from the environment
+    store/            SQLite: audit log, history, hidden sensors, sessions, BMC log copies
+  archtest/           layer boundary test
+web/                  UI (React + TypeScript), the build is embedded in the executable
+  src/shared          API types, UI primitives, charts, formatting
+  src/platform        API client, polling, session, server state
+  src/features        sections: dashboard, hardware, logs, setup, console, power, BMC maintenance
+  src/app             shell: header, menu, routes, login — puts the sections together
 ```
 
-Кто кого может импортировать на сервере:
+Who may import whom on the server:
 
-| Пакет | Можно импортировать |
+| Package | May import |
 |---|---|
-| `platform/*` | только `platform` |
-| `bmc/*` | только `bmc` |
-| `domain` | `bmc` (типы) |
-| `discovery`, `kvm` | ничего внутреннего |
+| `platform/*` | only `platform` |
+| `bmc/*` | only `bmc` |
+| `domain` | `bmc` (types) |
+| `discovery`, `kvm` | nothing internal |
 | `app` | `domain`, `bmc`, `platform`, `kvm` |
 | `api` | `app`, `domain`, `bmc`, `platform`, `kvm` |
-| `cmd` | всё |
+| `cmd` | everything |
 
-Реализации BMC (`ipmitool`, `web`, `megarac`, `fake`) знает только `cmd`: сценарии и API работают с интерфейсом `bmc.Client`. В интерфейсе правила те же, что в Nailhood: `shared` и `platform` не импортируют `features`, разделы не ссылаются друг на друга по кругу (ESLint и тест `section-cycles`).
+Only `cmd` knows the BMC implementations (`ipmitool`, `web`, `megarac`, `fake`). Use cases and the API work with the `bmc.Client` interface. The UI follows the same rules as Nailhood: `shared` and `platform` do not import `features`, and sections do not reference each other in cycles (ESLint and the `section-cycles` test).
 
-Экран KVM работает процессами на машине панели (Xvfb, java, x11vnc), подробно в [kvm.md](kvm.md). При переезде в LXC эти программы ставятся рядом с панелью.
+The KVM screen runs as processes on the panel machine (Xvfb, java, x11vnc). Details are in [kvm.md](kvm.md). When the panel moves to an LXC container, these programs are installed next to it.
 
-## Языки
+## Languages
 
-Интерфейс на русском и английском. Русский текст в коде — ключ: в интерфейсе он обёрнут в `t("…")`, а английский лежит в `i18n.ts` того же раздела (`features/<раздел>/i18n.ts`, `shared/<раздел>/i18n.ts`, `app/i18n.ts`); склонения — `t(pluralForm(n, "файл", "файла", "файлов"))`. Ядро — `web/src/shared/i18n`. Язык выбирается при загрузке (сохранённый выбор, иначе язык браузера); смена перезагружает страницу. Тест `web/src/__tests__/i18n-coverage.test.ts` падает на русском тексте вне `t()` и на ключе без перевода.
+The UI is available in Russian and English. Russian text in the code is the key: in the UI it is wrapped in `t("…")`, and the English text lives in the `i18n.ts` of the same section (`features/<section>/i18n.ts`, `shared/<section>/i18n.ts`, `app/i18n.ts`). Plural forms use `t(pluralForm(n, "файл", "файла", "файлов"))`. The core is `web/src/shared/i18n`. The language is chosen on load (the saved choice, otherwise the browser language); changing it reloads the page. The test `web/src/__tests__/i18n-coverage.test.ts` fails on Russian text outside `t()` and on a key without a translation.
 
-Сервер переводит на выходе: `writeJSON` прогоняет все строки ответа через `internal/platform/i18n`, если интерфейс прислал `X-Panel-Lang: en` (у ссылок и веб-сокетов — cookie `panel_lang`). Словарь — `internal/platform/i18n/en.go`, ключ — русская строка или строка формата fmt; цепочки ошибок «a: b» переводятся по частям. Журнал службы (slog) остаётся русским. Тест `TestEverythingTranslated` находит русские строки сервера без перевода. Строку, которая должна остаться русской, помечают комментарием `i18n-ignore`.
+The server translates on output: `writeJSON` runs all strings in the response through `internal/platform/i18n` if the UI sent `X-Panel-Lang: en` (for links and WebSockets, the `panel_lang` cookie is used). The dictionary is `internal/platform/i18n/en.go`; the key is the Russian string or an fmt format string. Error chains like "a: b" are translated part by part. The service log (slog) stays in Russian. The test `TestEverythingTranslated` finds Russian server strings without a translation. A string that must stay in Russian is marked with an `i18n-ignore` comment.
 
-## Опрос
+## Polling
 
-- Питание и датчики — по IPMI через 15 секунд после конца прошлого опроса (`POLL_INTERVAL`); сам опрос на RD450x идёт 8–11 секунд, и пауза оставляет очередь IPMI свободной для питания, сети и журнала. После действия с питанием панель опрашивает BMC сразу. Интерфейс забирает готовое состояние из памяти запросом `/api/state` раз в 5 секунд; WebSocket нужен только консоли.
-- Состав железа — через веб-API, хранится в панели и перечитывается раз в сутки или по кнопке. Службы и NTP — кэш 10 минут. Неудачная попытка повторяется не чаще раза в 10 минут.
-- Команды ipmitool идут по одной, веб-сессия одна на всю панель: у BMC мало слотов сессий, а его веб-сервер слабый.
-- После отказа веба BMC панель минуту к нему не обращается и сразу отвечает «не отвечает»: так страницы не ждут по 30 секунд, а BMC не добивают повторами.
-- История датчиков пишется в SQLite, хранится `HISTORY_DAYS` дней.
+- Power and sensors are polled over IPMI 15 seconds after the previous poll ends (`POLL_INTERVAL`). A poll on the RD450x takes 8–11 seconds, and the pause keeps the IPMI queue free for power, network and log commands. After a power action the panel polls the BMC immediately. The UI takes the ready state from memory with a `/api/state` request every 5 seconds; WebSocket is only needed for the console.
+- Hardware inventory comes from the web API, is stored in the panel and is re-read once a day or on a button press. Services and NTP are cached for 10 minutes. A failed attempt is retried no more often than once every 10 minutes.
+- ipmitool commands run one at a time, and there is one web session for the whole panel: the BMC has few session slots and its web server is weak.
+- After a BMC web failure the panel does not contact it for a minute and answers "not responding" right away. This way pages do not wait 30 seconds, and the BMC is not hammered with retries.
+- Sensor history is written to SQLite and kept for `HISTORY_DAYS` days.
 
-## Безопасность
+## Security
 
-- Учётка BMC — в окружении (`BMC_USER`, `BMC_PASSWORD`) или, если её там нет, в базе панели после мастера первичной настройки. Пароль BMC в базе лежит открытым текстом, как и в файле окружения: защита — права на `DATA_DIR`.
-- Пока учётки панели нет, мастер открыт любому, кто зайдёт на адрес панели: первую учётку создаёт первый пришедший. Второй раз создать её нельзя.
-- Вход в панель — пароль (bcrypt) и второй фактор (TOTP), 5 ошибок за 10 минут — пауза. Cookie HttpOnly, SameSite=Strict; изменяющие запросы только с JSON, WebSocket сверяет Origin.
-- Опасные действия — с подтверждением, журнал действий хранит: кто, что, когда, результат.
-- Прошивка и заводской сброс в API панели отсутствуют совсем, а не просто скрыты.
+- The BMC account is in the environment (`BMC_USER`, `BMC_PASSWORD`) or, if it is not there, in the panel database after the setup wizard. The BMC password is stored in the database in plain text, like in the environment file: protection comes from the permissions on `DATA_DIR`.
+- While there is no panel account, the wizard is open to anyone who visits the panel address: the first visitor creates the first account. It cannot be created a second time.
+- Panel login uses a password (bcrypt) and a second factor (TOTP); 5 failures in 10 minutes cause a pause. The cookie is HttpOnly, SameSite=Strict; state-changing requests accept only JSON, and WebSocket checks Origin.
+- Dangerous actions need confirmation, and the audit log stores who did what, when, and the result.
+- Firmware update and factory reset are absent from the panel API entirely, not just hidden.
 
-## Стек
+## Stack
 
-Решено 04.12.2026.
+Decided on 2026-12-04.
 
-- **Сервер — Go.** Один исполняемый файл без рантайма, мало памяти, удобно держать опрос BMC, WebSocket и консоль SOL одновременно. Тот же язык, что у multidash (`nailhood-panel`): вход с TOTP, журнал действий и графики берутся оттуда.
-- **IPMI — утилита `ipmitool`** (lanplus). Сначала планировалась библиотека go-ipmi, но `ipmitool` уже проверен на этой прошивке, умеет SOL и все нужные команды, а разбор его вывода покрыт тестами на настоящих ответах. Пароль передаётся через окружение (`-E`), в списке процессов его не видно.
-- **Хранилище — SQLite** (история датчиков, журнал действий, найденный адрес BMC).
-- **Интерфейс — React + TypeScript на Vite.** Сборка вшивается в исполняемый файл (`embed`), отдельного веб-сервера нет. Графики — свой небольшой компонент на SVG.
+- **Server: Go.** One executable without a runtime, low memory, and it is convenient to run BMC polling, WebSocket and the SOL console at the same time. It is the same language as multidash (`nailhood-panel`): login with TOTP, the audit log and charts are taken from there.
+- **IPMI: the `ipmitool` utility** (lanplus). The go-ipmi library was planned first, but `ipmitool` is already proven on this firmware, supports SOL and all the needed commands, and parsing of its output is covered by tests on real responses. The password is passed through the environment (`-E`), so it is not visible in the process list.
+- **Storage: SQLite** (sensor history, audit log, the discovered BMC address).
+- **UI: React + TypeScript on Vite.** The build is embedded in the executable (`embed`), there is no separate web server. Charts are a small custom SVG component.

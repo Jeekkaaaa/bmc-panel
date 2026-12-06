@@ -1,34 +1,36 @@
-# Поиск BMC в сети
+# BMC discovery on the network
 
-Адрес BMC обычно выдаёт DHCP, и после перезагрузки роутера или BMC он может смениться. Панель должна сама находить BMC и не требовать от человека вписывать адрес.
+[Русский](discovery.ru.md) · **English**
 
-## Способы, от надёжного к запасному
+The BMC address is usually assigned by DHCP and can change after a router or BMC reboot. The panel should find the BMC by itself and not ask the user to type in the address.
 
-1. **Через сам хост (in-band).** На хосте Proxmox есть `/dev/ipmi0` (модуль `ipmi_si`). Команда `ipmitool lan print 4` на хосте возвращает текущий IP и MAC BMC без всякой сети. Нужен доступ к хосту: небольшой агент или разрешённая команда по SSH.
-2. **IPMI-пинг по подсетям.** RMCP/ASF Presence Ping на UDP 623 в подсетях из `BMC_SUBNETS`. Отвечают только BMC, ответ приходит за миллисекунды, вся /24 проверяется за пару секунд.
-3. **По MAC.** Известный MAC `00:00:5E:00:53:01` (и префикс производителя) в ARP-таблице или в аренде DHCP роутера.
-4. **Проверка находки.** Кандидата подтверждаем: `/rpc/WEBSES/create.asp` отвечает, `getalllancfg` отдаёт тот же MAC, `fru print` даёт S/N AB12CD34. Так панель не подключится к чужому BMC.
+## Methods, from reliable to fallback
 
-## Когда искать
+1. **Through the host itself (in-band).** The Proxmox host has `/dev/ipmi0` (the `ipmi_si` module). The command `ipmitool lan print 4` on the host returns the current IP and MAC of the BMC without any network. This needs access to the host: a small agent or an allowed command over SSH.
+2. **IPMI ping across subnets.** RMCP/ASF Presence Ping on UDP 623 in the subnets from `BMC_SUBNETS`. Only BMCs answer, the answer comes in milliseconds, and a whole /24 is checked in a couple of seconds.
+3. **By MAC.** The known MAC `00:00:5E:00:53:01` (and the vendor prefix) in the ARP table or in the router DHCP lease.
+4. **Checking the find.** We confirm the candidate: `/rpc/WEBSES/create.asp` answers, `getalllancfg` returns the same MAC, `fru print` gives S/N AB12CD34. This way the panel does not connect to someone else's BMC.
 
-- При первом запуске, если адрес не задан.
-- Когда сохранённый адрес перестал отвечать.
-- По кнопке «Найти BMC» в настройках.
+## When to search
 
-Фоновое сканирование по таймеру не делаем. Найденный адрес сохраняется вместе с MAC и S/N.
+- On first start, if the address is not set.
+- When the saved address stops responding.
+- With the "Find BMC" button in settings.
 
-## Как сделано в панели
+We do not run background scanning on a timer. The found address is saved together with the MAC and S/N.
 
-Сделаны способы 2 и 4, код в `internal/discovery` (пинг и перебор подсетей) и `cmd/bmc-panel/locate.go` (проверка и хранение).
+## How it is done in the panel
 
-- Подсети задаёт `BMC_SUBNETS`, по умолчанию `10.0.0.0/24,192.168.0.0/24`. Больше /22 не перебирается. Пинг идёт по 64 адресам параллельно, /24 проходит за 2–3 секунды.
-- Сначала проверяется сохранённый адрес, и только если он молчит или не наш, перебираются подсети.
-- Кандидата панель подтверждает по IPMI своей же учёткой: MAC из `lan print` сверяется с `BMC_MAC` или запомненным, серийный номер из `fru print` — с запомненным. При первом подключении оба запоминаются.
-- Адрес, MAC и серийный номер лежат в таблице `kv` базы панели (`bmc_host`, `bmc_mac`, `bmc_serial`). Сохранённый адрес важнее `BMC_HOST`, а `BMC_HOST` можно не задавать вовсе.
-- Сама панель ищет, когда связи нет 3 минуты, и не чаще раза в 10 минут. Кнопка «Найти BMC» есть в красной плашке «Нет связи с BMC» и на странице «Обслуживание / BMC», вызывает `POST /api/bmc/discover`. Каждый поиск пишется в журнал действий как `bmc.discover`.
+Methods 2 and 4 are implemented. The code is in `internal/discovery` (ping and subnet sweep) and `cmd/bmc-panel/locate.go` (checking and storage).
 
-Способ 1 (через хост) не сделан: у панели нет доступа к хосту Proxmox.
+- Subnets are set by `BMC_SUBNETS`, by default `10.0.0.0/24,192.168.0.0/24`. Nothing larger than a /22 is swept. Ping runs on 64 addresses in parallel, and a /24 takes 2–3 seconds.
+- The saved address is checked first, and subnets are swept only if it is silent or not ours.
+- The panel confirms a candidate over IPMI with its own account: the MAC from `lan print` is compared with `BMC_MAC` or the remembered one, and the serial number from `fru print` with the remembered one. On the first connection both are remembered.
+- The address, MAC and serial number are stored in the `kv` table of the panel database (`bmc_host`, `bmc_mac`, `bmc_serial`). The saved address takes priority over `BMC_HOST`, and `BMC_HOST` does not need to be set at all.
+- The panel searches by itself when there has been no connection for 3 minutes, and no more often than once every 10 minutes. The "Find BMC" button is in the red "No connection to the BMC" banner and on the "Maintenance / BMC" page, and calls `POST /api/bmc/discover`. Each search is written to the audit log as `bmc.discover`.
 
-## Совет на будущее
+Method 1 (through the host) is not implemented: the panel has no access to the Proxmox host.
 
-Самый простой способ избавиться от поиска — закрепить адрес за MAC `00:00:5E:00:53:01` в DHCP роутера. Поиск всё равно нужен на случай, если плату переставят в другую сеть.
+## Advice for the future
+
+The simplest way to avoid searching is to pin the address to the MAC `00:00:5E:00:53:01` in the router DHCP. The search is still needed in case the board is moved to another network.

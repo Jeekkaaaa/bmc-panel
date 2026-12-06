@@ -1,44 +1,46 @@
-# Развёртывание
+# Deployment
 
-Обычный путь — установщик: [deploy/install/README.ru.md](../deploy/install/README.ru.md). Здесь — что он ставит
-и как устроена панель на машине, если ставить или обновлять вручную.
+[Русский](deploy.ru.md) · **English**
 
-Панель удобно держать в контейнере LXC на том же узле Proxmox, где стоит плата. Если узел выключен,
-панель недоступна вместе с ним; для управления питанием в этом случае остаётся родной веб BMC.
+The usual way is the installer: [deploy/install/README.md](../deploy/install/README.md). This page covers what it installs
+and how the panel is laid out on the machine, if you install or update by hand.
 
-## Контейнер
+It is convenient to keep the panel in an LXC container on the same Proxmox node where the board is installed. If the node is off,
+the panel is unavailable with it; for power control in that case the native BMC web interface remains.
 
-- Debian 12/13, 2 ядра, 1 ГБ памяти + 512 МБ swap, 8 ГБ диска, без привилегий, nesting, автозапуск.
-- Сеть, из которой виден BMC: UDP 623, TCP 443 и 7578/7582. Лучше всего — та же сеть, что у BMC.
-- Пакеты: `ipmitool`, для экрана KVM — `xvfb x11vnc xdotool net-tools openjdk-21-jre` (Java с поддержкой окон, не headless; `net-tools` даёт `ifconfig`, без него JViewer не получает видео).
-  Для папки образов — `samba`, для правил доступа — `nftables`.
+## Container
 
-## Файлы
+- Debian 12/13, 2 cores, 1 GB memory + 512 MB swap, 8 GB disk, unprivileged, nesting, autostart.
+- A network from which the BMC is visible: UDP 623, TCP 443 and 7578/7582. Best of all, the same network as the BMC.
+- Packages: `ipmitool`, for the KVM screen — `xvfb x11vnc xdotool net-tools openjdk-21-jre` (Java with window support, not headless; `net-tools` provides `ifconfig`, without it JViewer gets no video).
+  For the image folder — `samba`, for access rules — `nftables`.
 
-| Где | Что |
+## Files
+
+| Where | What |
 |---|---|
-| `/opt/bmc-panel/bmc-panel` | исполняемый файл (интерфейс вшит) |
-| `/etc/bmc-panel.env` | настройки и пароли, права 600; образец `deploy/bmc-panel.env.example` |
-| `/etc/systemd/system/bmc-panel.service` | служба, `deploy/bmc-panel.service` |
-| `/var/lib/bmc-panel` | база SQLite, папка экрана KVM, образы ISO |
-| `/etc/nftables.conf` | по желанию: кто может открыть порт 8095 и 445, `deploy/bmc-panel.nft` |
-| `/etc/samba/smb.conf` | по желанию: папка образов `[media]` только для чтения, `deploy/smb.conf`; см. `docs/media.md` |
+| `/opt/bmc-panel/bmc-panel` | executable (the interface is embedded) |
+| `/etc/bmc-panel.env` | settings and passwords, mode 600; sample `deploy/bmc-panel.env.example` |
+| `/etc/systemd/system/bmc-panel.service` | service, `deploy/bmc-panel.service` |
+| `/var/lib/bmc-panel` | SQLite database, KVM screen folder, ISO images |
+| `/etc/nftables.conf` | optional: who can open port 8095 and 445, `deploy/bmc-panel.nft` |
+| `/etc/samba/smb.conf` | optional: read-only image share `[media]`, `deploy/smb.conf`; see `docs/media.md` |
 
-## Доступ
+## Access
 
-Панель слушает http на порту 8095. Наружу — только через обратный прокси с HTTPS: в `/etc/bmc-panel.env`
-поставьте `COOKIE_SECURE=1`, а если панель открывается не с корня — `BASE_PATH`, например `/bmc`.
+The panel listens on http on port 8095. Expose it only through a reverse proxy with HTTPS: in `/etc/bmc-panel.env`
+set `COOKIE_SECURE=1`, and if the panel is not opened from the root, set `BASE_PATH`, for example `/bmc`.
 
-## Обновление
+## Updating
 
-Запустить установщик ещё раз (`install.sh`) — настройки и данные останутся. Вручную, из исходников:
+Run the installer again (`install.sh`): settings and data stay. By hand, from source:
 
 ```bash
 cd web && pnpm run build && cd ..
 CGO_ENABLED=0 go build -o bmc-panel ./cmd/bmc-panel
-scp bmc-panel root@<адрес панели>:/opt/bmc-panel/bmc-panel.new
-ssh root@<адрес панели> 'mv /opt/bmc-panel/bmc-panel.new /opt/bmc-panel/bmc-panel && systemctl restart bmc-panel'
+scp bmc-panel root@<panel address>:/opt/bmc-panel/bmc-panel.new
+ssh root@<panel address> 'mv /opt/bmc-panel/bmc-panel.new /opt/bmc-panel/bmc-panel && systemctl restart bmc-panel'
 ```
 
-Перезапуск обрывает открытый экран KVM. BMC держит оборванный сеанс экрана; если после перезапуска экран остаётся
-чёрным с «0 fps», помогает сохранить службу KVM на странице «Службы» без изменений: BMC перезапустит свой сервис экрана.
+A restart cuts off an open KVM screen. The BMC keeps the cut-off screen session; if after the restart the screen stays
+black with "0 fps", saving the KVM service on the "Services" page without changes helps: the BMC restarts its own screen service.

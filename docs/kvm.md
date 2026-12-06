@@ -1,82 +1,84 @@
-# Экран сервера (KVM)
+# Server screen (KVM)
 
-В прошивке 2.36 нет HTML5-консоли, только Java-клиент JViewer. Поэтому панель запускает его у себя и показывает в браузере.
+[Русский](kvm.ru.md) · **English**
 
-## Как устроено
+Firmware 2.36 has no HTML5 console, only the Java client JViewer. So the panel runs it on its own side and shows it in the browser.
+
+## How it works
 
 ```
-браузер (noVNC) ──WebSocket /api/kvm/vnc──▶ панель ──TCP──▶ x11vnc ── Xvfb :77 ── java JViewer ──7582──▶ BMC
+browser (noVNC) ──WebSocket /api/kvm/vnc──▶ panel ──TCP──▶ x11vnc ── Xvfb :77 ── java JViewer ──7582──▶ BMC
 ```
 
-1. По кнопке «Включить экран» панель входит в веб BMC и берёт `/Java/jviewer.jnlp?EXTRNIP=<адрес>&JNLPSTR=JViewer`. В файле адреса jar, главный класс и аргументы с одноразовым ключом сессии KVM, поэтому файл берётся при каждом включении.
-2. Пакет `internal/kvm` разбирает файл, скачивает jar с того же BMC (на чужие адреса не ходит), распаковывает родные библиотеки для Linux x86-64 в `DATA_DIR/kvm/native`.
-3. Поднимаются три процесса: `Xvfb :77` (1280×1024), `java -cp … <main-class> <аргументы>` и `x11vnc` на `127.0.0.1:5977` без пароля. Наружу VNC не смотрит, пускает только панель после входа.
-4. Браузер подключается через `GET /api/kvm/vnc` (WebSocket, подпротокол `binary`), панель пересылает байты в x11vnc.
+1. On "Turn on screen" the panel logs in to the BMC web interface and fetches `/Java/jviewer.jnlp?EXTRNIP=<address>&JNLPSTR=JViewer`. The file holds the jar addresses, the main class and the arguments with a one-time KVM session key, so the file is fetched on every turn-on.
+2. The `internal/kvm` package parses the file, downloads the jar from the same BMC (it does not go to other addresses), and unpacks the native Linux x86-64 libraries into `DATA_DIR/kvm/native`.
+3. Three processes start: `Xvfb :77` (1280×1024), `java -cp … <main-class> <arguments>` and `x11vnc` on `127.0.0.1:5977` without a password. VNC does not listen outside; it lets in only the panel, after login.
+4. The browser connects through `GET /api/kvm/vnc` (WebSocket, `binary` subprotocol), and the panel forwards the bytes to x11vnc.
 
-Если любой из процессов завершился, панель гасит связку и показывает ошибку с хвостом вывода Java (`DATA_DIR/kvm/client.log`). Если пять минут к экрану никто не подключён, связка гасится сама: JViewer держит сессию KVM у BMC.
+If any of the processes exits, the panel stops the whole chain and shows an error with the tail of the Java output (`DATA_DIR/kvm/client.log`). If nobody has been connected to the screen for five minutes, the chain stops by itself: JViewer holds a KVM session on the BMC.
 
-На заглушке (`BMC_FAKE=1`) вместо JViewer запускается `xclock`, так цепочка проверяется без BMC.
+On the fake BMC (`BMC_FAKE=1`) `xclock` runs instead of JViewer, so the chain can be tested without a BMC.
 
-## Клавиши и снимок
+## Keys and snapshot
 
-Сочетания, которые перехватывает браузер или ОС рабочего компьютера, шлются кнопкой «Клавиши»: Del, F2, F11, F12 и Esc при загрузке сервера, Ctrl+Alt+F1…F3 и F7 для консоли Linux, Alt+Tab, Alt+F4, Win, Ctrl+Shift+Esc и PrtSc для Windows. Набор — `web/src/features/console/keys.ts`: клавиши нажимаются по порядку и отпускаются в обратном.
+Key combinations that the browser or the OS of the workstation intercepts are sent with the "Keys" button: Del, F2, F11, F12 and Esc while the server boots, Ctrl+Alt+F1…F3 and F7 for the Linux console, Alt+Tab, Alt+F4, Win, Ctrl+Shift+Esc and PrtSc for Windows. The set is in `web/src/features/console/keys.ts`: keys are pressed in order and released in reverse.
 
-«Снимок» сохраняет PNG того, что показывает noVNC, то есть картинку сервера без рамок JViewer (если меню JViewer скрыто). Делается в браузере, сервер панели в этом не участвует.
+"Snapshot" saves a PNG of what noVNC shows, that is the server picture without the JViewer frame (if the JViewer menu is hidden). It is done in the browser; the panel server is not involved.
 
-## Вставка текста
+## Pasting text
 
-Caps Lock выключен и на виртуальном экране, и на сервере: регистр букв задаёт клавиатура человека. С его Caps Lock браузер шлёт заглавные, без него — строчные, x11vnc сам добавляет Shift. Иначе регистр применяется дважды, и с выключенным у человека Caps Lock сервер печатает заглавными.
+Caps Lock is off both on the virtual screen and on the server: letter case is set by the person's keyboard. With the person's Caps Lock on, the browser sends capital letters; with it off, lowercase ones, and x11vnc adds Shift itself. Otherwise the case is applied twice, and with the person's Caps Lock off the server types capitals.
 
-- x11vnc запускается с `-skip_lockkeys`: нажатие Caps Lock в браузере не доходит ни до экрана, ни до сервера. Раньше оно переключало Caps Lock и у человека, и на сервере, и состояния расходились.
-- JViewer повторяет у себя индикаторы сервера: когда на сервере горит Caps Lock (с физической клавиатуры, после загрузки), он нажимает Caps Lock на экране панели (`onKeybdLED`, через `java.awt.Robot`). С Caps Lock на экране JViewer получает «A» без Shift и букву теряет: проходят только цифры. Раз в 300 мс панель смотрит состояние XKB экрана. Если Lock включён дольше 0,5 с, она сама нажимает Caps Lock (`xdotool`): JViewer передаёт нажатие серверу, и Caps Lock гаснет и там, и на экране. Не помогло — Lock на экране снимается запросом `XkbLatchLockState`, без клавиши (`kvm/xkb.go`).
+- x11vnc starts with `-skip_lockkeys`: pressing Caps Lock in the browser reaches neither the screen nor the server. Before, it toggled Caps Lock both for the person and on the server, and the states diverged.
+- JViewer repeats the server indicators on its side: when Caps Lock is lit on the server (from a physical keyboard, after boot), it presses Caps Lock on the panel screen (`onKeybdLED`, through `java.awt.Robot`). With Caps Lock on the screen, JViewer gets "A" without Shift and loses the letter: only digits get through. Every 300 ms the panel checks the XKB state of the screen. If Lock stays on for more than 0.5 s, it presses Caps Lock itself (`xdotool`): JViewer passes the press to the server, and Caps Lock goes off both there and on the screen. If that does not help, Lock on the screen is cleared with an `XkbLatchLockState` request, without a key (`kvm/xkb.go`).
 
-Ввод с клавиатуры идёт по физическим клавишам. noVNC шлёт символ, который дала раскладка рабочего компьютера, и с русской раскладкой это «ф», а не «a». У сервера раскладка английская, кириллице там нет клавиши, и такие нажатия терялись: проходили только цифры. Поэтому нелатинский символ панель заменяет символом той же клавиши английской раскладки, как обычная клавиатура, подключённая к серверу: «ф» → «a», «Ф» (с Shift) → «A», «ж» → «;». Переключать раскладку на рабочем компьютере не нужно. Код — `web/src/features/console/layout.ts`, встраивается в noVNC в `useVnc.ts`.
+Keyboard input goes by physical keys. noVNC sends the character that the workstation layout produced, and with a Russian layout that is "ф", not "a". The server has an English layout, there is no key for Cyrillic there, and such presses were lost: only digits got through. So the panel replaces a non-Latin character with the character of the same key on the English layout, like an ordinary keyboard connected to the server: «ф» → «a», «Ф» (with Shift) → «A», «ж» → «;». There is no need to switch the layout on the workstation. The code is `web/src/features/console/layout.ts`, built into noVNC in `useVnc.ts`.
 
-«Вставить текст» печатает текст на сервере нажатиями клавиш, по одному символу с паузой 25 мс: быстрее BMC теряет клавиши. До 4000 символов за раз. Печатаются только символы US-клавиатуры (латиница, цифры, знаки), перевод строки — Enter, табуляция — Tab: в BIOS и консоли Linux раскладка английская, кириллицу так не набрать, окно перечисляет такие символы заранее. Регистр и знаки с Shift x11vnc переводит в нажатия сам. Код — `web/src/features/console/text.ts`.
+"Paste text" types the text on the server with key presses, one character at a time with a 25 ms pause: the BMC loses keys if it goes faster. Up to 4000 characters at a time. Only US keyboard characters are typed (Latin letters, digits, symbols); a line break is Enter, a tab is Tab: in BIOS and the Linux console the layout is English, so Cyrillic cannot be typed this way, and the window lists such characters in advance. x11vnc turns case and Shift symbols into key presses itself. The code is `web/src/features/console/text.ts`.
 
-## Образы дисков
+## Disk images
 
-ISO загружаются в `DATA_DIR/media` (`PUT /api/media/{имя}` сырым телом). JViewer видит эту папку как обычную: меню Media → Virtual Media Wizard → CD/DVD → Browse. Сервер получает образ как USB-привод.
+ISOs are uploaded to `DATA_DIR/media` (`PUT /api/media/{name}` with a raw body). JViewer sees this folder as an ordinary one: menu Media → Virtual Media Wizard → CD/DVD → Browse. The server gets the image as a USB drive.
 
-## Особенности JViewer этой прошивки
+## JViewer quirks in this firmware
 
-Найдено при первом запуске на BMC RD450x 04.12.2026.
+Found on the first run on a BMC RD450x on 2026-12-04.
 
-- **Нет main-class в файле запуска.** Класс берётся из манифеста первого jar, как это делает Java Web Start.
-- **Два jar:** `JViewer.jar` и `JViewer-SOC.jar`. Родная библиотека для Linux x86-64 записана дважды (для `x86_64` и `amd64`), панель берёт её один раз.
-- **Классы запускаются распакованными** (`DATA_DIR/kvm/classes`). JViewer ищет свои переводы по пакету: внутри jar он берёт все классы подряд и падает с `IndexOutOfBoundsException` в `getSupportedLocales`, а в папке смотрит только нужный пакет.
-- **TLS 1.0 на порту 7582.** Защищённый порт KVM понимает только TLS 1.0, Java 21 его запрещает, и JViewer пишет «Connection failed!». Для процесса JViewer панель кладёт свой `java.security`, где TLS 1.0 разрешён, остальные запреты Java оставлены. Остальная Java на машине не меняется.
-- **Только экран.** По умолчанию в браузер идёт одна картинка сервера: меню, кнопки и строка состояния JViewer обрезаны (рамка замерена по пикселям: сверху 59, снизу 32, слева 1, справа 2 точки). Переключатель «С меню JViewer» (`PUT /api/kvm/chrome`) показывает окно целиком: оно нужно для Virtual Media и раскладки клавиатуры.
-- **ifconfig обязателен.** JViewer узнаёт адрес сетевой карты через `ifconfig -a`. Без него клиент подключается к BMC (TLS на 7582, ответ SESSION_ACCEPTED), но видео не просит: окно 800×600 чёрное, кнопки серые, в логе пусто. Поэтому установщик ставит `net-tools`, а панель без `ifconfig` клиент не запускает и пишет об этом в ошибке экрана.
-- **Первый кадр.** Счётчик кадров в заголовке JViewer считает только изменения, на неподвижном экране он 0. Поэтому первый кадр панель узнаёт ещё и по окну: пока видео нет, оно 800×600, с первым кадром подстраивается под экран сервера.
-- **Размер картинки.** Окно JViewer (1024×859 при разрешении сервера 1024×768) меньше виртуального экрана (2048×1600) и меняется вместе с разрешением сервера. Раз в 2 секунды панель сверяет размер окна (`xdotool`) и обрезает по нему картинку x11vnc (`x11vnc -R clip:…`), noVNC растягивает её на всю область. Сам экран Xvfb не уменьшаем: JViewer подгоняет окно под экран и потом уже не растёт.
-- **Один сеанс с одного адреса.** Если клиент оборван (перезапуск панели), BMC около минуты держит старый сеанс, и новый запуск показывает «Only one Virtual Console session is allowed…». Нужно выключить экран и включить через минуту.
-- **Нужна Java с поддержкой окон** (пакет `openjdk-21-jre`), headless-версии мало: `HeadlessException`.
+- **No main-class in the launch file.** The class is taken from the manifest of the first jar, as Java Web Start does.
+- **Two jars:** `JViewer.jar` and `JViewer-SOC.jar`. The native Linux x86-64 library is listed twice (for `x86_64` and `amd64`); the panel takes it once.
+- **Classes are run unpacked** (`DATA_DIR/kvm/classes`). JViewer looks up its translations by package: inside a jar it takes all classes in a row and fails with `IndexOutOfBoundsException` in `getSupportedLocales`, while in a folder it looks only at the needed package.
+- **TLS 1.0 on port 7582.** The secure KVM port understands only TLS 1.0, Java 21 forbids it, and JViewer writes "Connection failed!". For the JViewer process the panel supplies its own `java.security` where TLS 1.0 is allowed and the other Java restrictions are kept. The rest of Java on the machine is unchanged.
+- **Screen only.** By default the browser gets a single picture of the server: the JViewer menu, buttons and status line are cropped (the frame was measured by pixels: 59 at the top, 32 at the bottom, 1 on the left, 2 on the right). The "With JViewer menu" switch (`PUT /api/kvm/chrome`) shows the whole window: it is needed for Virtual Media and the keyboard layout.
+- **ifconfig is required.** JViewer finds the network card address with `ifconfig -a`. Without it the client connects to the BMC (TLS on 7582, SESSION_ACCEPTED reply) but does not request video: the 800×600 window is black, the buttons are grey, the log is empty. So the installer installs `net-tools`, and the panel does not start the client without `ifconfig` and says so in the screen error.
+- **First frame.** The frame counter in the JViewer header counts only changes, and on a still screen it is 0. So the panel also detects the first frame by the window: while there is no video it is 800×600, and with the first frame it adjusts to the server screen.
+- **Picture size.** The JViewer window (1024×859 at a server resolution of 1024×768) is smaller than the virtual screen (2048×1600) and changes with the server resolution. Every 2 seconds the panel checks the window size (`xdotool`) and crops the x11vnc picture to it (`x11vnc -R clip:…`); noVNC stretches it over the whole area. The Xvfb screen itself is not made smaller: JViewer fits its window to the screen and then no longer grows.
+- **One session per address.** If the client is cut off (panel restart), the BMC keeps the old session for about a minute, and a new start shows "Only one Virtual Console session is allowed…". Turn the screen off and on again after a minute.
+- **Java with window support is required** (package `openjdk-21-jre`); the headless version is not enough: `HeadlessException`.
 
-Работает на OpenJDK 21. Подключение образов через Virtual Media на настоящем сервере пока не проверено.
+It works on OpenJDK 21. Attaching images through Virtual Media on a real server has not been tested yet.
 
-## Экран чёрный, «0 fps»
+## Black screen, "0 fps"
 
-Клиент подключился, BMC ответил «сеанс принят» (`IVTP_SESSION_ACCEPTED`), клиент — «подключение завершено» (`IVTP_CONNECTION_COMPLETE`), а дальше BMC не шлёт ни кадров, ни пакета «нет сигнала». Окно JViewer при этом 800×600.
+The client connected, the BMC answered "session accepted" (`IVTP_SESSION_ACCEPTED`), the client answered "connection complete" (`IVTP_CONNECTION_COMPLETE`), and then the BMC sends neither frames nor a "no signal" packet. The JViewer window stays 800×600.
 
-Бывает это не всегда: 05.12.2026 один и тот же клиент с той же учёткой подряд то получал кадры (2–3 в секунду), то нет, и с машины редактора, и из контейнера панели. Закономерности по месту, окружению, числу ядер и памяти не нашлось. Похоже на состояние сеансов в самом BMC: иногда новое подключение проходит.
+It does not happen every time: on 2026-12-05 the same client with the same account got frames (2–3 per second) and then did not, in turn, both from the editor machine and from the panel container. No pattern by place, environment, number of cores or memory was found. It looks like session state inside the BMC: sometimes a new connection goes through.
 
-Поэтому панель перезапускает клиент сама. Если за 25 секунд после запуска не пришло ни одного кадра (`noFrames`), она гасит клиент, ждёт 20 секунд и запускает его заново со свежим файлом запуска, до 3 попыток (`app/kvmretry.go`). Когда кадры пошли, слежка прекращается; если экран выключили вручную — тоже. Каждая попытка пишется в журнал действий (`kvm.retry`). Интерфейс показывает номер попытки и сам переподключается к новому клиенту.
+So the panel restarts the client itself. If no frame arrives within 25 seconds of the start (`noFrames`), it stops the client, waits 20 seconds and starts it again with a fresh launch file, up to 3 attempts (`app/kvmretry.go`). Once frames flow, the watch stops; it also stops if the screen is turned off by hand. Each attempt is written to the panel audit log (`kvm.retry`). The interface shows the attempt number and reconnects to the new client by itself.
 
-Если и попытки не помогли:
+If the attempts do not help either:
 
-1. Выключить экран и включить через пару минут.
-2. Перезапустить BMC («BMC: маяк и перезапуск»), подождать 5 минут, включить экран сразу.
-3. Посмотреть на хосте, что консоль на встроенной ASPEED: `cat /proc/fb` → `astdrmfb`, выход `card0-VGA-1` подключён и включён.
-4. Перезапустить драйвер `ast` на хосте (консоль на секунду пропадает, ВМ не затрагивает):
+1. Turn the screen off and on again after a couple of minutes.
+2. Restart the BMC ("BMC: Identify LED and reboot"), wait 5 minutes, turn the screen on right away.
+3. Check on the host that the console is on the built-in ASPEED: `cat /proc/fb` → `astdrmfb`, output `card0-VGA-1` is connected and enabled.
+4. Restart the `ast` driver on the host (the console disappears for a second, VMs are not affected):
    `echo 0 > /sys/class/vtconsole/vtcon1/bind; modprobe -r ast; modprobe ast; echo 1 > /sys/class/vtconsole/vtcon1/bind`.
 
-04.12.2026 мы решили, что завис видеозахват в чипе AST2400 и поможет только обесточивание. Это не подтвердилось: 05.12 кадры пошли без обесточивания.
+On 2026-12-04 we decided that video capture in the AST2400 chip had hung and only a power cycle would help. This was not confirmed: on 2026-12-05 frames started without a power cycle.
 
-Сеансы в `getsessioninfo.asp` (страница служб BMC) — входы в веб-интерфейс, а не экран: по ним нельзя понять, кто занял KVM.
+The sessions in `getsessioninfo.asp` (the BMC services page) are web interface logins, not the screen: they do not show who holds the KVM.
 
-BMC шлёт кадры только когда картинка меняется: на неподвижном экране счётчик в заголовке JViewer показывает 0 кадров/с, хотя картинка есть. Поэтому «нет кадров» — только пока не пришёл первый кадр; после него неподвижный экран — норма, и клиент не перезапускается.
+The BMC sends frames only when the picture changes: on a still screen the counter in the JViewer header shows 0 frames/s although the picture is there. So "no frames" applies only until the first frame arrives; after it, a still screen is normal and the client is not restarted.
 
-## Как панель закрывает клиент
+## How the panel closes the client
 
-JViewer не закрывает сеанс на BMC, если его просто убить сигналом: передача видео на BMC так и остаётся включённой, и следующий клиент может не получить ни кадра. Поэтому панель сначала шлёт окну клиента `WM_DELETE_WINDOW`, как кнопка «закрыть» окна (`kvm/xclose.go`, свой маленький клиент X11 без зависимостей). В ответ JViewer останавливает видео на BMC (`OnVideoStopRedirection`) и выходит. Если за 6 секунд процесс не вышел, панель шлёт SIGTERM, потом SIGKILL.
+JViewer does not close the session on the BMC if it is simply killed with a signal: video redirection on the BMC stays on, and the next client may get no frames. So the panel first sends the client window `WM_DELETE_WINDOW`, like the window's "close" button (`kvm/xclose.go`, its own small X11 client without dependencies). In response JViewer stops video on the BMC (`OnVideoStopRedirection`) and exits. If the process has not exited in 6 seconds, the panel sends SIGTERM, then SIGKILL.

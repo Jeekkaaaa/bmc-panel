@@ -122,7 +122,7 @@ cd web && pnpm lint && pnpm test && pnpm build
 
 ## Поддержать проект
 
-Если bmc-panel сэкономил вам время, можно [угостить автора кофе на Ko-fi](https://ko-fi.com/jeekkaaaa).
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/jeekkaaaa)
 
 ## Лицензия
 

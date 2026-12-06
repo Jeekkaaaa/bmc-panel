@@ -113,7 +113,7 @@ Development, issues and the board live in GitLab: https://gitlab.jeekkaaaa.com/r
 
 ## Support
 
-If bmc-panel saved you time, you can [buy me a coffee on Ko-fi](https://ko-fi.com/jeekkaaaa).
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/jeekkaaaa)
 
 ## License
 

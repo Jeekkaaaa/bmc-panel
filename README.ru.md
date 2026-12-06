@@ -119,8 +119,8 @@ cd web && pnpm lint && pnpm test && pnpm build
 | [docs/deploy.ru.md](docs/deploy.ru.md) | что ставит установщик, ручное обновление |
 | [docs/kvm.ru.md](docs/kvm.ru.md) | экран сервера через JViewer и noVNC |
 | [docs/media.ru.md](docs/media.ru.md) | образы ISO с общей папки без экрана |
-| [CHANGELOG.md](CHANGELOG.md) | изменения |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | правила разработки |
+| [CHANGELOG.ru.md](CHANGELOG.ru.md) | изменения |
+| [CONTRIBUTING.ru.md](CONTRIBUTING.ru.md) | правила разработки |
 
 Разработка, задачи и доска — в GitLab: https://gitlab.jeekkaaaa.com/root/bmc-panel. Зеркало и выпуски — на GitHub: https://github.com/Jeekkaaaa/bmc-panel.
 

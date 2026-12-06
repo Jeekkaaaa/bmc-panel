@@ -1,27 +1,29 @@
-# Разработка
+# Development
 
-## Задачи
+[Русский](CONTRIBUTING.ru.md) · **English**
 
-Каждая заметная работа — задача на доске с чек-листом. Ветка от `main`, merge request с описанием.
+## Tasks
 
-## Коммиты
+Every notable piece of work is a task on the board with a checklist. A branch from `main`, a merge request with a description.
 
-По-русски, с префиксом: `feat(...)`, `fix(...)`, `refactor(...)`, `docs(...)`, `chore(...)`, `test(...)`, `ci: ...`. Только документация — `[skip ci]` в заголовке.
+## Commits
 
-## Код
+In Russian, with a prefix: `feat(...)`, `fix(...)`, `refactor(...)`, `docs(...)`, `chore(...)`, `test(...)`, `ci: ...`. Documentation only: `[skip ci]` in the title.
 
-- Сервер на Go, интерфейс на React + TypeScript (Vite), сборка интерфейса вшивается в исполняемый файл.
-- Слои и направление зависимостей — в [docs/architecture.md](docs/architecture.md). Слой ниже не знает о слое выше. На сервере это проверяет `internal/archtest`, в интерфейсе — ESLint и `web/src/__tests__/section-cycles.test.ts`. Если проверка упала, не добавляйте исключение: общее переносите ниже, а когда один раздел показывает компонент другого, собирайте их в `web/src/app` и передавайте пропом.
-- Монолитов не делаем: всё по папкам, файлы небольшие, одна задача на файл. Файл длиннее ~200 строк в интерфейсе или ~300 на сервере — повод посмотреть, не смешано ли в нём несколько дел.
-- Интерфейс двуязычный: новый текст в интерфейсе — через `t("…")` с переводом в `i18n.ts` раздела, новая русская строка сервера — с переводом в `internal/platform/i18n/en.go`. Подробно — docs/architecture.md, раздел «Языки».
-- Разбор ответов BMC тестируется на настоящих образцах в `testdata/` (без паролей).
-- Проверки перед коммитом: `go vet ./... && go test ./...`, в `web/` — `pnpm lint && pnpm test && pnpm build`.
-- Учётки, пароли и токены — только из окружения, в репозиторий не попадают ни в коде, ни в документации, ни в тестовых данных.
+## Code
 
-## Безопасность сервера
+- The server is in Go, the interface is React + TypeScript (Vite), the interface build is embedded in the executable.
+- Layers and the direction of dependencies are in [docs/architecture.md](docs/architecture.md). A lower layer does not know about a higher layer. On the server this is checked by `internal/archtest`, in the interface by ESLint and `web/src/__tests__/section-cycles.test.ts`. If a check fails, do not add an exception. Move the shared code lower, and when one section shows a component of another, assemble them in `web/src/app` and pass the component as a prop.
+- No monoliths: everything in folders, files are small, one job per file. A file longer than ~200 lines in the interface or ~300 on the server is a reason to check whether it mixes several jobs.
+- The interface is bilingual: new interface text goes through `t("…")` with a translation in the section's `i18n.ts`, and a new Russian server string comes with a translation in `internal/platform/i18n/en.go`. Details are in docs/architecture.md, the "Languages" section.
+- BMC response parsing is tested on real samples in `testdata/` (without passwords).
+- Checks before a commit: `go vet ./... && go test ./...`, in `web/` run `pnpm lint && pnpm test && pnpm build`.
+- Accounts, passwords and tokens come only from the environment. They do not get into the repository, neither in code, nor in documentation, nor in test data.
 
-Панель управляет питанием живого узла Proxmox. Действия, которые выключают или перезагружают сервер, при разработке проверяются на заглушке BMC (`BMC_FAKE=1`), а не на настоящем сервере, если автор не сказал иначе. Веб-сервер BMC слабый: не гоняйте его частыми запросами и не шлите пустые вызовы без `Content-Length: 0` (см. docs/bmc-megarac.md).
+## Server safety
 
-## Документация
+The panel controls the power of a live Proxmox node. Actions that turn the server off or reboot it are checked during development on the fake BMC (`BMC_FAKE=1`), not on a real server, unless the author says otherwise. The BMC web server is weak: do not hammer it with frequent requests and do not send empty calls without `Content-Length: 0` (see docs/bmc-megarac.md).
 
-Заметное изменение — строка в `CHANGELOG.md` (раздел «Не выкачено» до выкладки, потом дата). Меняется устройство — правится `docs/`: английский файл и русский `*.ru.md` рядом, оба сразу.
+## Documentation
+
+A notable change gets a line in both `CHANGELOG.md` ("Unreleased") and `CHANGELOG.ru.md` («Не выкачено»); on release the section is renamed to the version and date. The GitHub release notes come from the English file. `CONTRIBUTING.md` and `CONTRIBUTING.ru.md` are also edited together. If the structure changes, `docs/` is updated: the English file and the Russian `*.ru.md` next to it, both at once.

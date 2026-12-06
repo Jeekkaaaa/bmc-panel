@@ -120,8 +120,8 @@ Everything comes from the environment; on a server, from the service environment
 | [docs/deploy.md](docs/deploy.md) | what the installer sets up, manual update |
 | [docs/kvm.md](docs/kvm.md) | server screen via JViewer and noVNC |
 | [docs/media.md](docs/media.md) | ISO images from a network share without the screen |
-| [CHANGELOG.md](CHANGELOG.md) | changes (in Russian) |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | development rules (in Russian) |
+| [CHANGELOG.md](CHANGELOG.md) | changes |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | development rules |
 
 ## Repositories
 

@@ -1,255 +1,258 @@
-# Изменения
+# Changelog
 
-## Не выкачено
+[Русский](CHANGELOG.ru.md) · **English**
 
-### Изменено
+## Unreleased
 
-- Документы в `docs/` переведены на английский; русские версии лежат рядом как `*.ru.md`, в начале каждого документа переключатель языка.
+### Changed
+
+- The documents in `docs/` are translated into English. The Russian versions sit next to them as `*.ru.md`, with a language switch at the top of each document.
+- `CHANGELOG.md` and `CONTRIBUTING.md` are translated into English; the Russian versions sit next to them as `CHANGELOG.ru.md` and `CONTRIBUTING.ru.md`.
 
 ## v0.2.23 — 2026-12-06
 
-### Добавлено
+### Added
 
-- В меню пользователя пункт «Поддержать проект»: открывает страницу проекта на Ko-fi в новой вкладке.
+- A "Support the project" item in the user menu. It opens the project page on Ko-fi in a new tab.
 
 ## v0.2.22 — 2026-12-06
 
-### Изменено
+### Changed
 
-- Записи о порогах в журнале BMC читаются однозначно. BMC поднимает тревогу и тогда, когда показание равно порогу: такая запись теперь «На предупредительном пороге: 820 об/мин», а не «ниже порога: 820 при пороге 820». Возврат в норму пишет текущее показание: «Снова в норме: 984 об/мин, предупредительный порог 820».
-- Когда показание держится у порога и BMC раз за разом пишет «тревога — снова в норме» по одному датчику, журнал и «Последние события» показывают серию одной строкой: последняя запись и «то тревога, то норма: N раз с …». По щелчку строка раскрывается.
+- Threshold entries in the BMC log read unambiguously. The BMC also raises an alarm when the reading equals the threshold. Such an entry is now "At warning threshold: 820 RPM" instead of "below threshold: 820 at threshold 820". The return to normal states the current reading: "Back to normal: 984 RPM, warning threshold 820".
+- When a reading hovers at the threshold and the BMC keeps writing "alarm, back to normal" for one sensor, the log and "Recent events" show the series as one line: the last entry and "alarm and back to normal N times since …". Click the line to expand it.
 
 ## v0.2.21 — 2026-12-05
 
-### Добавлено
+### Added
 
-- «Датчики и пороги»: под изменённым порогом подписано, каким он был («было 103»), а у такого датчика есть кнопка «Вернуть исходные». Заводские пороги BMC не сообщает, поэтому исходными панель считает пороги, какими увидела их в первый раз; дата этого снимка — в подвале страницы.
+- "Sensors and thresholds": under a changed threshold the page shows what it was ("was 103"), and such a sensor has a "Restore originals" button. The BMC does not report factory thresholds, so the panel treats the thresholds as it saw them the first time as the originals. The date of that snapshot is in the page footer.
 
-### Изменено
+### Changed
 
-- Действия с питанием названы понятнее и объясняют, на что похожи: «Выключить штатно» (короткое нажатие кнопки питания), «Перезагрузить принудительно» (кнопка Reset), «Выключить и включить» (power cycle), «Выключить принудительно» (долгое нажатие или выдернутый шнур). Маяк подписан, зачем он нужен. Те же названия в журнале действий.
+- Power actions have clearer names and say what they are like: "Graceful shutdown" (a short press of the power button), "Hard reset" (the Reset button), "Power cycle", "Hard power off" (a long press or a pulled cord). The beacon says what it is for. The same names are used in the action log.
 
 ## v0.2.20 — 2026-12-05
 
-### Изменено
+### Changed
 
-- Reset и Power cycle, как и «Снять питание», просят набрать имя сервера: после них системы тоже не успевают остановиться.
-- Залитые синие и красные кнопки темнее, белый текст на них читается лучше. Мелкие подписи 12 px вместо 10–11.
-- На телефоне и планшете кнопки, поля и строки меню выше, по ним проще попасть пальцем. Высота экрана считается без адресной строки мобильного браузера.
-- Ошибки во всплывающих сообщениях не исчезают сами, их закрывают крестиком.
+- Reset and Power cycle, like "Remove power", ask you to type the server name: the systems do not have time to stop after them either.
+- Filled blue and red buttons are darker, and the white text on them is easier to read. Small labels are 12 px instead of 10–11.
+- On phones and tablets, buttons, fields and menu rows are taller and easier to hit with a finger. The screen height is calculated without the address bar of the mobile browser.
+- Errors in toast messages no longer disappear on their own. Close them with the cross.
 
-### Добавлено
+### Added
 
-- Вопрос «Уйти без сохранения?» при переходе со страницы с несохранёнными правками: меню, ссылки, кнопки в шапке. Окно с введёнными данными по Esc или щелчку мимо сначала переспрашивает.
-- Кнопка «Показать» у полей пароля.
-- Ссылка «К содержимому» по первому Tab.
+- A "Leave without saving?" question when leaving a page with unsaved changes: menu, links, header buttons. A window with entered data asks again first when you press Esc or click outside it.
+- A "Show" button on password fields.
+- A "Skip to content" link on the first Tab.
 
-### Исправлено
+### Fixed
 
-- Ошибки в формах (вход, смена пароля, сеть BMC, пользователи BMC) показываются у того поля, где они есть. Кнопка «Войти» больше не выключена без объяснений.
-- Меню «Питание», учётки и «Клавиши» работают с клавиатуры: фокус переходит в меню, стрелки ходят по пунктам, Esc возвращает фокус на кнопку.
+- Errors in forms (sign-in, password change, BMC network, BMC users) are shown next to the field they belong to. The "Sign in" button is no longer disabled without explanation.
+- The "Power" menu, accounts and "Keys" work from the keyboard: focus moves into the menu, arrows move between items, Esc returns focus to the button.
 
 ## v0.2.19 — 2026-12-05
 
-### Исправлено
+### Fixed
 
-- Экран KVM: буквы шли заглавными при выключенном Caps Lock у человека. Нажатие Caps Lock в браузере переключало его и на рабочем компьютере, и на сервере, и регистр применялся дважды. Теперь регистр задаёт только клавиатура человека: Caps Lock из браузера на сервер не уходит, а включённый на сервере Caps Lock панель выключает сама.
+- KVM screen: letters came out capital while the person's Caps Lock was off. Pressing Caps Lock in the browser toggled it on the work computer and on the server, so the case was applied twice. Now only the person's keyboard sets the case. Caps Lock from the browser is not sent to the server, and the panel turns off Caps Lock itself if it is on at the server.
 
 ## v0.2.18 — 2026-12-05
 
-### Исправлено
+### Fixed
 
-- Экран KVM: когда на сервере горит Caps Lock, буквы не набирались, проходили только цифры, с любой раскладкой. JViewer включал Caps Lock и на экране панели, а с ним терял буквы. Теперь панель держит Caps Lock на своём экране выключенным, а регистр букв применяет сервер, как с обычной клавиатурой. Клавиша Caps Lock в браузере по-прежнему переключает Caps Lock на сервере.
-- Экран KVM: на нагруженной машине клиент мог упасть сразу при запуске («Can't open display»). Панель ждала только файла сокета виртуального экрана, а теперь ждёт, когда экран начнёт принимать подключения.
+- KVM screen: when Caps Lock was on at the server, letters were not typed and only digits went through, with any layout. JViewer turned Caps Lock on on the panel screen too and lost letters with it. Now the panel keeps Caps Lock off on its screen and the server applies the letter case, as with an ordinary keyboard. The Caps Lock key in the browser still toggles Caps Lock on the server.
+- KVM screen: on a loaded machine the client could crash right at start ("Can't open display"). The panel waited only for the socket file of the virtual screen. Now it waits until the screen starts accepting connections.
 
 ## v0.2.17 — 2026-12-05
 
-### Исправлено
+### Fixed
 
-- Экран KVM: с русской раскладкой на рабочем компьютере набирались только цифры. Теперь буквы идут по физическим клавишам, как с обычной клавиатуры, подключённой к серверу: «ф» — это «a». Переключать раскладку не нужно.
-- Остановка и обновление панели больше не зависают дольше 15 секунд, после которых systemd добивал её силой. Выход из веб-сеанса BMC ждал, пока закончится текущий запрос к вебу BMC (до 30 секунд и дольше), теперь ждёт не больше 5 секунд.
+- KVM screen: with a Russian layout on the work computer only digits were typed. Now letters follow the physical keys, as with an ordinary keyboard connected to the server: "ф" is "a". There is no need to switch the layout.
+- Stopping and updating the panel no longer hangs for more than 15 seconds, after which systemd killed it by force. Logging out of the BMC web session waited for the current request to the BMC web to finish (up to 30 seconds and longer). Now it waits no more than 5 seconds.
 
 ## v0.2.16 — 2026-12-05
 
-### Изменено
+### Changed
 
-- Датчики опрашиваются через 15 секунд после конца прошлого опроса, а не каждые 5 секунд. На RD450x опрос идёт 8–11 секунд, и следующий начинался сразу за прошлым: очередь к BMC была занята постоянно, питание, сеть и журнал ждали. После нажатия кнопок питания состояние, как и раньше, обновляется сразу. Прежнюю частоту можно вернуть через `POLL_INTERVAL`.
+- Sensors are polled 15 seconds after the end of the previous poll, not every 5 seconds. On the RD450x a poll takes 8–11 seconds and the next one started right after the previous one, so the queue to the BMC was always busy and power, network and log requests waited. After the power buttons are pressed the state is still refreshed at once. The previous frequency can be restored with `POLL_INTERVAL`.
 
 ## v0.2.15 — 2026-12-05
 
-### Исправлено
+### Fixed
 
-- Экран KVM в контейнере: чёрный экран вместо картинки. JViewer узнаёт адрес сетевой карты через `ifconfig` и без него не просит у BMC видео. Установщик теперь ставит `net-tools`, а панель без `ifconfig` не запускает клиент и прямо говорит, чего не хватает.
-- Экран KVM: на неподвижном экране сервера панель больше не перезапускает рабочий клиент. Первый кадр она узнаёт и по тому, что окно JViewer подстроилось под экран сервера, а не только по счётчику кадров в заголовке.
+- KVM screen in a container: a black screen instead of the picture. JViewer learns the address of the network card through `ifconfig` and without it does not ask the BMC for video. The installer now installs `net-tools`, and without `ifconfig` the panel does not start the client and says plainly what is missing.
+- KVM screen: on a still server screen the panel no longer restarts a working client. It also recognises the first frame by the JViewer window adjusting to the server screen, not only by the frame counter in the header.
 
 ## v0.2.14 — 2026-12-05
 
-### Исправлено
+### Fixed
 
-- «Обзор»: адрес BMC показывается сразу. Панель запоминает сеть BMC на 10 минут и читает её при запуске: свежий запрос ждал в очереди за опросом датчиков, который на RD450x занимает 8–11 секунд. После смены сети и поиска BMC память сбрасывается.
+- "Overview": the BMC address is shown at once. The panel remembers the BMC network for 10 minutes and reads it at start. A fresh request waited in the queue behind the sensor poll, which takes 8–11 seconds on the RD450x. After a network change and a BMC search the memory is reset.
 
 ## v0.2.13 — 2026-12-05
 
-### Исправлено
+### Fixed
 
-- «Обзор»: график вентиляторов показывает те, что видны на «Охлаждении», а не зашитые Fan2 и Fan3. Переставленный на другой разъём вентилятор появляется на графике сам.
-- «Обзор»: адрес BMC в сведениях о сервере появляется сразу, а не через 15–20 секунд (панель больше не ждёт ради него настроек NTP из веба BMC).
+- "Overview": the fan chart shows the fans visible on "Cooling", not the hardcoded Fan2 and Fan3. A fan moved to another connector appears on the chart by itself.
+- "Overview": the BMC address in the server details appears at once, not after 15–20 seconds (the panel no longer waits for the NTP settings from the BMC web for it).
 
 ## v0.2.12 — 2026-12-05
 
-### Исправлено
+### Fixed
 
-- Экран KVM: неподвижная картинка больше не считается пропажей кадров. BMC шлёт кадры только при изменениях, и панель перезапускала рабочий клиент, если экран сервера не менялся.
+- KVM screen: a still picture is no longer counted as lost frames. The BMC sends frames only on changes, and the panel restarted a working client if the server screen did not change.
 
 ## v0.2.11 — 2026-12-05
 
-### Исправлено
+### Fixed
 
-- Экран KVM: панель закрывает клиент так, чтобы он сам завершил сеанс на BMC, а не убивает его. Раньше после закрытия передача видео могла оставаться висеть на BMC.
+- KVM screen: the panel closes the client so that it ends the session on the BMC itself, instead of killing it. Before, after closing, the video stream could stay hanging on the BMC.
 
-### Изменено
+### Changed
 
-- Экран KVM: без кадров клиент перезапускается до 3 раз с паузой 20 секунд (было до 5 раз через 5 секунд), чтобы не дёргать BMC.
+- KVM screen: with no frames the client is restarted up to 3 times with a 20-second pause (was up to 5 times at 5 seconds), so as not to pester the BMC.
 
 ## v0.2.10 — 2026-12-05
 
-### Изменено
+### Changed
 
-- Основной README и инструкция по установке теперь на английском (`README.md`, `deploy/install/README.md`), русские — `README.ru.md` и `deploy/install/README.ru.md`. В архиве выпуска по-прежнему `INSTALL.md` и `УСТАНОВКА.md`.
+- The main README and the installation guide are now in English (`README.md`, `deploy/install/README.md`), the Russian ones are `README.ru.md` and `deploy/install/README.ru.md`. The release archive still contains `INSTALL.md` and `УСТАНОВКА.md`.
 
 ## v0.2.9 — 2026-12-05
 
-### Добавлено
+### Added
 
-- Английский язык интерфейса. Язык берётся из браузера, переключается в меню под именем и на странице входа. Сервер отвечает на выбранном языке: ошибки, пояснения к событиям BMC, подсказки датчиков, шаги мастера.
+- English interface language. The language is taken from the browser and is switched in the menu under the name and on the sign-in page. The server answers in the chosen language: errors, explanations of BMC events, sensor hints, wizard steps.
 
 ## v0.2.8 — 2026-12-05
 
-### Изменено
+### Changed
 
-- Боковое меню скрывается кнопкой в шапке слева. Учётка, настройки панели, обновление и выход переехали в меню под именем справа в шапке.
-- Прокручивается только рабочая область: меню и шапка остаются на месте.
+- The side menu is hidden with a button on the left of the header. The account, panel settings, update and sign-out moved to the menu under the name on the right of the header.
+- Only the work area scrolls: the menu and the header stay in place.
 
-### Исправлено
+### Fixed
 
-- Обновление из панели не обрывается на медленной сети: на скачивание архива отводится до 10 минут, а не 2.
-- «Охлаждение»: у датчиков видна подсказка панели, а у вставшего вентилятора есть кнопка «Скрыть» — снятый вентилятор убирается одним нажатием, без похода в настройки.
+- Updating from the panel does not break on a slow network: up to 10 minutes are allowed for downloading the archive, not 2.
+- "Cooling": sensors show the panel hint, and a stopped fan has a "Hide" button, so a removed fan is hidden with one press, without a trip to the settings.
 
 ## v0.2.7 — 2026-12-05
 
-### Изменено
+### Changed
 
-- Меню: группы больше не сворачиваются сами при переходе в другой раздел, только нажатием. Какие группы раскрыты, браузер запоминает.
+- Menu: groups no longer collapse by themselves when you go to another section, only on click. The browser remembers which groups are expanded.
 
 ## v0.2.6 — 2026-12-05
 
-### Добавлено
+### Added
 
-- Страница «Учётка» (Панель → Учётка или имя в шапке): смена пароля и имени для входа, одноразовые коды с QR-кодом для приложения, список сеансов с адресом и браузером, завершение лишних. Смена пароля завершает остальные сеансы.
-- Команда `bmc-panel totp-off` на машине панели выключает одноразовые коды, если телефон потерян.
+- An "Account" page (Panel → Account or the name in the header): change of password and sign-in name, one-time codes with a QR code for an app, a list of sessions with address and browser, ending extra ones. Changing the password ends the other sessions.
+- The `bmc-panel totp-off` command on the panel machine turns off one-time codes if the phone is lost.
 
-### Изменено
+### Changed
 
-- Меню собрано по тому, к чему относится раздел: «Сервер», «Консоль и образы», «Журналы», «BMC», «Панель». Открыта только группа текущего раздела; у свёрнутых видно число пунктов и метку, если внутри что-то не в норме или вышло обновление. Заголовки страниц совпадают с пунктами меню.
+- The menu is grouped by what a section relates to: "Server", "Console and images", "Logs", "BMC", "Panel". Only the group of the current section is open. Collapsed groups show the number of items and a mark if something inside is not normal or an update is available. Page titles match the menu items.
 
 ## v0.2.5 — 2026-12-05
 
-### Изменено
+### Changed
 
-- Вентиляторы больше не зашиты по номерам разъёмов. Вентилятор, который не крутился за время хранения истории (7 дней) или не даёт показаний, скрыт как пустой разъём, а его записи в журнале помечены известными. Вентилятор, который крутился и встал, — авария с подсказкой: если его сняли, скройте датчик.
-- Записи о порогах в журнале переведены: «Ниже аварийного порога: 0 при пороге 85,40 В», «Снова в норме: …».
-- Разделы настройки называются по пунктам меню; вкладки сверху убраны, они повторяли меню. «Сервер» появился в меню.
-- Политика после пропадания питания осталась только на странице «Питание и напряжения».
-- «Датчики и пороги»: кнопки «Сохранить» и «Отменить» видны только в изменённой строке, дробные пороги в полях с запятой.
-- Несуществующий адрес открывает страницу «Страница не найдена», а не главную.
+- Fans are no longer hardcoded by connector number. A fan that did not spin during the history retention period (7 days) or gives no readings is hidden as an empty connector, and its log entries are marked as known. A fan that spun and stopped is a failure with a hint: if it was removed, hide the sensor.
+- Threshold entries in the log are translated: "Below critical threshold: 0 at threshold 85.40 V", "Back to normal: …".
+- Settings sections are named after the menu items. The tabs at the top are removed, as they repeated the menu. "Server" appeared in the menu.
+- The policy after power loss remains only on the "Power and voltages" page.
+- "Sensors and thresholds": the "Save" and "Cancel" buttons are visible only in a changed row, fractional thresholds are shown with a comma in the fields.
+- A non-existent address opens the "Page not found" page, not the home page.
 
-### Исправлено
+### Fixed
 
-- Экран KVM переподключается сам после перезапуска клиента панелью, а не остаётся отключённым.
-- «Службы»: выключенный порт показан прочерком, а не «-1».
-- «Последняя причина» события питания переведена («команда IPMI», «пропадание сети»).
-- Шкала у датчиков без порогов не рисуется: вместо неё «порогов нет».
-- «Образы и приводы» не ссылается на блок «Приводы», пока его нет на странице.
-- Экран KVM, выключенный в настройках панели, показывает спокойную подсказку, а кнопка «Включить экран» неактивна.
-- Мелочи: «Установлена» вместо «Стоит» в «Обновлении панели», модель по FRU показана текстом, а не полем ввода.
+- The KVM screen reconnects by itself after the panel restarts the client, instead of staying disconnected.
+- "Services": a disabled port is shown with a dash, not "-1".
+- The "Last cause" of a power event is translated ("IPMI command", "AC power lost").
+- The scale is not drawn for sensors without thresholds: "no thresholds" is shown instead.
+- "Images and drives" does not refer to the "Drives" block while it is not on the page.
+- A KVM screen turned off in the panel settings shows a calm hint, and the "Turn on screen" button is inactive.
+- Small things: clearer wording for the installed version on the "Update" page, the FRU model is shown as text, not as an input field.
 
 ## v0.2.4 — 2026-12-05
 
-### Изменено
+### Changed
 
-- Экран KVM: если BMC не присылает картинку, панель сама перезапускает клиент, до 5 попыток, и экран переподключается без нажатий. Во время попыток видно «попытка N из 5». Убран неверный совет про обесточивание сервера.
+- KVM screen: if the BMC sends no picture, the panel restarts the client itself, up to 5 attempts, and the screen reconnects without any clicks. During the attempts "attempt N of 5" is shown. The wrong advice about de-energising the server is removed.
 
 ## v0.2.3 — 2026-12-04
 
-### Исправлено
+### Fixed
 
-- На мониторе поменьше кнопки в шапке блоков (например, у экрана KVM) переносятся строкой ниже, а не сжимаются с обрезанными надписями и не уходят за край.
+- On a smaller monitor, the buttons in block headers (for example, of the KVM screen) wrap to the next line instead of being squeezed with cut-off labels or going past the edge.
 
-### Добавлено
+### Added
 
-- README и инструкция по установке на английском (`README.en.md`, `deploy/install/README.en.md`, в архиве выпуска — `INSTALL.md`).
+- The README and the installation guide in English (`README.en.md`, `deploy/install/README.en.md`, `INSTALL.md` in the release archive).
 
 ## v0.2.2 — 2026-12-04
 
-### Изменено
+### Changed
 
-- Выпуски выходят и на GitHub (https://github.com/Jeekkaaaa/bmc-panel, зеркало GitLab). Установщики и проверка обновлений в панели берут их оттуда; `UPDATE_URL` и `BMC_PANEL_REPO` по-прежнему могут указывать на GitLab.
+- Releases are also published on GitHub (https://github.com/Jeekkaaaa/bmc-panel, a GitLab mirror). The installers and the update check in the panel take them from there. `UPDATE_URL` and `BMC_PANEL_REPO` can still point to GitLab.
 
 ## v0.2.1 — 2026-12-04
 
-### Добавлено
+### Added
 
-- Установка не только в Debian: `install.sh` ставит панель в Ubuntu, Fedora, Rocky Linux / AlmaLinux / RHEL и Arch Linux (apt, dnf или pacman), открывает порт в firewalld или ufw, учитывает SELinux.
+- Installation not only on Debian: `install.sh` installs the panel on Ubuntu, Fedora, Rocky Linux / AlmaLinux / RHEL and Arch Linux (apt, dnf or pacman), opens the port in firewalld or ufw, and takes SELinux into account.
 
-### Изменено
+### Changed
 
-- В примерах, тестах, заглушке и снимках экрана адреса из документационных диапазонов (192.0.2.0/24, 198.51.100.0/24).
+- Examples, tests, the fake BMC and screenshots use addresses from documentation ranges (192.0.2.0/24, 198.51.100.0/24).
 
 ## v0.2.0 — 2026-12-04
 
-### Добавлено
+### Added
 
-- Обновления из панели: раз в 6 часов панель проверяет новый выпуск, показывает «Обновление vX» в шапке и что нового на странице «Обновление панели». По кнопке скачивает архив, сверяет SHA-256, проверяет, что новый файл запускается, подменяет себя и перезапускается; сама ничего не ставит. Проверку можно выключить, `UPDATE_URL=off` выключает обновления совсем.
-- Выпуски публикуются с суммой SHA-256, установщик её сверяет.
+- Updates from the panel: every 6 hours the panel checks for a new release, shows "Update vX" in the header and what is new on the "Panel update" page. On a button press it downloads the archive, checks SHA-256, checks that the new file starts, replaces itself and restarts. It installs nothing on its own. The check can be turned off, and `UPDATE_URL=off` turns updates off completely.
+- Releases are published with a SHA-256 sum, and the installer checks it.
 
 ## v0.1.0 — 2026-12-04
 
-Первый открытый выпуск.
+First open release.
 
-### Добавлено
+### Added
 
-- Документация: устройство BMC RD450x (IPMI, веб-API MegaRAC, особенности ATX-сборки), поиск BMC в сети, слои проекта, принципы вида и эскиз.
-- Выбран стек: Go, ipmitool, SQLite, React + TypeScript на Vite.
-- Выбрано направление вида: жанр панелей BMC вендоров и Grafana.
-- Сервер на Go: опрос BMC по IPMI и веб-API MegaRAC, сводка подсистем, история датчиков в SQLite, журнал действий, вход с паролем и одноразовым кодом, консоль SOL по WebSocket, заглушка BMC для разработки.
-- Интерфейс: панель, железо, журналы, настройка (загрузка, пороги, сеть и время, службы, пользователи), консоль, обслуживание BMC; тёмная тема в жанре панелей BMC вендоров.
-- Ложные для ATX-корпуса датчики и записи журнала (PSU1/PSU2, пустой FAN1, пустые слоты памяти, ошибка видео из-за GTX 1060) скрыты или помечены как известные.
-- Тесты границ слоёв на сервере и в интерфейсе.
-- Панель работает под префиксом за обратным прокси (`BASE_PATH`), в том числе через прокси редактора.
-- Поиск BMC в сети: если адрес сменился, панель находит контроллер сама и проверяет, что он тот же. Кнопка «Найти BMC».
-- Экран сервера в браузере: родной клиент KVM запускается в панели и показывается через noVNC. Загрузка образов ISO для подключения к серверу.
-- Экран KVM показывает кадры в секунду и предупреждает, если BMC не присылает картинку, с подсказкой, что делать.
-- Экран KVM: меню «Клавиши» с сочетаниями, которые браузер не пропускает (Del/F2/F11/F12 при загрузке, Ctrl+Alt+F1…F7, Alt+Tab, Win и другие), и кнопка «Снимок» — PNG того, что сейчас на экране.
-- Экран KVM: «Вставить текст» — текст печатается на сервере нажатиями клавиш (латиница, цифры, знаки, Enter), с ходом печати и остановкой; про символы, которые не напечатать, окно предупреждает заранее.
-- Смена сети BMC с откатом: панель ищет BMC по новым настройкам и просит подтвердить их в течение 2 минут, иначе возвращает старые; кнопки «Оставить новые» и «Вернуть старые», всё в журнале действий.
-- Журнал «Входы в BMC»: кто, когда, откуда и как входил в BMC (веб, SSH, IPMI), неудачные входы отдельно. BMC стирает журнал при перезапуске, поэтому панель забирает его раз в 15 минут и перед перезапуском BMC и хранит у себя.
-- «Копии настроек BMC»: копия всех настроек BMC в панель одной кнопкой, раз в сутки автоматически, если что-то изменилось; что изменилось с прошлой копии, скачивание и загрузка файла. Восстановление — только после ввода имени сервера, и перед ним панель сама сохраняет текущие настройки.
-- «Образы и приводы»: BMC сам подключает ISO к серверу с общей папки NFS/Samba, без экрана KVM; приводы CD/DVD, дискета и диск с кнопками «Подключить» и «Отключить». Панель может раздавать свою папку образов по Samba только для чтения.
-- Мастер первичной настройки: учётка панели (по желанию с одноразовыми кодами), поиск BMC в подсетях с выбором из найденного или адресом вручную, учётка BMC с проверкой на глазах — сеть, IPMI, веб, плата, часы — и итог с тем, что панель дальше делает сама. Открывается, пока учётки панели или BMC нет в окружении и в базе.
-- Установщик: на хосте Proxmox одна команда создаёт контейнер LXC с Debian и ставит панель; в готовый Debian — `install.sh`. Повторный запуск обновляет панель. Выпуски с архивом в GitLab (`scripts/release.sh`).
-- Название сервера: задаётся на последнем шаге мастера и в «Настройка → Сервер», видно в шапке и во вкладке, его вводят для снятия питания и восстановления настроек BMC.
-- Лицензия: все права защищены, код открыт для ознакомления и установки.
+- Documentation: the structure of the RD450x BMC (IPMI, MegaRAC web API, quirks of the ATX build), BMC discovery on the network, project layers, look and feel principles and a sketch.
+- The stack is chosen: Go, ipmitool, SQLite, React + TypeScript on Vite.
+- The look direction is chosen: the genre of vendor BMC panels and Grafana.
+- Go server: BMC polling over IPMI and the MegaRAC web API, a subsystem summary, sensor history in SQLite, an action log, sign-in with a password and a one-time code, an SOL console over WebSocket, a fake BMC for development.
+- Interface: dashboard, hardware, logs, settings (boot, thresholds, network and time, services, users), console, BMC maintenance; a dark theme in the genre of vendor BMC panels.
+- Sensors and log entries that are false for an ATX case (PSU1/PSU2, empty FAN1, empty memory slots, a video error because of the GTX 1060) are hidden or marked as known.
+- Layer boundary tests on the server and in the interface.
+- The panel works under a prefix behind a reverse proxy (`BASE_PATH`), including through the editor proxy.
+- BMC discovery on the network: if the address changed, the panel finds the controller by itself and checks that it is the same one. A "Find BMC" button.
+- The server screen in the browser: the native KVM client is started in the panel and shown through noVNC. Upload of ISO images to attach to the server.
+- The KVM screen shows frames per second and warns if the BMC sends no picture, with a hint on what to do.
+- KVM screen: a "Keys" menu with combinations the browser does not let through (Del/F2/F11/F12 at boot, Ctrl+Alt+F1…F7, Alt+Tab, Win and others) and a "Snapshot" button, a PNG of what is on the screen now.
+- KVM screen: "Paste text". The text is typed on the server by key presses (Latin letters, digits, punctuation, Enter), with typing progress and a stop button. The window warns in advance about characters that cannot be typed.
+- BMC network change with rollback: the panel looks for the BMC at the new settings and asks you to confirm them within 2 minutes, otherwise it restores the old ones. "Keep new" and "Restore old" buttons, everything in the action log.
+- The "BMC logins" log: who, when, from where and how signed in to the BMC (web, SSH, IPMI), failed sign-ins separately. The BMC erases the log on restart, so the panel fetches it every 15 minutes and before a BMC restart, and stores it.
+- "Config backups": a copy of all BMC settings into the panel with one button, automatically once a day if something changed. It shows what changed since the last copy, with file download and upload. Restore only after typing the server name, and before it the panel saves the current settings itself.
+- "Images and drives": the BMC itself attaches an ISO to the server from an NFS/Samba shared folder, without the KVM screen. CD/DVD drives, a floppy and a disk with "Attach" and "Detach" buttons. The panel can serve its image folder over Samba, read-only.
+- The first-run setup wizard: the panel account (optionally with one-time codes), BMC search in subnets with a choice from the found ones or a manual address, the BMC account with a live check (network, IPMI, web, board, clock), and a summary of what the panel does by itself next. It opens while the panel or BMC account is missing from the environment and the database.
+- Installer: on a Proxmox host one command creates an LXC container with Debian and installs the panel. For an existing Debian, `install.sh`. A repeated run updates the panel. Releases with an archive in GitLab (`scripts/release.sh`).
+- Server name: set on the last wizard step and in "Settings → Server", shown in the header and the tab, typed to remove power and to restore BMC settings.
+- License: all rights reserved, the code is open for viewing and installation.
 
-### Изменено
+### Changed
 
-- Правила сборки RD450x в корпусе ATX (ложные датчики БП, пустой FAN1, ошибка видео при загрузке) включаются, только если плата узнана как RD450x, или вручную в «Настройка → Сервер». На других серверах эти датчики и записи считаются настоящими.
+- The RD450x build rules for an ATX case (false PSU sensors, empty FAN1, video error at boot) are enabled only if the board is recognised as an RD450x, or manually in "Settings → Server". On other servers these sensors and entries are considered real.
 
-### Исправлено
+### Fixed
 
-- Смена статического адреса BMC: адрес меняется последней командой, а не второй — раньше маска и шлюз уходили на старый адрес, где BMC уже не было.
-- Экран KVM больше не гаснет сам сразу после повторного включения: таймер простоя прошлого запуска сбрасывается.
-- Экран KVM после перезапуска BMC: панель заново входит в веб BMC, если вместо файла запуска пришёл пустой шаблон без jar.
-- Экран KVM запускается на настоящем BMC: класс клиента из манифеста, запуск из распакованной папки, TLS 1.0 для порта KVM.
-- Экран KVM занимает всю высоту окна браузера, без пустых полей вокруг окна клиента.
-- Экран KVM показывает только картинку сервера, без меню Java-клиента; меню включается переключателем.
-- Службы BMC (SSH, telnet, носители, KVM) включаются, выключаются и меняют тайм-аут из панели.
+- Changing the static BMC address: the address is changed by the last command, not the second one. Before, the mask and gateway went to the old address, where the BMC no longer was.
+- The KVM screen no longer turns itself off right after being turned on again: the idle timer of the previous run is reset.
+- KVM screen after a BMC restart: the panel signs in to the BMC web again if an empty template without a jar came instead of the launch file.
+- The KVM screen starts on a real BMC: the client class from the manifest, launch from the unpacked folder, TLS 1.0 for the KVM port.
+- The KVM screen takes the whole height of the browser window, with no empty margins around the client window.
+- The KVM screen shows only the server picture, without the Java client menu. The menu is enabled with a switch.
+- BMC services (SSH, telnet, media, KVM) are turned on and off and their timeout is changed from the panel.

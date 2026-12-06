@@ -214,6 +214,10 @@ export interface BmcEvent {
   severity: EventSeverity;
   known: boolean;
   note: string;
+  /** тревога (наступление события), а не возврат в норму */
+  asserted?: boolean;
+  /** какой порог задела запись («Lower Non-critical»); нет — запись не о пороге */
+  threshold?: string;
 }
 
 export interface EventsResponse {

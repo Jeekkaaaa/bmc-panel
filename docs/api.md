@@ -128,10 +128,10 @@ HTTP + JSON, всё под `/api`. Вход — cookie `bmcpanel_session` (HttpO
 {"used": 39, "capacity": 3640, "offsetMin": 240,
  "items": [{"id": 703, "time": "2026-12-03T00:23:08Z", "sensor": "SYS PWR Status", "message": "Питание выключено",
             "original": "Power Unit SYS PWR Status | Power off/down | Asserted",
-            "severity": "info", "known": false, "note": ""}]}
+            "severity": "info", "known": false, "note": "", "asserted": true, "threshold": "Lower Non-critical"}]}
 ```
 
-Время записей переведено из пояса BMC в UTC на `offsetMin`. `severity`: `crit`, `warn`, `info`, `ok`. `known` — известная безвредная запись (ошибка видео из-за GTX 1060, ложные PSU), `note` — пояснение. `time` = `null`, если запись до синхронизации часов.
+Время записей переведено из пояса BMC в UTC на `offsetMin`. `severity`: `crit`, `warn`, `info`, `ok`. `known` — известная безвредная запись (ошибка видео из-за GTX 1060, ложные PSU), `note` — пояснение. `time` = `null`, если запись до синхронизации часов. `asserted` — тревога (наступление события), `false` — возврат в норму. `threshold` — какой порог задела запись (`Lower Non-critical`, `Upper Critical` и т. п.), у записей не о пороге поля нет: по нему журнал склеивает идущие подряд записи одного датчика об одном пороге, от четырёх и больше, в одну строку.
 
 `GET /api/events.csv` — выгрузка.
 `POST /api/events/clear` — `{"confirm": "yes"}`. Перед очисткой копия журнала сохраняется в панели.

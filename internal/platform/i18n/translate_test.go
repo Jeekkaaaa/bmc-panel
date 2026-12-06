@@ -45,3 +45,17 @@ func TestJSON(t *testing.T) {
 		t.Fatal("ru")
 	}
 }
+
+func TestThresholdEvents(t *testing.T) {
+	cases := map[string]string{
+		"На предупредительном пороге: 820 об/мин":                "At warning threshold: 820 RPM",
+		"Ниже аварийного порога: 0 В, порог 85,40":               "Below critical threshold: 0 V, threshold 85.40",
+		"Снова в норме: 984 об/мин, предупредительный порог 820": "Back to normal: 984 RPM, warning threshold 820",
+		"Выше предупредительного порога: 81 °C, порог 80":        "Above warning threshold: 81 °C, threshold 80",
+	}
+	for in, want := range cases {
+		if got := T(EN, in); got != want {
+			t.Errorf("%q → %q, want %q", in, got, want)
+		}
+	}
+}

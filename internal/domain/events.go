@@ -17,6 +17,10 @@ type Event struct {
 	Severity Status     `json:"severity"` // ok, info(off), warn, crit
 	Known    bool       `json:"known"`
 	Note     string     `json:"note"`
+	// Asserted — запись о наступлении события (тревога), а не о его окончании.
+	Asserted bool `json:"asserted"`
+	// Threshold — какой порог задела запись («Lower Non-critical»), пусто — не о пороге.
+	Threshold string `json:"threshold,omitempty"`
 }
 
 // SeverityInfo — сведение. В JSON уходит "info".
@@ -87,7 +91,8 @@ func shortSensor(s string) string {
 func ClassifyEvents(list []bmc.Event, atx bool, emptyFans map[string]bool) []Event {
 	out := make([]Event, 0, len(list))
 	for _, e := range list {
-		ev := Event{ID: e.ID, Sensor: shortSensor(e.Sensor), Message: e.Message, Original: e.Raw, Severity: SeverityInfo}
+		ev := Event{ID: e.ID, Sensor: shortSensor(e.Sensor), Message: e.Message, Original: e.Raw, Severity: SeverityInfo,
+			Asserted: e.Asserted, Threshold: thresholdKind(e.Message)}
 		if !e.Time.IsZero() {
 			t := e.Time
 			ev.Time = &t

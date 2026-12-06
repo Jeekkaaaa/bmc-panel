@@ -46,6 +46,16 @@ func defaultEvents() []bmc.Event {
 		{ID: 0x710, Time: at("2026-12-04 09:51:08"), Sensor: "Power Unit SYS PWR Status", Message: "Power off/down", Asserted: true},
 		{ID: 0x711, Time: at("2026-12-04 09:58:01"), Sensor: "Power Unit SYS PWR Status", Message: "Power off/down", Asserted: false},
 		{ID: 0x712, Time: at("2026-12-04 09:59:42"), Sensor: "System Firmware Progress System Firmwares", Message: "Unrecoverable video controller failure", Asserted: true},
+		// Вентилятор у самого порога: BMC раз за разом пишет тревогу и возврат в норму.
+		{ID: 0x720, Time: at("2026-12-05 03:24:51"), Sensor: "Fan System Fan2", Message: "Lower Non-critical going low (Reading 820 < Threshold 820 RPM)", Asserted: true},
+		{ID: 0x721, Time: at("2026-12-05 03:26:07"), Sensor: "Fan System Fan2", Message: "Lower Non-critical going low (Reading 984 > Threshold 820 RPM)", Asserted: false},
+		{ID: 0x722, Time: at("2026-12-05 03:29:35"), Sensor: "Fan System Fan2", Message: "Lower Non-critical going low (Reading 820 < Threshold 820 RPM)", Asserted: true},
+		{ID: 0x723, Time: at("2026-12-05 03:30:38"), Sensor: "Fan System Fan2", Message: "Lower Non-critical going low (Reading 984 > Threshold 820 RPM)", Asserted: false},
+		{ID: 0x724, Time: at("2026-12-05 03:36:33"), Sensor: "Fan System Fan2", Message: "Lower Non-critical going low (Reading 820 < Threshold 820 RPM)", Asserted: true},
+		{ID: 0x725, Time: at("2026-12-05 03:37:01"), Sensor: "Fan System Fan2", Message: "Lower Non-critical going low (Reading 902 > Threshold 820 RPM)", Asserted: false},
+		{ID: 0x726, Time: at("2026-12-05 03:41:52"), Sensor: "Fan System Fan2", Message: "Lower Non-critical going low (Reading 820 < Threshold 820 RPM)", Asserted: true},
+		{ID: 0x727, Time: at("2026-12-05 03:42:21"), Sensor: "Fan System Fan2", Message: "Lower Non-critical going low (Reading 984 > Threshold 820 RPM)", Asserted: false},
+		{ID: 0x728, Time: at("2026-12-05 03:45:44"), Sensor: "Fan System Fan2", Message: "Lower Non-critical going low (Reading 820 < Threshold 820 RPM)", Asserted: true},
 	}
 }
 

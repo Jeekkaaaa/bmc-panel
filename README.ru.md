@@ -120,6 +120,10 @@ cd web && pnpm lint && pnpm test && pnpm build
 
 Разработка, задачи и доска — в GitLab: https://gitlab.jeekkaaaa.com/root/bmc-panel. Зеркало и выпуски — на GitHub: https://github.com/Jeekkaaaa/bmc-panel.
 
+## Поддержать проект
+
+Если bmc-panel сэкономил вам время, можно [угостить автора кофе на Ko-fi](https://ko-fi.com/jeekkaaaa).
+
 ## Лицензия
 
 Все права защищены: код открыт для ознакомления и установки официальным установщиком, копировать, изменять и распространять его нельзя. Подробно — [LICENSE](LICENSE).

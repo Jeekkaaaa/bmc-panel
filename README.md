@@ -111,6 +111,10 @@ Everything comes from the environment; on a server, from the service environment
 
 Development, issues and the board live in GitLab: https://gitlab.jeekkaaaa.com/root/bmc-panel. GitHub holds a mirror and the releases: https://github.com/Jeekkaaaa/bmc-panel.
 
+## Support
+
+If bmc-panel saved you time, you can [buy me a coffee on Ko-fi](https://ko-fi.com/jeekkaaaa).
+
 ## License
 
 All rights reserved: the source code is published for reference and for installation with the official installer; copying, modifying and redistributing it is not permitted. See [LICENSE](LICENSE).

@@ -36,6 +36,8 @@ export const t = makeT({
   "Обновление": "Update",
   " · есть новое": " · new version",
   "версия панели и выпуски": "panel version and releases",
+  "Поддержать проект": "Support the project",
+  "Ko-fi, откроется в новой вкладке": "Ko-fi, opens in a new tab",
   "Выйти": "Sign out",
   "Язык": "Language",
   "Сервер": "Server",

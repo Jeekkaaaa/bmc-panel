@@ -1,30 +1,32 @@
-# Образы ISO без экрана
+# ISO images without the screen
 
-BMC RD450x умеет сам монтировать общую папку (NFS или Samba) и подключать образ из неё к серверу как USB-привод CD/DVD, дискету или диск. Экран KVM и компьютер с Java-клиентом для этого не нужны. В меню веб-интерфейса BMC пункт «Images Redirection» скрыт, но прошивка его поддерживает: в `getprojectcfg.asp` есть `IMG_REDIRECTION` и `RMEDIA`.
+[Русский](media.ru.md) · **English**
 
-Раздел панели «Образы и приводы» показывает приводы, папку и загруженные в панель образы.
+The BMC RD450x can mount a shared folder itself (NFS or Samba) and attach an image from it to the server as a USB CD/DVD drive, floppy or disk. The KVM screen and a computer with the Java client are not needed for this. In the BMC web interface menu the "Images Redirection" item is hidden, but the firmware supports it: `getprojectcfg.asp` has `IMG_REDIRECTION` and `RMEDIA`.
 
-## Вызовы BMC
+The panel section "Images and drives" shows the drives, the folder and the images uploaded to the panel.
 
-- `getmediacfg` / `setmediacfg` — папка: `RMEDIAENABLE`, `IP_ADDR`, `SRC_PATH`, `SHR_TYPE` (0 — NFS, 1 — Samba), `UNAME`, `PWORD`, `DOMAIN_NAME`. Сохранённый пароль BMC не отдаёт (`PWORD` пустой), поэтому для Samba пароль отправляется при каждом сохранении; без него ответ `HAPI_STATUS 410` (код 0x9A).
-- `getrmediaimages` — образы в папке (`IMAGE_INDEX`, `IMAGE_NAME`, `IMAGE_TYPE`: 1 — CD, 2 — дискета, 4 — диск). `HAPI_STATUS -1` — папку смонтировать не удалось.
-- `getrmediacfg` — приводы: `IMAGE_TYPE`, `IMAGE_TYPE_INDEX`, `IMAGE_NAME`, `IMAGE_REDIRECT` (0 — свободен, 1 — подключён, 100 — подключается, иначе код ошибки).
-- `startredirection` — `MEDIA_TYPE=1`, `IMAGE_TYPE`, `IMAGE_INDEX` (при подключении — номер образа, при отключении — номер привода), `START_BIT` 1/0.
+## BMC calls
 
-Код — `internal/bmc/web/media.go`, правила — `internal/app/remotemedia.go`.
+- `getmediacfg` / `setmediacfg` — the folder: `RMEDIAENABLE`, `IP_ADDR`, `SRC_PATH`, `SHR_TYPE` (0 — NFS, 1 — Samba), `UNAME`, `PWORD`, `DOMAIN_NAME`. The BMC does not return the saved password (`PWORD` is empty), so for Samba the password is sent on every save; without it the reply is `HAPI_STATUS 410` (code 0x9A).
+- `getrmediaimages` — images in the folder (`IMAGE_INDEX`, `IMAGE_NAME`, `IMAGE_TYPE`: 1 — CD, 2 — floppy, 4 — disk). `HAPI_STATUS -1` — the folder could not be mounted.
+- `getrmediacfg` — drives: `IMAGE_TYPE`, `IMAGE_TYPE_INDEX`, `IMAGE_NAME`, `IMAGE_REDIRECT` (0 — free, 1 — attached, 100 — attaching, otherwise an error code).
+- `startredirection` — `MEDIA_TYPE=1`, `IMAGE_TYPE`, `IMAGE_INDEX` (on attach — the image number, on detach — the drive number), `START_BIT` 1/0.
 
-## Папка панели
+The code is `internal/bmc/web/media.go`, the rules are `internal/app/remotemedia.go`.
 
-Панель раздаёт свою папку образов (`DATA_DIR/media`) по Samba только для чтения: `deploy/smb.conf`, учётка `bmcmedia` без входа в систему, пароль в `MEDIA_SHARE_PASSWORD`. Включается переменной `MEDIA_SHARE_HOST` — адресом, по которому BMC достучится до панели; тогда в разделе появляется кнопка «Папка панели». Порт 445 в контейнере открыт только сети BMC (`deploy/bmc-panel.nft`).
+## Panel folder
 
-## Сеть: BMC должен дойти до папки
+The panel serves its own image folder (`DATA_DIR/media`) over Samba, read-only: `deploy/smb.conf`, account `bmcmedia` without system login, password in `MEDIA_SHARE_PASSWORD`. It is enabled by the `MEDIA_SHARE_HOST` variable, the address at which the BMC can reach the panel; then the "Panel folder" button appears in the section. Port 445 in the container is open only to the BMC network (`deploy/bmc-panel.nft`).
 
-BMC подключается к папке сам, поэтому ему нужен маршрут до машины с ней. Если панель и BMC в одной сети или между их сетями есть маршрут, ничего делать не надо. Если панель в сети, которую BMC не знает (например, во внутренней сети за NAT хоста, а шлюз BMC — домашний роутер), пакеты BMC до панели уходят в никуда, а `getrmediaimages` отвечает `-1`.
+## Network: the BMC must reach the folder
 
-Варианты, любой из них решает:
+The BMC connects to the folder itself, so it needs a route to the machine that holds it. If the panel and the BMC are on the same network, or there is a route between their networks, nothing needs to be done. If the panel is on a network the BMC does not know (for example, an internal network behind the host NAT, while the BMC gateway is a home router), packets from the BMC to the panel go nowhere, and `getrmediaimages` answers `-1`.
 
-1. Проброс на хосте: TCP 445 с адреса хоста в сети BMC на адрес панели. Тогда `MEDIA_SHARE_HOST` — адрес хоста.
-2. Второй адрес контейнеру прямо в сети BMC, свободный и вне пула DHCP. Тогда `MEDIA_SHARE_HOST` — этот адрес.
-3. Маршрут на роутере сети BMC до сети панели.
+Options, any of them solves it:
 
-Своя папка NFS/Samba в сети BMC (например, NAS) работает и без этого: её можно указать кнопкой «Своя папка…».
+1. Forwarding on the host: TCP 445 from the host address on the BMC network to the panel address. Then `MEDIA_SHARE_HOST` is the host address.
+2. A second address for the container directly on the BMC network, free and outside the DHCP pool. Then `MEDIA_SHARE_HOST` is this address.
+3. A route on the BMC network router to the panel network.
+
+Your own NFS/Samba folder on the BMC network (for example, a NAS) works without this: you can set it with the "Custom folder…" button.

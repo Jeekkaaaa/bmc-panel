@@ -4,7 +4,7 @@
 
 A clear web panel for a server's BMC. One panel, one server. Built and tested on a Lenovo ThinkServer RD450x with AMI MegaRAC SP 2.36: the stock web interface of this BMC is awkward, and its remote screen only opens in an old Java client. The panel puts everything you need on one page and needs nothing installed on your computer. With other AMI MegaRAC BMCs most features work; with any other BMC you get what plain IPMI offers: power, sensors, event log, boot device.
 
-> The panel interface is in Russian and English: the language follows the browser and can be switched in the user menu or on the sign-in page. The detailed documents in `docs/` are in Russian.
+> The panel interface is in Russian and English: the language follows the browser and can be switched in the user menu or on the sign-in page. The detailed documents in `docs/` are in English, with Russian versions next to them (`*.ru.md`).
 
 ## Screenshots
 
@@ -106,6 +106,22 @@ Everything comes from the environment; on a server, from the service environment
 | `DATA_DIR` | where `panel.db` lives, default `./data` |
 | `COOKIE_SECURE` | `0` allows logging in over plain http (local use only) |
 | `POLL_INTERVAL`, `HISTORY_DAYS` | pause between sensor polls (15s, counted from the end of the previous poll) and days of history to keep (7) |
+
+## Documents
+
+| File | About |
+|---|---|
+| [docs/architecture.md](docs/architecture.md) | layers, stack, where the panel runs |
+| [docs/api.md](docs/api.md) | API between the interface and the server |
+| [docs/bmc-megarac.md](docs/bmc-megarac.md) | how this BMC works: IPMI, web API, sensors, quirks of the board in an ATX case |
+| [docs/design.md](docs/design.md) | look and feel, palette, mockup |
+| [docs/discovery.md](docs/discovery.md) | how the panel finds the BMC on the network |
+| [docs/setup.md](docs/setup.md) | initial setup wizard |
+| [docs/deploy.md](docs/deploy.md) | what the installer sets up, manual update |
+| [docs/kvm.md](docs/kvm.md) | server screen via JViewer and noVNC |
+| [docs/media.md](docs/media.md) | ISO images from a network share without the screen |
+| [CHANGELOG.md](CHANGELOG.md) | changes (in Russian) |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | development rules (in Russian) |
 
 ## Repositories
 

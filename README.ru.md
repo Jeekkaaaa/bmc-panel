@@ -42,10 +42,10 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/Jeekkaaaa/bmc-panel/main
 - **Настройка.** Устройство загрузки, поведение после пропажи питания, пороги датчиков и скрытие ложных, сеть и время BMC, службы, пользователи.
 - **Русский и английский.** Язык берётся из браузера, переключается в меню под именем и на странице входа; сервер отвечает на том же языке.
 - **Учётка панели.** Смена пароля и имени для входа, одноразовые коды с QR-кодом для приложения, список сеансов с адресом и браузером; лишний сеанс можно завершить.
-- **Консоль.** Текстовая консоль Serial-over-LAN в браузере. Экран сервера (KVM): панель запускает родной Java-клиент BMC в виртуальном экране и показывает его в браузере через noVNC, с Ctrl+Alt+Del и полным экраном ([docs/kvm.md](docs/kvm.md)).
+- **Консоль.** Текстовая консоль Serial-over-LAN в браузере. Экран сервера (KVM): панель запускает родной Java-клиент BMC в виртуальном экране и показывает его в браузере через noVNC, с Ctrl+Alt+Del и полным экраном ([docs/kvm.ru.md](docs/kvm.ru.md)).
 - **Образы дисков.** Загрузка ISO в панель, чтобы подключить их к серверу как привод через окно Virtual Media клиента KVM.
 - **Обновления.** Раз в 6 часов панель проверяет новые выпуски и ставит выпуск по кнопке, сверив его сумму SHA-256.
-- **Поиск BMC** в своих подсетях по IPMI-пингу, с проверкой MAC и серийного номера: при первом запуске, после 3 минут без связи и по кнопке ([docs/discovery.md](docs/discovery.md)).
+- **Поиск BMC** в своих подсетях по IPMI-пингу, с проверкой MAC и серийного номера: при первом запуске, после 3 минут без связи и по кнопке ([docs/discovery.ru.md](docs/discovery.ru.md)).
 
 Прошивку BMC и BIOS и сброс к заводским настройкам панель не делает: это только через родной интерфейс.
 
@@ -57,7 +57,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/Jeekkaaaa/bmc-panel/main
 # сервер на заглушке BMC: питание, датчики, журнал работают как у настоящего
 BMC_FAKE=1 PANEL_PASSWORD=dev COOKIE_SECURE=0 go run ./cmd/bmc-panel
 
-# то же без учёток: откроется мастер первичной настройки (docs/setup.md)
+# то же без учёток: откроется мастер первичной настройки (docs/setup.ru.md)
 BMC_FAKE=1 COOKIE_SECURE=0 DATA_DIR=/tmp/bmc-setup go run ./cmd/bmc-panel
 
 # интерфейс с горячей перезагрузкой: http://localhost:5190 (запросы /api уходят на :8090)
@@ -77,7 +77,7 @@ cd web && pnpm lint && pnpm test && pnpm build
 
 Всё из окружения, на сервере — файл окружения службы с правами 600. Учётки панели и BMC можно не задавать:
 тогда при первом заходе откроется мастер первичной настройки и сохранит их в базе панели
-([docs/setup.md](docs/setup.md)). Заданное в окружении важнее сохранённого мастером.
+([docs/setup.ru.md](docs/setup.ru.md)). Заданное в окружении важнее сохранённого мастером.
 
 | Переменная | Что это |
 |---|---|
@@ -103,18 +103,22 @@ cd web && pnpm lint && pnpm test && pnpm build
 
 ## Развёртывание
 
-Установщиком — [deploy/install/README.ru.md](deploy/install/README.ru.md), устройство на машине и ручное обновление — [docs/deploy.md](docs/deploy.md).
+Установщиком — [deploy/install/README.ru.md](deploy/install/README.ru.md), устройство на машине и ручное обновление — [docs/deploy.ru.md](docs/deploy.ru.md).
 
 ## Документы
 
 | Файл | О чём |
 |---|---|
-| [docs/architecture.md](docs/architecture.md) | слои, стек, где работает панель |
-| [docs/api.md](docs/api.md) | API между интерфейсом и сервером |
+| [docs/architecture.ru.md](docs/architecture.ru.md) | слои, стек, где работает панель |
+| [docs/api.ru.md](docs/api.ru.md) | API между интерфейсом и сервером |
 | [web/README.md](web/README.md) | интерфейс: слои и правила импортов |
-| [docs/bmc-megarac.md](docs/bmc-megarac.md) | как устроен этот BMC: IPMI, веб-API, датчики, особенности платы в ATX-корпусе |
-| [docs/design.md](docs/design.md) | принципы вида, палитра, эскиз |
-| [docs/discovery.md](docs/discovery.md) | как панель находит BMC в сети |
+| [docs/bmc-megarac.ru.md](docs/bmc-megarac.ru.md) | как устроен этот BMC: IPMI, веб-API, датчики, особенности платы в ATX-корпусе |
+| [docs/design.ru.md](docs/design.ru.md) | принципы вида, палитра, эскиз |
+| [docs/discovery.ru.md](docs/discovery.ru.md) | как панель находит BMC в сети |
+| [docs/setup.ru.md](docs/setup.ru.md) | мастер первичной настройки |
+| [docs/deploy.ru.md](docs/deploy.ru.md) | что ставит установщик, ручное обновление |
+| [docs/kvm.ru.md](docs/kvm.ru.md) | экран сервера через JViewer и noVNC |
+| [docs/media.ru.md](docs/media.ru.md) | образы ISO с общей папки без экрана |
 | [CHANGELOG.md](CHANGELOG.md) | изменения |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | правила разработки |
 

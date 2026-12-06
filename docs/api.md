@@ -1,55 +1,57 @@
-# API панели
+# Panel API
 
-HTTP + JSON, всё под `/api`. Вход — cookie `bmcpanel_session` (HttpOnly, SameSite=Strict). Без входа любой адрес, кроме `/api/session`, `/api/login`, `/api/setup` и `/api/setup/account`, отвечает 401.
+[Русский](api.ru.md) · **English**
 
-Ошибки: код 4xx/5xx и тело `{"error": "текст для человека"}`. Действия, которые меняют сервер или BMC, пишутся в журнал панели.
+HTTP + JSON, everything under `/api`. Login uses the `bmcpanel_session` cookie (HttpOnly, SameSite=Strict). Without a login, every address except `/api/session`, `/api/login`, `/api/setup` and `/api/setup/account` returns 401.
 
-## Вход
+Errors: a 4xx/5xx code and the body `{"error": "human-readable text"}`. Actions that change the server or the BMC are written to the panel audit log.
 
-| Метод | Адрес | Тело | Ответ |
+## Login
+
+| Method | Path | Body | Response |
 |---|---|---|---|
-| GET | `/api/session` | — | `{"user": "admin", "totp": true}` или 401 `{"totp": true, "setup": false}` |
-| POST | `/api/login` | `{"password": "…", "code": "123456", "user": "admin"}` | 204, ставит cookie. `user` необязателен. 409 — учётки ещё нет. 429 после 5 ошибок за 10 минут |
+| GET | `/api/session` | — | `{"user": "admin", "totp": true}` or 401 `{"totp": true, "setup": false}` |
+| POST | `/api/login` | `{"password": "…", "code": "123456", "user": "admin"}` | 204, sets the cookie. `user` is optional. 409 — no account yet. 429 after 5 failures in 10 minutes |
 | POST | `/api/logout` | — | 204 |
 
-`totp` — нужен ли одноразовый код (задан `PANEL_TOTP_SECRET` или включён в мастере либо на странице «Учётка»). `setup: true` — учётки панели нет, открыть мастер.
+`totp` — whether a one-time code (TOTP) is required (`PANEL_TOTP_SECRET` is set, or it was enabled in the setup wizard or on the "Account" page). `setup: true` — there is no panel account, open the setup wizard.
 
-## Учётка панели
+## Panel account
 
-| Метод | Адрес | Тело | Ответ |
+| Method | Path | Body | Response |
 |---|---|---|---|
 | GET | `/api/account` | — | `{"user", "env", "totp", "totpEnv", "minLen", "sessions": [{"id", "current", "created", "ip", "agent"}]}` |
-| PUT | `/api/account/password` | `{"current", "password"}` | 204, остальные сеансы завершены; 400 — текущий пароль не подошёл; 409 — учётка из окружения |
-| PUT | `/api/account/user` | `{"name"}` | 204; 409 — учётка из окружения |
-| POST | `/api/account/totp` | `{"password"}` | `{"secret", "otpauth", "qr"}` (`qr` — PNG в data:); коды ещё не включены |
-| POST | `/api/account/totp/confirm` | `{"code"}` | 204 — коды включены; 400 — код не подошёл |
-| DELETE | `/api/account/totp` | `{"password", "code"}` | 204 — коды выключены |
-| DELETE | `/api/account/sessions/{id}` | `{}` | 204; свой сеанс так не завершить (400) |
-| DELETE | `/api/account/sessions` | `{}` | 204 — завершены все, кроме своего |
+| PUT | `/api/account/password` | `{"current", "password"}` | 204, other sessions are ended; 400 — the current password was wrong; 409 — the account comes from the environment |
+| PUT | `/api/account/user` | `{"name"}` | 204; 409 — the account comes from the environment |
+| POST | `/api/account/totp` | `{"password"}` | `{"secret", "otpauth", "qr"}` (`qr` is a PNG in a data: URL); codes are not enabled yet |
+| POST | `/api/account/totp/confirm` | `{"code"}` | 204 — codes enabled; 400 — the code was wrong |
+| DELETE | `/api/account/totp` | `{"password", "code"}` | 204 — codes disabled |
+| DELETE | `/api/account/sessions/{id}` | `{}` | 204; you cannot end your own session this way (400) |
+| DELETE | `/api/account/sessions` | `{}` | 204 — all sessions except your own are ended |
 
-`env` — пароль задан в окружении (`PANEL_PASSWORD`, `PANEL_PASSWORD_HASH`), `totpEnv` — коды заданы `PANEL_TOTP_SECRET`: такие панель не меняет. Проверки пароля считаются вместе с неудачными входами (429 после 5 ошибок за 10 минут). Сеанс хранит время входа, адрес и User-Agent; `id` — начало хеша токена. Потерян телефон с кодами — на машине панели `bmc-panel totp-off` (папка данных из `DATA_DIR`, иначе `/var/lib/bmc-panel`).
+`env` — the password is set in the environment (`PANEL_PASSWORD`, `PANEL_PASSWORD_HASH`); `totpEnv` — the codes are set by `PANEL_TOTP_SECRET`. The panel does not change these. Password checks count together with failed logins (429 after 5 failures in 10 minutes). A session stores the login time, the address and the User-Agent; `id` is the start of the token hash. If the phone with the codes is lost, run `bmc-panel totp-off` on the panel machine (data directory from `DATA_DIR`, otherwise `/var/lib/bmc-panel`).
 
-## Первичная настройка
+## Initial setup
 
-Подробно — [setup.md](setup.md). Первые два адреса открыты без входа.
+Details in [setup.md](setup.md). The first two paths are open without a login.
 
-| Метод | Адрес | Тело | Ответ |
+| Method | Path | Body | Response |
 |---|---|---|---|
 | GET | `/api/setup` | — | `{"account", "bmc", "needed", "subnets", "fake"}` |
-| POST | `/api/setup/account` | `{"user", "password", "totp": bool}` | 200, ставит cookie; при `totp` — `{"totpSecret", "otpauth"}`. 409 — учётка уже есть |
-| POST | `/api/setup/totp` | `{"code"}` | 204 — коды включены; 400 — код не подошёл |
+| POST | `/api/setup/account` | `{"user", "password", "totp": bool}` | 200, sets the cookie; with `totp` — `{"totpSecret", "otpauth"}`. 409 — the account already exists |
+| POST | `/api/setup/totp` | `{"code"}` | 204 — codes enabled; 400 — the code was wrong |
 | GET | `/api/setup/scan` | — | `{"running", "done", "total", "subnets", "found": [{"ip", "mac", "title", "vendor", "web", "kvm", "ms", "known"}]}` |
-| POST | `/api/setup/scan` | `{}` | 204, поиск начат заново |
-| DELETE | `/api/setup/scan` | — | 204, поиск остановлен |
-| POST | `/api/setup/check` | `{"host", "user", "password"}` | 204, проверка начата; 409 — уже идёт |
+| POST | `/api/setup/scan` | `{}` | 204, the search started again |
+| DELETE | `/api/setup/scan` | — | 204, the search stopped |
+| POST | `/api/setup/check` | `{"host", "user", "password"}` | 204, the check started; 409 — one is already running |
 | GET | `/api/setup/check` | — | `{"running", "host", "user", "ok", "seconds", "steps": [{"key", "title", "state", "detail", "value"}], "info": {"mac", "product", "serial"}}`; `state`: wait, run, ok, warn, fail, skip |
 | GET | `/api/server` | — | `{"name", "atx": "auto\|on\|off", "atxActive", "product"}` |
-| PUT | `/api/server` | `{"name", "atx"}` | 204; пустое поле не меняется |
-| POST | `/api/setup/bmc` | `{"name"}` | 204 — учётка BMC сохранена и панель на неё переключилась; 409 — нет прошедшей проверки |
+| PUT | `/api/server` | `{"name", "atx"}` | 204; an empty field is not changed |
+| POST | `/api/setup/bmc` | `{"name"}` | 204 — the BMC account is saved and the panel switched to it; 409 — there is no passed check |
 
-## Состояние
+## State
 
-`GET /api/state` — опрашивается раз в 5 секунд.
+`GET /api/state` — polled every 5 seconds.
 
 ```json
 {
@@ -58,16 +60,16 @@ HTTP + JSON, всё под `/api`. Вход — cookie `bmcpanel_session` (HttpO
   "chassis": {"powerOn": true, "policy": "always-on", "lastEvent": "command", "intrusion": false,
               "driveFault": false, "fanFault": true, "powerFault": false, "powerOnHours": 56716},
   "health": [
-    {"key": "cpu", "title": "Процессоры", "status": "ok", "text": "2 исправны"}
+    {"key": "cpu", "title": "Processors", "status": "ok", "text": "2 healthy"}
   ],
   "overall": "ok"
 }
 ```
 
-`status` везде: `ok`, `warn`, `crit`, `off` (не отслеживается / нет данных). `overall` — худший из `health`.
-Ключи `health`: `cpu`, `memory`, `cooling`, `temps`, `voltages`, `disks`, `psu`, `chassis`.
+`status` everywhere: `ok`, `warn`, `crit`, `off` (not tracked / no data). `overall` is the worst of `health`.
+`health` keys: `cpu`, `memory`, `cooling`, `temps`, `voltages`, `disks`, `psu`, `chassis`.
 
-## Датчики
+## Sensors
 
 `GET /api/sensors`
 
@@ -76,9 +78,9 @@ HTTP + JSON, всё под `/api`. Вход — cookie `bmcpanel_session` (HttpO
   "hidden": false, "note": "", "thresholds": {"lnr": null, "lc": null, "lnc": null, "unc": 103, "uc": 110, "unr": 115}}]
 ```
 
-`kind`: `temp`, `fan`, `volt`, `power`, `current`, `other`. `hidden` — датчик скрыт в панели (ложный для ATX-сборки, пустой слот или разъём вентилятора, который не крутился за время хранения истории, или скрыт вручную), `note` — почему.
+`kind`: `temp`, `fan`, `volt`, `power`, `current`, `other`. `hidden` — the sensor is hidden in the panel (a bogus sensor on an ATX build, an empty slot, a fan header that did not spin during the history retention period, or hidden by hand); `note` — why.
 
-`original` — исходные пороги датчика: `{"thresholds": {…}, "since": "2026-12-05T14:37:09Z"}`. Заводские значения IPMI не отдаёт, поэтому панель запоминает пороги, какими увидела их в первый раз (при опросе или перед первой правкой), и больше их не меняет (таблица `sensor_baseline`). Поля нет, пока панель датчик ещё не опросила. Вернуть исходные — тот же `PUT /api/sensors/thresholds` с `original.thresholds`.
+`original` — the sensor's original thresholds: `{"thresholds": {…}, "since": "2026-12-05T14:37:09Z"}`. IPMI does not return factory values, so the panel remembers the thresholds as it saw them the first time (during polling or before the first edit) and never changes them afterwards (table `sensor_baseline`). The field is absent until the panel has polled the sensor. To restore the originals, use the same `PUT /api/sensors/thresholds` with `original.thresholds`.
 
 `GET /api/history?names=CPU1%20Temp,CPU2%20Temp&period=6h` — `period`: `1h`, `6h`, `24h`, `7d`.
 
@@ -86,16 +88,16 @@ HTTP + JSON, всё под `/api`. Вход — cookie `bmcpanel_session` (HttpO
 {"series": [{"name": "CPU1 Temp", "unit": "°C", "points": [[1796380000, 41.0]]}]}
 ```
 
-`points` — `[unix-секунды, значение]`, `null` — пропуск.
+`points` — `[unix seconds, value]`, `null` — a gap.
 
 `PUT /api/sensors/thresholds` — `{"name": "CPU1 Temp", "thresholds": {…}}`.
-`PUT /api/sensors/hidden` — `{"name": "System Fan1", "hidden": true}` (хранится в панели, BMC не меняет).
+`PUT /api/sensors/hidden` — `{"name": "System Fan1", "hidden": true}` (stored in the panel, does not change the BMC).
 
-## Состав железа
+## Hardware inventory
 
-Состав читается через веб BMC и хранится в панели: у BMC он спрашивается раз в сутки или по кнопке. `readAt` — когда прочитан.
+The inventory is read through the BMC web interface and stored in the panel: the BMC is queried once a day or on button press. `readAt` — when it was read.
 
-`POST /api/inventory/refresh` — перечитать сейчас.
+`POST /api/inventory/refresh` — read it again now.
 
 `GET /api/inventory`
 
@@ -107,118 +109,118 @@ HTTP + JSON, всё под `/api`. Вход — cookie `bmcpanel_session` (HttpO
  "pcie": [{"slot": 3, "present": true, "vendorId": 9798, "deviceId": 20488, "name": "Kingston NVMe"}]}
 ```
 
-## Питание
+## Power
 
 `POST /api/power` — `{"action": "on|soft|reset|cycle|off", "confirm": "…"}`.
-`confirm`: для `off` — имя сервера `RD450x` (без учёта регистра), для остальных — `"yes"`. Иначе 400.
+`confirm`: for `off` — the server name `RD450x` (case-insensitive), for the others — `"yes"`. Otherwise 400.
 
-`POST /api/identify` — `{"seconds": 60}`, `0` — погасить.
+`POST /api/identify` — `{"seconds": 60}`, `0` — turn it off.
 `PUT /api/policy` — `{"policy": "always-on|previous|always-off"}`.
 
-## Загрузка
+## Boot
 
 `GET /api/boot` → `{"device": "none|disk|pxe|cdrom|bios", "persistent": false, "uefi": false}`.
-`PUT /api/boot` — то же тело.
+`PUT /api/boot` — the same body.
 
-## События BMC
+## BMC events
 
 `GET /api/events`
 
 ```json
 {"used": 39, "capacity": 3640, "offsetMin": 240,
- "items": [{"id": 703, "time": "2026-12-03T00:23:08Z", "sensor": "SYS PWR Status", "message": "Питание выключено",
+ "items": [{"id": 703, "time": "2026-12-03T00:23:08Z", "sensor": "SYS PWR Status", "message": "Power is off",
             "original": "Power Unit SYS PWR Status | Power off/down | Asserted",
             "severity": "info", "known": false, "note": "", "asserted": true, "threshold": "Lower Non-critical"}]}
 ```
 
-Время записей переведено из пояса BMC в UTC на `offsetMin`. `severity`: `crit`, `warn`, `info`, `ok`. `known` — известная безвредная запись (ошибка видео из-за GTX 1060, ложные PSU), `note` — пояснение. `time` = `null`, если запись до синхронизации часов. `asserted` — тревога (наступление события), `false` — возврат в норму. `threshold` — какой порог задела запись (`Lower Non-critical`, `Upper Critical` и т. п.), у записей не о пороге поля нет: по нему журнал склеивает идущие подряд записи одного датчика об одном пороге, от четырёх и больше, в одну строку.
+Entry times are converted from the BMC time zone to UTC using `offsetMin`. `severity`: `crit`, `warn`, `info`, `ok`. `known` — a known harmless entry (a video error caused by the GTX 1060, false PSU alerts), `note` — an explanation. `time` is `null` if the entry was written before the clock was synced. `asserted` — an alarm (the event occurred), `false` — a return to normal. `threshold` — which threshold the entry crossed (`Lower Non-critical`, `Upper Critical`, etc.); entries that are not about a threshold do not have the field. The log uses it to merge consecutive entries of the same sensor about the same threshold, four or more, into one line.
 
-`GET /api/events.csv` — выгрузка.
-`POST /api/events/clear` — `{"confirm": "yes"}`. Перед очисткой копия журнала сохраняется в панели.
+`GET /api/events.csv` — export.
+`POST /api/events/clear` — `{"confirm": "yes"}`. Before clearing, a copy of the log is saved in the panel.
 
-## Журнал панели
+## Panel audit log
 
 `GET /api/audit?limit=200` → `[{"id": 1, "time": "…", "user": "admin", "action": "power.soft", "params": "{}", "ok": true, "error": ""}]`.
 
-## Сеть и время
+## Network and time
 
-`GET /api/network` → `{"lan": {"channel": 4, "source": "dhcp", "ip": "…", "mask": "…", "gateway": "…", "mac": "…", "vlan": 0}, "ntp": {"enabled": true, "server1": "…", "server2": "…"}, "clock": {"time": "…", "timezone": "UTC+4", "offsetMin": 240, "driftSec": 2}, "ntpError": ""}`. Сеть и часы читаются по IPMI, NTP — через веб BMC (кэш 10 минут, `?fresh=1` — перечитать). Если веб недоступен, остальное всё равно приходит, а в `ntpError` — причина.
+`GET /api/network` → `{"lan": {"channel": 4, "source": "dhcp", "ip": "…", "mask": "…", "gateway": "…", "mac": "…", "vlan": 0}, "ntp": {"enabled": true, "server1": "…", "server2": "…"}, "clock": {"time": "…", "timezone": "UTC+4", "offsetMin": 240, "driftSec": 2}, "ntpError": ""}`. Network and clock are read over IPMI, NTP through the BMC web interface (cached for 10 minutes, `?fresh=1` — read again). If the web interface is unavailable, the rest still arrives, and `ntpError` holds the reason.
 
-`GET /api/network/lan` → `{"lan": {…}}` — только сеть порта BMC по IPMI, без входа в веб BMC; для обзора. Отдаётся из памяти (10 минут, читается при запуске панели, сбрасывается при смене сети и поиске BMC); полный `/api/network` всегда читает сеть заново и при первом запросе идёт до 15–20 секунд.
+`GET /api/network/lan` → `{"lan": {…}}` — only the BMC port network over IPMI, without logging in to the BMC web interface; for the overview. It is served from memory (10 minutes, read when the panel starts, reset when the network changes and on BMC discovery); the full `/api/network` always reads the network again and takes up to 15–20 seconds on the first request.
 
-Часы: BMC держит местное время своего пояса и подписывает его как UTC. `time` — уже настоящее время по его часам, `offsetMin` — пояс (с точностью до 15 минут), `driftSec` — расхождение сверх пояса.
+Clock: the BMC keeps the local time of its time zone and labels it as UTC. `time` is already the real time by its clock, `offsetMin` is the time zone (to a precision of 15 minutes), `driftSec` is the offset beyond the time zone.
 
-`PUT /api/network/lan` — `{"source": "static", "ip": "…", "mask": "…", "gateway": "…", "vlan": 0, "confirm": "yes"}`. Панель запоминает старые настройки и ищет BMC по новым; если смену не подтвердить за 2 минуты, возвращает старые. Пока смена не закрыта, вторая — 409.
+`PUT /api/network/lan` — `{"source": "static", "ip": "…", "mask": "…", "gateway": "…", "vlan": 0, "confirm": "yes"}`. The panel remembers the old settings and looks for the BMC with the new ones; if the change is not confirmed within 2 minutes, it restores the old ones. While a change is open, a second one gets 409.
 
-`GET /api/network/lan/change` → `null` или `{"state": "waiting", "old": {…}, "new": {…}, "host": "192.0.2.50", "deadline": "…", "message": ""}`. `state`: `checking` — ищем BMC по новым настройкам, `waiting` — найден, ждём подтверждения, `reverting` — возвращаем старые, `confirmed`, `reverted`, `failed` — вернуть не получилось (BMC не найден по новым настройкам: ipmitool ходит на текущий адрес BMC, вернуть нечем).
-`POST /api/network/lan/confirm` — оставить новые; только в `waiting`, иначе 409.
-`POST /api/network/lan/revert` — вернуть старые сейчас.
+`GET /api/network/lan/change` → `null` or `{"state": "waiting", "old": {…}, "new": {…}, "host": "192.0.2.50", "deadline": "…", "message": ""}`. `state`: `checking` — looking for the BMC with the new settings, `waiting` — found, waiting for confirmation, `reverting` — restoring the old ones, `confirmed`, `reverted`, `failed` — could not restore (the BMC was not found with the new settings: ipmitool goes to the current BMC address, so there is nothing to restore with).
+`POST /api/network/lan/confirm` — keep the new ones; only in `waiting`, otherwise 409.
+`POST /api/network/lan/revert` — restore the old ones now.
 
-Команды `lan set` идут так, чтобы шаги, после которых BMC уходит со старого адреса (VLAN, адрес, переход на DHCP), были последними; обрыв на таком шаге считается возможной сменой, а не ошибкой.
+The `lan set` commands run so that the steps after which the BMC leaves its old address (VLAN, address, switch to DHCP) come last; a connection drop on such a step is treated as a possible change, not as an error.
 `PUT /api/network/ntp` — `{"enabled": true, "server1": "…", "server2": "…"}`.
 
-## Службы
+## Services
 
-Службы читаются через веб BMC, кэш 10 минут; `?fresh=1` — перечитать.
+Services are read through the BMC web interface, cached for 10 minutes; `?fresh=1` — read again.
 
-`GET /api/services` → `[{"id": 1, "name": "web", "title": "Веб-интерфейс", "enabled": true, "nsPort": 80, "secPort": 443, "timeout": 1800, "iface": "both", "usedByPanel": false}]`.
+`GET /api/services` → `[{"id": 1, "name": "web", "title": "Web interface", "enabled": true, "nsPort": 80, "secPort": 443, "timeout": 1800, "iface": "both", "usedByPanel": false}]`.
 `PUT /api/services/{id}` — `{"enabled": true, "timeout": 1800}`.
 
-## Пользователи BMC
+## BMC users
 
-`GET /api/users` → `{"items": [{"id": 2, "name": "bmcadmin", "enabled": true, "privilege": "administrator", "ipmi": true, "usedByPanel": true}], "free": [3, 4, 5]}`. Пустые слоты в `items` не попадают, их номера — в `free`; новая учётка создаётся `PUT` в свободный номер.
-`PUT /api/users/{id}` — `{"name"?, "enabled"?, "privilege"?, "password"?}`. Учётку, через которую работает панель, выключить или понизить нельзя (409).
+`GET /api/users` → `{"items": [{"id": 2, "name": "bmcadmin", "enabled": true, "privilege": "administrator", "ipmi": true, "usedByPanel": true}], "free": [3, 4, 5]}`. Empty slots do not appear in `items`; their numbers are in `free`; a new account is created with `PUT` to a free number.
+`PUT /api/users/{id}` — `{"name"?, "enabled"?, "privilege"?, "password"?}`. The account the panel works through cannot be disabled or downgraded (409).
 
 ## BMC
 
-`GET /api/bmc/log?fresh=1` → `{"items": [{"time": "…", "channel": "веб", "action": "вход", "ip": "192.0.2.222", "user": "bmcadmin", "severity": "ok", "raw": "…"}], "syncedAt": "…", "error": ""}`. Журнал входов (`getauditlog.asp` веба BMC). BMC держит его в памяти и стирает при перезапуске, поэтому панель забирает его раз в 15 минут и перед `POST /api/bmc/reset` и копит в таблице `bmc_log`; отдаются последние 500. `channel`: веб, SSH, IPMI, KVM; `action`: вход, выход, сеанс истёк, неудачный вход (`severity: warn`). `fresh` — забрать у BMC сейчас; если не вышло, `error` с причиной, а записи — сохранённые.
+`GET /api/bmc/log?fresh=1` → `{"items": [{"time": "…", "channel": "web", "action": "sign-in", "ip": "192.0.2.222", "user": "bmcadmin", "severity": "ok", "raw": "…"}], "syncedAt": "…", "error": ""}`. The sign-in log (`getauditlog.asp` of the BMC web interface). The BMC keeps it in memory and wipes it on restart, so the panel fetches it every 15 minutes and before `POST /api/bmc/reset` and accumulates it in the `bmc_log` table; the last 500 are returned. `channel`: web, SSH, IPMI, KVM; `action`: sign-in, sign-out, session expired, failed sign-in (`severity: warn`). `fresh` — fetch from the BMC now; if that fails, `error` holds the reason and the entries are the saved ones.
 
-`POST /api/bmc/discover` — найти BMC: проверить сохранённый адрес, при неудаче перебрать подсети. Ответ `{"host": "192.0.2.107"}`; 502 с текстом, если не нашёлся; на заглушке 409.
-`POST /api/bmc/reset` — `{"confirm": "yes"}`. Перезапуск контроллера, сервер работает дальше; панель теряет связь на 1–2 минуты.
+`POST /api/bmc/discover` — find the BMC: check the saved address and, if that fails, go through the subnets. Response `{"host": "192.0.2.107"}`; 502 with a message if it was not found; 409 on the fake BMC.
+`POST /api/bmc/reset` — `{"confirm": "yes"}`. Restarts the controller, the server keeps running; the panel loses contact for 1–2 minutes.
 
-## Копии настроек BMC
+## BMC configuration backups
 
-Копию собирает сам BMC (страница «Backup Configuration» прошивки): `getbackupcfg` называет разделы, `setbackupcfg` отмечает все, `setbackuprestorecfg` с `CONFIG_STATUS=1` запускает сборку, `backuprestorestatus` отвечает `0x0F`, пока идёт, и `0`, когда готово; файл — `GET /config.bak` с куки сессии. Восстановление: файл уходит multipart-полем `/tmp/conf.bak` на `/page/file_upload.html?SOURCE=ConfigFile`, затем `CONFIG_STATUS=2`; после него BMC перезапускается. Формат файла и разбор — `internal/domain/bmcbackup.go`. Копии лежат в таблице `bmc_backups` базы панели; в файле есть зашифрованные пароли учёток BMC и `/conf/shadow`.
+The BMC makes the backup itself (the "Backup Configuration" page of the firmware): `getbackupcfg` names the sections, `setbackupcfg` selects all of them, `setbackuprestorecfg` with `CONFIG_STATUS=1` starts the build, `backuprestorestatus` answers `0x0F` while it runs and `0` when it is done; the file is `GET /config.bak` with the session cookie. Restore: the file is sent as the multipart field `/tmp/conf.bak` to `/page/file_upload.html?SOURCE=ConfigFile`, then `CONFIG_STATUS=2`; after that the BMC restarts. The file format and parsing are in `internal/domain/bmcbackup.go`. Backups are stored in the `bmc_backups` table of the panel database; the file contains encrypted BMC account passwords and `/conf/shadow`.
 
-`GET /api/bmc/backups` → `{"items": [{"id": 3, "time": "…", "user": "admin", "kind": "manual", "fingerprint": "…", "size": 201584, "sameAsPrev": false}], "task": {"kind": "backup", "step": "BMC собирает копию", "started": "…", "finished": null, "error": "", "id": 0, "note": ""}, "autoChecked": "…", "autoEveryHours": 24}`. Новые первыми. `kind`: `manual`, `auto` (суточная проверка, хранится только при изменениях, последние 30), `before-restore` (последние 10), `import`. `sameAsPrev` — отпечаток тот же, что у предыдущей копии: файлы, которые BMC меняет сам (состояние NTP, служебные счётчики, заново зашифрованные пароли), в отпечаток не входят. `task` — идущая или последняя операция.
-`POST /api/bmc/backups` — сделать копию; 204, ход — в `task` (BMC собирает копию 15–60 секунд). Пока идёт операция, вторая получает 409.
-`GET /api/bmc/backups/{id}` → то же, что элемент списка, плюс `version`, `files` (`name`, `size`, `encrypted`, `section`), `prevId` и `changes` (`name`, `section`, `kind`: `changed`/`added`/`removed`) — отличия от предыдущей копии. Содержимое файлов не отдаётся.
-`GET /api/bmc/backups/{id}/file` — файл как его отдал BMC.
-`PUT /api/bmc/backups/import` — файл копии сырым телом (`application/octet-stream`, до 4 МБ), ответ `{"id": 4}`; не копия MegaRAC — 400.
-`DELETE /api/bmc/backups/{id}` — удалить из панели.
-`POST /api/bmc/backups/{id}/restore` — `{"confirm": "RD450x"}` (имя сервера, как при снятии питания); 204, ход — в `task`. Панель сначала сохраняет копию текущих настроек (`before-restore`; не вышло — восстановление отменяется), забирает журнал входов и только потом отправляет файл в BMC.
+`GET /api/bmc/backups` → `{"items": [{"id": 3, "time": "…", "user": "admin", "kind": "manual", "fingerprint": "…", "size": 201584, "sameAsPrev": false}], "task": {"kind": "backup", "step": "BMC is preparing the backup", "started": "…", "finished": null, "error": "", "id": 0, "note": ""}, "autoChecked": "…", "autoEveryHours": 24}`. Newest first. `kind`: `manual`, `auto` (daily check, stored only when something changed, last 30), `before-restore` (last 10), `import`. `sameAsPrev` — the fingerprint is the same as the previous backup's: files the BMC changes itself (NTP state, internal counters, re-encrypted passwords) are not part of the fingerprint. `task` — the running or last operation.
+`POST /api/bmc/backups` — make a backup; 204, progress is in `task` (the BMC takes 15–60 seconds to build it). While an operation is running, a second one gets 409.
+`GET /api/bmc/backups/{id}` → the same as a list item, plus `version`, `files` (`name`, `size`, `encrypted`, `section`), `prevId` and `changes` (`name`, `section`, `kind`: `changed`/`added`/`removed`) — differences from the previous backup. File contents are not returned.
+`GET /api/bmc/backups/{id}/file` — the file as the BMC returned it.
+`PUT /api/bmc/backups/import` — the backup file as the raw body (`application/octet-stream`, up to 4 MB), response `{"id": 4}`; not a MegaRAC backup — 400.
+`DELETE /api/bmc/backups/{id}` — delete from the panel.
+`POST /api/bmc/backups/{id}/restore` — `{"confirm": "RD450x"}` (the server name, as for power off); 204, progress is in `task`. The panel first saves a backup of the current settings (`before-restore`; if that fails, the restore is cancelled), fetches the login log, and only then sends the file to the BMC.
 
-## Экран KVM
+## KVM screen
 
-`GET /api/kvm` → `{"running": true, "demo": false, "since": "…", "error": "", "log": "", "fps": 12, "noFrames": false}`. `log` — хвост вывода клиента, если он упал. `fps` — кадры в секунду по заголовку окна JViewer (нет поля — неизвестно). `noFrames` — клиент работает дольше 25 секунд, а кадров от BMC так и не было. Без кадров панель сама перезапускает клиент: `watching` — панель ждёт кадров и перезапустит клиент, `retry`/`retryMax` — какая попытка идёт, `retrying` — клиент как раз перезапускается (`running` ненадолго `false`), `gaveUp` — попытки кончились. `disabled` — экран выключен в настройках панели (`KVM=0`).
-`POST /api/kvm/start` — включить экран (до 2 минут: файл запуска и jar берутся с BMC), ответ — то же состояние.
-`POST /api/kvm/stop` — выключить.
-`PUT /api/kvm/chrome` — `{"on": true}` показать меню и кнопки JViewer, `false` — только картинку сервера.
-`GET /api/kvm/vnc` — WebSocket с подпротоколом `binary`, внутри RFB (VNC). Без включённого экрана 409.
+`GET /api/kvm` → `{"running": true, "demo": false, "since": "…", "error": "", "log": "", "fps": 12, "noFrames": false}`. `log` — the tail of the client output if it crashed. `fps` — frames per second from the JViewer window title (no field — unknown). `noFrames` — the client has been running for more than 25 seconds and no frames have come from the BMC. Without frames the panel restarts the client itself: `watching` — the panel is waiting for frames and will restart the client, `retry`/`retryMax` — which attempt is in progress, `retrying` — the client is restarting right now (`running` is briefly `false`), `gaveUp` — attempts are exhausted. `disabled` — the screen is turned off in the panel settings (`KVM=0`).
+`POST /api/kvm/start` — turn the screen on (up to 2 minutes: the launch file and the jar are fetched from the BMC), the response is the same state.
+`POST /api/kvm/stop` — turn it off.
+`PUT /api/kvm/chrome` — `{"on": true}` shows the JViewer menu and buttons, `false` — only the server picture.
+`GET /api/kvm/vnc` — a WebSocket with the `binary` subprotocol, carrying RFB (VNC). 409 if the screen is not on.
 
-## Образы дисков
+## Disk images
 
 `GET /api/media` → `{"dir": "/…/data/media", "files": [{"name": "debian.iso", "size": 663748608, "modified": "…"}]}`.
-`PUT /api/media/{имя}` — тело сам файл, `Content-Type: application/octet-stream`, до 16 ГБ. Имя: латиница, цифры, точка, дефис, пробел, расширение `.iso`, `.img` или `.ima`.
-`DELETE /api/media/{имя}`.
+`PUT /api/media/{name}` — the body is the file itself, `Content-Type: application/octet-stream`, up to 16 GB. Name: Latin letters, digits, dot, hyphen, space, extension `.iso`, `.img` or `.ima`.
+`DELETE /api/media/{name}`.
 
-Образы с общей папки, которые BMC подключает сам (подробно — `docs/media.md`):
-`GET /api/media/remote` → `{"share": {"enabled": true, "type": "cifs", "server": "…", "path": "/media", "user": "bmcmedia", "domain": ""}, "images": [{"index": 0, "name": "debian.iso", "kind": "cd"}], "slots": [{"kind": "cd", "index": 0, "image": "", "state": "idle", "code": 0}], "mountError": false, "panelShare": {…} | null, "usingPanel": true}`. `state`: `idle`, `active`, `starting`, `error` (`code` — код BMC). `mountError` — BMC не смог открыть папку. `panelShare` — папка самой панели, если задан `MEDIA_SHARE_HOST`; пароль не отдаётся.
-`PUT /api/media/share` — `{"enabled": true, "type": "nfs"|"cifs", "server": "IP", "path": "…", "user": "…", "password": "…", "domain": ""}`; `enabled: false` выключает удалённые носители. Для Samba пароль обязателен (BMC сохранённый не отдаёт), кроме папки панели.
-`POST /api/media/share/panel` — настроить в BMC папку панели; без `MEDIA_SHARE_HOST` — 409.
-`POST /api/media/redirect` — `{"kind": "cd", "slot": 0, "image": 1, "start": true}` подключить образ к приводу, `start: false` — отключить. Занятый привод — 409.
+Images from a shared folder that the BMC mounts itself (details in `docs/media.md`):
+`GET /api/media/remote` → `{"share": {"enabled": true, "type": "cifs", "server": "…", "path": "/media", "user": "bmcmedia", "domain": ""}, "images": [{"index": 0, "name": "debian.iso", "kind": "cd"}], "slots": [{"kind": "cd", "index": 0, "image": "", "state": "idle", "code": 0}], "mountError": false, "panelShare": {…} | null, "usingPanel": true}`. `state`: `idle`, `active`, `starting`, `error` (`code` — the BMC code). `mountError` — the BMC could not open the folder. `panelShare` — the panel's own folder, if `MEDIA_SHARE_HOST` is set; the password is not returned.
+`PUT /api/media/share` — `{"enabled": true, "type": "nfs"|"cifs", "server": "IP", "path": "…", "user": "…", "password": "…", "domain": ""}`; `enabled: false` turns remote media off. For Samba the password is required (the BMC does not return the saved one), except for the panel folder.
+`POST /api/media/share/panel` — set up the panel folder in the BMC; without `MEDIA_SHARE_HOST` — 409.
+`POST /api/media/redirect` — `{"kind": "cd", "slot": 0, "image": 1, "start": true}` attaches an image to the drive, `start: false` — detaches it. A busy drive — 409.
 
-## Консоль
+## Console
 
-`GET /api/sol` — WebSocket. Сервер → клиент: двоичные кадры с выводом консоли. Клиент → сервер: двоичные или текстовые кадры с нажатиями. Один сеанс на панель: второй получает закрытие с кодом 4409.
+`GET /api/sol` — WebSocket. Server → client: binary frames with the console output. Client → server: binary or text frames with keystrokes. One session per panel: a second one gets a close with code 4409.
 
-## Обновление панели
+## Panel update
 
-| Метод | Адрес | Тело | Ответ |
+| Method | Path | Body | Response |
 |---|---|---|---|
 | GET | `/api/update` | — | `{"current", "latest": {"version", "notes", "published", "url"}, "available", "checked", "error", "auto", "dev", "state", "done", "total"}`; `state`: idle, downloading, installing, restarting, failed |
-| POST | `/api/update/check` | `{}` | то же после проверки; 502 — сервер выпусков не ответил |
-| POST | `/api/update/install` | `{"version"}` | 204, обновление пошло; 409 — нет нового выпуска, выпуск сменился или уже идёт |
+| POST | `/api/update/check` | `{}` | the same after the check; 502 — the release server did not answer |
+| POST | `/api/update/install` | `{"version"}` | 204, the update started; 409 — there is no new release, the release changed, or an update is already running |
 | PUT | `/api/update/auto` | `{"auto": bool}` | 204 |
 
-После установки панель выходит с кодом 75, systemd поднимает её уже новым файлом. Страница ждёт, пока `current` станет новой версией, и перезагружается.
+After the install, the panel exits with code 75 and systemd starts it again with the new binary. The page waits until `current` becomes the new version and reloads.

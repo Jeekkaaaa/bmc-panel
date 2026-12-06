@@ -1,3 +1,4 @@
 .sev { width: 150px; }
 .time { width: 150px; }
 .sevCell { display: inline-flex; gap: 6px; align-items: center; }
+.flap { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }

@@ -31,6 +31,7 @@ export const t = makeT({
   "до синхронизации часов": "before the clock was synced",
   "известная": "known",
   "нет": "no",
+  "показать записи ({n})": "show entries ({n})",
   "скрыть известные": "hide known",
   "№": "#",
 });

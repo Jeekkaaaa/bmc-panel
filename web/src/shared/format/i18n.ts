@@ -1,6 +1,8 @@
 import { makeT } from "@/shared/i18n";
 
 export const t = makeT({
+  "то тревога, то норма: {n} раз с {from}": "alarm and back to normal {n} times since {from}",
+  "то тревога, то норма: {n} раз": "alarm and back to normal {n} times",
   "день": "day",
   "дней": "days",
   "ч": "h",

@@ -1,0 +1,14 @@
+.side { flex: 0 0 232px; width: 232px; background: var(--nav); display: flex; flex-direction: column; min-height: 0; }
+.server { padding: 22px 20px 14px; }
+.nameRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.name { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hide { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-right: -6px; border: 0; border-radius: var(--radius); background: none; color: var(--faint); }
+.hide:hover { color: var(--text); background: var(--nav-sel); }
+.state { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.dot { width: 3px; height: 3px; border-radius: 50%; background: var(--faint); margin: 0 2px; }
+.host { margin-top: 5px; font-size: 11.5px; color: var(--faint); }
+.fake { display: inline-block; margin-top: 6px; font-size: 11.5px; color: var(--muted); border: 1px solid var(--border); border-radius: 3px; padding: 0 6px; }
+.foot { background: var(--nav-foot); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 800px) {
+  .side { flex-basis: auto; width: 100%; }
+}

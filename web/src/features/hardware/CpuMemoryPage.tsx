@@ -1,7 +1,10 @@
 import type { Inventory, Sensor } from "@/shared/api/types";
 import { formatNumber, formatWithUnit } from "@/shared/format/numbers";
-import { DataState, PageHeader, Panel, Table } from "@/shared/ui";
+import { DataState, PageHeader, Panel, Qty, Table, type Fact } from "@/shared/ui";
 import { useApiData } from "@/platform/polling/useApiData";
+import { usePanelState } from "@/platform/state/StateProvider";
+import { healthLead, sectionTitle } from "./sectionTitle";
+import { worstOf } from "./worst";
 import { InventoryRefresh } from "./InventoryRefresh";
 import { MemoryMap } from "./MemoryMap";
 import { t } from "./i18n";
@@ -10,9 +13,25 @@ export function CpuMemoryPage() {
   const inv = useApiData<Inventory>("/api/inventory");
   const sensors = useApiData<Sensor[]>("/api/sensors", { interval: 10000 });
   const temp = (socket: number) => sensors.data?.find((s) => s.name === `CPU${socket} Temp`);
+  const { state } = usePanelState();
+  const status = worstOf(state?.health, ["cpu", "memory"]);
+  const cpus = inv.data?.cpus.filter((c) => c.present) ?? [];
+  const dimms = inv.data?.dimms.filter((d) => d.present) ?? [];
+  const facts: Fact[] = inv.data ? [
+    { label: t("Процессоры"), value: <Qty text={String(cpus.length)} /> },
+    { label: t("Модули памяти"), value: <Qty text={String(dimms.length)} /> },
+    { label: t("Память"), value: <Qty text={t("{n} ГБ", { n: formatNumber(dimms.reduce((s, d) => s + d.sizeGb, 0)) })} /> },
+  ] : [];
   return (
     <>
-      <PageHeader path={t("Сервер / Процессоры и память")} title={t("Процессоры и память")} actions={<InventoryRefresh readAt={inv.data?.readAt} onDone={inv.reload} />} />
+      <PageHeader
+        path={t("Сервер / Процессоры и память")}
+        title={sectionTitle(t("Процессоры и память"), status)}
+        status={status ?? undefined}
+        lead={healthLead(state?.health, ["cpu", "memory"])}
+        facts={facts}
+        actions={<InventoryRefresh readAt={inv.data?.readAt} onDone={inv.reload} />}
+      />
       <DataState loading={inv.loading} error={inv.error} hasData={!!inv.data} />
       {inv.data && (
         <>

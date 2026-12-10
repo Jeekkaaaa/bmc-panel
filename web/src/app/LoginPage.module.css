@@ -1,4 +1,4 @@
 .wrap { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-.card { width: 100%; max-width: 360px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
-.title { font-size: 16px; font-weight: 600; }
+.card { width: 100%; max-width: 380px; background: var(--panel); border-radius: var(--radius); padding: 26px 26px 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: var(--shadow); }
+.title { font-size: 22px; font-weight: 600; letter-spacing: -0.015em; }
 .error { color: var(--crit); line-height: 1.4; }

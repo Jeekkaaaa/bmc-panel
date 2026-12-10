@@ -17,7 +17,7 @@ export function PowerActions() {
               <div>{a.title}</div>
               <div className={styles.hint}>{a.key === "on" && c.isOn ? t("сервер уже включён") : a.hint}</div>
             </div>
-            <Button variant={a.danger ? "danger" : "default"} small disabled={a.key === "on" && c.isOn} onClick={() => c.open(a.key)}>
+            <Button variant={a.danger ? "caution" : "default"} small disabled={a.key === "on" && c.isOn} onClick={() => c.open(a.key)}>
               {a.emergency ? `${a.title}…` : a.title}
             </Button>
           </div>

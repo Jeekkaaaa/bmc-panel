@@ -6,7 +6,7 @@ import { usePowerController } from "./usePowerController";
 import styles from "./PowerMenu.module.css";
 import { t } from "./i18n";
 
-/** Кнопка «Питание ▾» в шапке. */
+/** Кнопка «Питание» справа в шапке каждой страницы. */
 export function PowerMenu() {
   const c = usePowerController();
   const { open, wrap, menuId, choose, triggerProps } = useMenu();
@@ -16,8 +16,10 @@ export function PowerMenu() {
 
   return (
     <span className={styles.wrap} ref={wrap}>
-      <Button variant="head" {...triggerProps}>
-        {t("Питание")} ▾
+      <Button {...triggerProps}>
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M10 3v7M6.1 5.6a6 6 0 1 0 7.8 0" /></svg>
+        {t("Питание")}
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M3 4.5l3 3 3-3" /></svg>
       </Button>
       {open && (
         <div id={menuId} role="menu" className={styles.menu}>

@@ -1,7 +1,6 @@
-.stack { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 60; max-width: 420px; }
-.toast { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; padding: 10px 12px; background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--ok); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); line-height: 1.4; }
-.error { border-left-color: var(--crit); }
+.stack { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 60; max-width: 420px; }
+.toast { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; padding: 6px 12px; background: var(--raised); border-radius: var(--radius); box-shadow: var(--shadow), inset 3px 0 0 var(--muted); line-height: 1.4; }
+.error { box-shadow: var(--shadow), inset 3px 0 0 var(--crit); }
 .text { padding-top: 5px; }
-.toast { padding-block: 6px; }
 .toast button { flex: none; width: 28px; height: 28px; margin: 0 -6px 0 0; border: 0; border-radius: var(--radius); background: transparent; color: var(--muted); font-size: 18px; line-height: 1; }
 .toast button:hover { background: var(--nav-sel); color: var(--text); }

@@ -13,7 +13,7 @@ export function UpdateBadge() {
   const { data } = useApiData<UpdateInfo>("/api/update", { interval: 15 * 60_000 });
   if (!data?.available || !data.latest) return null;
   return (
-    <Button variant="head" title={t("Посмотреть, что нового, и обновить")} onClick={() => guard(() => navigate(ROUTES.update))}>
+    <Button title={t("Посмотреть, что нового, и обновить")} onClick={() => guard(() => navigate(ROUTES.update))}>
       {t("Обновление {version}", { version: data.latest.version })}
     </Button>
   );

@@ -1,5 +1,6 @@
-.group { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-.group button { height: var(--control-h-sm); padding: 0 10px; border: 0; background: transparent; color: var(--muted); white-space: nowrap; }
-.group button + button { border-left: 1px solid var(--border); }
+/* Сегменты на утопленной полосе: выбранный приподнят, без цвета. */
+.group { display: inline-flex; background: var(--sunk); border-radius: var(--radius); padding: 2px; gap: 2px; }
+.group button { height: calc(var(--control-h-sm) - 4px); padding: 0 11px; border: 0; border-radius: 3px; background: transparent; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.group button:hover:not(:disabled):not(.on) { color: var(--text); }
 .group button:disabled { opacity: 0.5; }
-.group .on { background: var(--accent); color: #fff; }
+.group .on { background: var(--raised); color: var(--text); font-weight: 500; }

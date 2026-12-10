@@ -1,5 +1,5 @@
 import type { Inventory, NetworkInfo } from "@/shared/api/types";
-import { formatInt, formatNumber, formatUptimeHours } from "@/shared/format/numbers";
+import { formatInt, formatNumber } from "@/shared/format/numbers";
 import { pluralForm } from "@/shared/i18n";
 import { t } from "./i18n";
 
@@ -23,14 +23,14 @@ function memoryLine(inv: Inventory): string {
   return `${formatInt(total)} ${t("ГБ")}, ${present.length} ${modules}${mhz ? `, ${formatInt(mhz)} ${t("МГц")}` : ""}`;
 }
 
-export function buildInfoRows(inv: Inventory | undefined, net: NetworkInfo | undefined, powerOnHours: number | undefined): InfoRow[] {
+export function buildInfoRows(inv: Inventory | undefined, net: NetworkInfo | undefined): InfoRow[] {
   return [
     { key: t("Модель"), value: inv ? [inv.product, inv.board].filter(Boolean).join(", ") : "…" },
     { key: t("Серийный номер"), value: inv?.serial ?? "…", mono: true },
     { key: t("Процессоры"), value: inv ? cpuLine(inv) : "…" },
     { key: t("Память"), value: inv ? memoryLine(inv) : "…" },
     { key: t("Прошивка BMC"), value: inv ? inv.fwBuild ? t("{fw}, сборка {build}", { fw: inv.firmware, build: inv.fwBuild }) : inv.firmware : "…" },
-    { key: t("Адрес BMC"), value: net ? `${net.lan.ip} · ${net.lan.mac}` : "…", mono: true },
-    { key: t("Наработка"), value: powerOnHours === undefined ? "…" : formatUptimeHours(powerOnHours) },
+    { key: t("Адрес BMC"), value: net ? net.lan.ip : "…", mono: true },
+    { key: "MAC", value: net ? net.lan.mac : "…", mono: true },
   ];
 }

@@ -4,42 +4,46 @@ import { ROUTES } from "@/shared/config/routes";
 import { formatDateTime } from "@/shared/format/dates";
 import { flapSummary, groupFlaps } from "@/shared/format/eventGroups";
 import { SEVERITY_TEXT, severityStatus } from "@/shared/format/status";
-import { DataState, Panel, StatusIcon, Table } from "@/shared/ui";
+import { DataState, StatusIcon } from "@/shared/ui";
 import styles from "./RecentEvents.module.css";
 import { t } from "./i18n";
 
 interface Props { events?: EventsResponse; loading: boolean; error: string | null }
 
+/** Шесть последних записей журнала BMC; повторы у порога склеены в одну строку. */
 export function RecentEvents({ events, loading, error }: Props) {
-  const last = events ? groupFlaps([...events.items].sort((a, b) => b.id - a.id)).slice(0, 5) : [];
+  const last = events ? groupFlaps([...events.items].sort((a, b) => b.id - a.id)).slice(0, 6) : [];
   return (
-    <Panel
-      title={t("Последние события")}
-      actions={<Link to={ROUTES.events}>{events ? t("Журнал событий ({n})", { n: events.used }) : t("Журнал событий")}</Link>}
-    >
+    <section className={styles.card} aria-labelledby="recent-events">
+      <div className={styles.head}>
+        <h3 id="recent-events" className={styles.title}>{t("Последние события")}</h3>
+        <Link to={ROUTES.events} className={styles.link}>
+          {events ? t("Журнал событий, {n}", { n: events.used }) : t("Журнал событий")}
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M2 6h8M7 3l3 3-3 3" /></svg>
+        </Link>
+      </div>
       <DataState loading={loading} error={error} hasData={!!events} />
       {events && (
-        <Table>
-          <thead>
-            <tr><th className={styles.sev}>{t("Серьёзность")}</th><th className={styles.time}>{t("Дата и время")}</th><th>{t("Сообщение")}</th><th>{t("Датчик")}</th></tr>
-          </thead>
-          <tbody>
-            {last.length === 0 && <tr><td colSpan={4} className="muted">{t("Журнал пуст")}</td></tr>}
-            {last.map((r) => {
-              // Склеенные повторы — одной строкой: последняя запись и сколько раз повторилось.
-              const e = r.kind === "event" ? r.event : r.newest;
-              return (
-                <tr key={r.kind === "event" ? e.id : r.key}>
-                  <td><span className={styles.sevCell}><StatusIcon status={severityStatus(e.severity)} size={14} />{SEVERITY_TEXT[e.severity]}</span></td>
-                  <td className="mono">{formatDateTime(e.time)}</td>
-                  <td>{e.message}{r.kind === "flap" && <span className={styles.flap}>{flapSummary(r)}</span>}</td>
-                  <td className="muted">{e.sensor}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </Table>
+        <ul className={styles.list}>
+          {last.length === 0 && <li className={styles.empty}>{t("Журнал пуст")}</li>}
+          {last.map((r) => {
+            // Склеенные повторы — одной строкой: последняя запись и сколько раз повторилось.
+            const e = r.kind === "event" ? r.event : r.newest;
+            return (
+              <li key={r.kind === "event" ? e.id : r.key} className={`${styles.row} ${styles[e.severity] ?? ""}`}>
+                <span className={`${styles.time} mono`}>{formatDateTime(e.time)}</span>
+                <span className={styles.sev}><StatusIcon status={severityStatus(e.severity)} size={14} />{SEVERITY_TEXT[e.severity]}</span>
+                <span className={styles.msg}>
+                  <span className={styles.msgText} title={e.message}>{e.message}</span>
+                  {r.kind === "flap" && <em title={flapSummary(r)}>{t("×{n}", { n: r.alarms })}</em>}
+                  {r.kind === "event" && e.known && <em>{t("известная")}</em>}
+                </span>
+                <span className={styles.sensor}>{e.sensor}</span>
+              </li>
+            );
+          })}
+        </ul>
       )}
-    </Panel>
+    </section>
   );
 }

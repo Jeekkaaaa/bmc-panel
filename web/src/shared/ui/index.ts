@@ -12,5 +12,7 @@ export { Tabs, type TabItem } from "./Tabs";
 export { ToastProvider, useToast } from "./Toast";
 export { ToggleGroup } from "./ToggleGroup";
 export { DataState } from "./Loading";
-export { PageHeader } from "./PageHeader";
+export { PageHeader, PageToolsProvider, type Fact } from "./PageHeader";
+export { Section } from "./Section";
+export { Qty } from "./Qty";
 export { LangSwitch } from "./LangSwitch";

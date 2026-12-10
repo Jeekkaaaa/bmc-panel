@@ -1,2 +1,5 @@
-.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-@media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 375px; gap: 20px; }
+.big { display: flex; flex-direction: column; min-width: 0; }
+.big > section { flex: 1; }
+.stack { display: grid; gap: 12px; min-width: 0; }
+@media (max-width: 1100px) { .row { grid-template-columns: 1fr; } }

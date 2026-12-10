@@ -1,7 +1,10 @@
 import type { Disk, Inventory } from "@/shared/api/types";
 import { hex4 } from "@/shared/format/numbers";
-import { DataState, PageHeader, Panel, Table } from "@/shared/ui";
+import { DataState, PageHeader, Panel, Qty, Table, type Fact } from "@/shared/ui";
 import { useApiData } from "@/platform/polling/useApiData";
+import { usePanelState } from "@/platform/state/StateProvider";
+import { healthLead, sectionTitle } from "./sectionTitle";
+import { worstOf } from "./worst";
 import { InventoryRefresh } from "./InventoryRefresh";
 import { t } from "./i18n";
 
@@ -13,9 +16,22 @@ function bays(disks: Disk[]): Array<Disk | number> {
 
 export function StoragePage() {
   const { data, error, loading, reload } = useApiData<Inventory>("/api/inventory");
+  const { state } = usePanelState();
+  const status = worstOf(state?.health, ["disks"]);
+  const facts: Fact[] = data ? [
+    { label: t("Отсеки"), value: <Qty text={t("{used} из {all}", { used: data.disks.filter((d) => d.present).length, all: bays(data.disks).length })} /> },
+    { label: t("Устройства PCIe"), value: <Qty text={String(data.pcie.filter((p) => p.present).length)} /> },
+  ] : [];
   return (
     <>
-      <PageHeader path={t("Сервер / Хранилище")} title={t("Хранилище")} actions={<InventoryRefresh readAt={data?.readAt} onDone={reload} />} />
+      <PageHeader
+        path={t("Сервер / Хранилище")}
+        title={sectionTitle(t("Хранилище"), status)}
+        status={status ?? undefined}
+        lead={healthLead(state?.health, ["disks"])}
+        facts={facts}
+        actions={<InventoryRefresh readAt={data?.readAt} onDone={reload} />}
+      />
       <DataState loading={loading} error={error} hasData={!!data} />
       {data && (
         <>

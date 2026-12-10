@@ -16,7 +16,7 @@ export function TotpPanel({ on, fromEnv, onChanged }: { on: boolean; fromEnv: bo
         <>
           <span className={on ? styles.on : styles.badge}>{on ? t("включены") : t("выключены")}</span>
           {!fromEnv && (on
-            ? <Button small variant="danger" onClick={() => setDialog("disable")}>{t("Выключить…")}</Button>
+            ? <Button small variant="caution" onClick={() => setDialog("disable")}>{t("Выключить…")}</Button>
             : <Button small variant="primary" onClick={() => setDialog("enable")}>{t("Включить")}</Button>)}
         </>
       }

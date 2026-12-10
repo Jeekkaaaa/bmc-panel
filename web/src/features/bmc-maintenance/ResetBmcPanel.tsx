@@ -24,7 +24,7 @@ export function ResetBmcPanel() {
   };
 
   return (
-    <Panel title={t("Перезапуск BMC")} padded footer={<Button variant="danger" onClick={() => { setError(null); setAsking(true); }}>{t("Перезапустить BMC…")}</Button>}>
+    <Panel title={t("Перезапуск BMC")} padded footer={<Button variant="caution" onClick={() => { setError(null); setAsking(true); }}>{t("Перезапустить BMC…")}</Button>}>
       <span className="muted" style={{ lineHeight: 1.5 }}>
         {t("Перезапускается только контроллер управления. Сервер работает дальше.")}
       </span>

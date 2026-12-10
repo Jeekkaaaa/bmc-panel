@@ -1,19 +1,18 @@
-.nav { flex: 0 0 236px; background: var(--nav); border-right: 1px solid var(--border); padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; box-sizing: border-box; }
+.nav { flex: 1; min-height: 0; overflow-y: auto; padding: 0 10px 12px; display: flex; flex-direction: column; }
 .groupBox { display: flex; flex-direction: column; }
-.group, .groupCurrent { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0; border-radius: var(--radius); padding: 9px 8px; color: var(--muted); font: inherit; font-weight: 500; text-align: left; cursor: pointer; }
-.groupCurrent { color: var(--text); }
-.group:hover, .groupCurrent:hover { color: var(--text); background: var(--bg); }
+.group, .groupCurrent { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0; border-radius: var(--radius); padding: 15px 10px 6px; color: var(--faint); font: inherit; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; text-align: left; cursor: pointer; }
+.group:hover, .groupCurrent:hover { color: var(--muted); }
 .groupTitle { flex: 1; min-width: 0; }
-.count { font-size: 12px; color: var(--muted); }
-.chev, .chevOpen { color: var(--muted); transition: transform 0.15s ease; }
+.count { font-size: 11px; letter-spacing: 0; color: var(--faint); }
+.chev, .chevOpen { color: var(--faint); transition: transform 0.15s ease; }
 .chevOpen { transform: rotate(90deg); }
-.link, .active { display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 31px; text-decoration: none; color: var(--muted); border-left: 3px solid transparent; font-size: 13px; }
-.link:hover { color: var(--text); background: var(--bg); }
-.active { color: var(--text); background: var(--nav-sel); border-left-color: var(--accent); }
+.link, .active { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 10px; border-radius: var(--radius); text-decoration: none; color: var(--muted); font-size: 13.5px; }
+.link:hover { color: var(--text); background: var(--nav-sel); text-decoration: none; }
+.active { color: var(--text); font-weight: 500; background: var(--nav-sel); box-shadow: inset 3px 0 0 var(--accent); }
+.active:hover { text-decoration: none; }
 .label { flex: 1; min-width: 0; }
 .dotWarn, .dotCrit { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); flex-shrink: 0; }
 .dotCrit { background: var(--crit); }
 @media (prefers-reduced-motion: reduce) { .chev, .chevOpen { transition: none; } }
-@media (max-width: 800px) { .nav { flex-basis: 100%; border-right: 0; border-bottom: 1px solid var(--border); } }
 /* Палец: строки меню выше, как и кнопки (tokens.css). */
-@media (pointer: coarse) { .link, .active { padding-top: 11px; padding-bottom: 11px; } }
+@media (pointer: coarse) { .link, .active { min-height: 42px; } }

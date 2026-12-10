@@ -1,0 +1,7 @@
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: var(--faint); }
+.legend span { display: flex; align-items: center; gap: 7px; }
+.legend i { display: inline-block; width: 22px; height: 8px; border-radius: 2px; }
+.ok { background: var(--zone-ok); }
+.warn { background: repeating-linear-gradient(135deg, var(--zone-warn) 0 3px, var(--zone-warn-2) 3px 6px); }
+.crit { background: var(--zone-crit); }
+.legend .mark { width: 3px; height: 14px; border-radius: 1px; background: var(--text); }

@@ -1,0 +1,4 @@
+.spark { display: block; flex: none; }
+.spark polyline { fill: none; stroke: #c9c8c1; stroke-width: 1.2; stroke-linejoin: round; }
+.spark circle { fill: var(--text); }
+.empty { display: block; flex: none; }

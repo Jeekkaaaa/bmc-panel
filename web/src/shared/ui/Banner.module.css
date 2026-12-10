@@ -1,4 +1,4 @@
-.banner { padding: 8px 14px; border-radius: var(--radius); border: 1px solid var(--border); border-left-width: 3px; line-height: 1.5; background: var(--panel); }
-.crit { border-color: var(--crit); background: rgba(217, 83, 79, 0.12); }
-.warn { border-color: var(--warn); background: rgba(209, 154, 58, 0.1); }
-.info { border-left-color: var(--off); }
+.banner { padding: 10px 16px; border-radius: var(--radius); line-height: 1.5; background: var(--panel); box-shadow: inset 3px 0 0 var(--faint); }
+.crit { background: color-mix(in srgb, var(--crit) 14%, var(--bg)); box-shadow: inset 3px 0 0 var(--crit); }
+.warn { background: color-mix(in srgb, var(--warn) 12%, var(--bg)); box-shadow: inset 3px 0 0 var(--warn); }
+.info { }

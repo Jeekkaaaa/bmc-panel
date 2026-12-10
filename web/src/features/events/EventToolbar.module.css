@@ -4,5 +4,5 @@
 .chip + .chip, .on + .chip, .chip + .on { border-left: 1px solid var(--border); }
 .on { background: var(--nav-sel); color: var(--text); font-weight: 500; }
 .count { font-family: var(--mono); font-size: 12px; margin-left: 4px; }
-.search { height: 30px; width: 240px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg); padding: 0 8px; }
+.search { height: 30px; width: 240px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--sunk); padding: 0 8px; }
 .check { display: inline-flex; gap: 6px; align-items: center; }

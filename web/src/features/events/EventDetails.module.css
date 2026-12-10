@@ -5,6 +5,6 @@
 .kv dt, .kv dd { margin: 0; padding: 5px 0; border-top: 1px solid var(--border-2); }
 .kv dt { color: var(--muted); }
 .kv dd { word-break: break-word; }
-.note { padding: 8px 10px; background: var(--bg); border-left: 3px solid var(--off); line-height: 1.5; font-size: 12px; }
+.note { padding: 8px 10px; background: var(--sunk); border-left: 3px solid var(--off); line-height: 1.5; font-size: 12px; }
 .small { font-size: 12px; color: var(--muted); }
 .code { font-family: var(--mono); font-size: 12px; word-break: break-all; color: var(--muted); }

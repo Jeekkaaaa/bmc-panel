@@ -1,7 +1,8 @@
 import type { ButtonHTMLAttributes } from "react";
 import styles from "./Button.module.css";
 
-type Variant = "default" | "primary" | "danger" | "head";
+/** danger — залитая, для подтверждения в окне; caution — обводка, для списка опасных действий на странице. */
+type Variant = "default" | "primary" | "danger" | "caution";
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;

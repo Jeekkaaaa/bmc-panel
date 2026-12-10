@@ -1,33 +1,42 @@
 import type { Sensor } from "@/shared/api/types";
+import { formatNumber } from "@/shared/format/numbers";
+import { buildScale } from "./scale";
 import styles from "./RangeBar.module.css";
 import { t } from "./i18n";
 
-/** Шкала «значение в диапазоне порогов»: зелёная зона до верхнего пред. порога, затем жёлтая и красная. */
-export function RangeBar({ sensor }: { sensor: Sensor }) {
-  const th = sensor.thresholds;
+interface Props {
+  sensor: Sensor;
+  /** подписи под шкалой: начало, пороги, текущее значение, конец */
+  ticks?: boolean;
+  large?: boolean;
+}
+
+/** Шкала «значение среди порогов BMC». Зоны внимания и аварии приглушены, метка — текущее значение.
+ *  Порогов нет — пунктирная полоса без метки: положение без порогов ничего не значит. */
+export function RangeBar({ sensor, ticks, large }: Props) {
   const v = sensor.value;
-  const lows = [th.lnr, th.lc, th.lnc].filter((x): x is number => x !== null);
-  const highs = [th.unc, th.uc, th.unr].filter((x): x is number => x !== null);
-  if (lows.length === 0 && highs.length === 0) return <span className="muted">{t("порогов нет")}</span>;
-  const all = [...lows, ...highs, ...(v === null ? [] : [v])];
-  let lo = Math.min(...all);
-  let hi = Math.max(...all);
-  if (lows.length === 0) lo = Math.min(0, lo);
-  if (hi === lo) hi = lo + 1;
-  const pad = (hi - lo) * 0.05;
-  lo -= lows.length ? pad : 0;
-  hi += pad;
-  const pos = (x: number) => `${Math.max(0, Math.min(100, ((x - lo) / (hi - lo)) * 100))}%`;
-  const okFrom = th.lnc ?? th.lc ?? th.lnr ?? lo;
-  const okTo = th.unc ?? th.uc ?? th.unr ?? hi;
-  const warnTo = th.uc ?? th.unr ?? hi;
+  const sc = buildScale(sensor.thresholds, v);
+  const cls = [styles.bar, large ? styles.large : ""].join(" ");
+  if (!sc) return <div className={`${cls} ${styles.none}`} role="img" aria-label={t("порогов нет")} />;
+  const pos = (x: number) => Math.max(0, Math.min(100, ((x - sc.lo) / (sc.hi - sc.lo)) * 100));
+  const ok = sc.zones.find((z) => z.kind === "ok");
+  const hasLow = sc.zones[0]?.kind !== "ok";
+  const label = t("Значение {v}, нормальный диапазон {from}–{to}", { v: v === null ? t("нет данных") : formatNumber(v), from: formatNumber(ok?.from), to: formatNumber(ok?.to) });
   return (
-    <div className={styles.bar} role="img" aria-label={t("Значение {v}, нормальный диапазон {from}–{to}", { v: v ?? t("нет данных"), from: okFrom, to: okTo })}>
-      <span className={styles.zone} style={{ left: 0, width: pos(okFrom), background: "var(--crit)" }} />
-      <span className={styles.zone} style={{ left: pos(okFrom), width: `calc(${pos(okTo)} - ${pos(okFrom)})`, background: "var(--off)" }} />
-      <span className={styles.zone} style={{ left: pos(okTo), width: `calc(${pos(warnTo)} - ${pos(okTo)})`, background: "var(--warn)" }} />
-      <span className={styles.zone} style={{ left: pos(warnTo), right: 0, background: "var(--crit)" }} />
-      {v !== null && <span className={styles.mark} style={{ left: pos(v) }} />}
+    <div className={styles.wrap}>
+      <div className={cls} role="img" aria-label={label}>
+        {sc.zones.map((z, i) => <span key={i} className={styles[z.kind]} style={{ left: `${pos(z.from)}%`, width: `${pos(z.to) - pos(z.from)}%` }} />)}
+        {v !== null && !hasLow && <span className={styles.fill} style={{ width: `${pos(v)}%` }} />}
+        {v !== null && <span className={styles.mark} style={{ left: `${pos(v)}%` }} />}
+      </div>
+      {ticks && (
+        <div className={`${styles.ticks} mono`} aria-hidden="true">
+          <span style={{ left: 0 }}>{formatNumber(sc.lo)}</span>
+          {sc.ticks.map((x) => <span key={x} style={{ left: `${pos(x)}%` }}>{formatNumber(x)}</span>)}
+          {v !== null && <span className={styles.cur} style={{ left: `${pos(v)}%` }}>{formatNumber(v)}</span>}
+          <span className={styles.end}>{formatNumber(sc.hi, 0)}</span>
+        </div>
+      )}
     </div>
   );
 }

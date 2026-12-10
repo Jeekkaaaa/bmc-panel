@@ -31,7 +31,7 @@ web/                  UI (React + TypeScript), the build is embedded in the exec
   src/shared          API types, UI primitives, charts, formatting
   src/platform        API client, polling, session, server state
   src/features        sections: dashboard, hardware, logs, setup, console, power, BMC maintenance
-  src/app             shell: header, menu, routes, login — puts the sections together
+  src/app             shell: side menu, routes, login — puts the sections together
 ```
 
 Who may import whom on the server:

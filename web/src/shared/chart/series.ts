@@ -29,3 +29,39 @@ export function segments(points: HistorySeries["points"]): Array<Array<[number, 
   if (cur.length) out.push(cur);
   return out;
 }
+
+/** Деления оси: «красивый» шаг, 3–5 линий. */
+export function niceTicks(lo: number, hi: number, count = 4): number[] {
+  if (!(hi > lo)) return [lo];
+  const raw = (hi - lo) / count;
+  const pow = 10 ** Math.floor(Math.log10(raw));
+  const f = raw / pow;
+  const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * pow;
+  const out: number[] = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) out.push(Math.round(v * 1e6) / 1e6);
+  return out;
+}
+
+export interface Usual { lo: number; hi: number; spanSeconds: number }
+
+/** Квантиль отсортированного массива, линейная интерполяция. */
+export function quantile(sorted: number[], q: number): number {
+  if (sorted.length === 0) return NaN;
+  const pos = (sorted.length - 1) * q;
+  const i = Math.floor(pos);
+  const a = sorted[i] as number;
+  const b = sorted[Math.min(i + 1, sorted.length - 1)] as number;
+  return a + (b - a) * (pos - i);
+}
+
+/** «Обычно»: 10–90 % показаний за историю (все ряды вместе). Считается, только если истории
+ *  не меньше minSpan секунд и точек хватает — иначе null, и полосу не рисуем. */
+export function usualRange(series: HistorySeries[], minSpan = 86400, minPoints = 48): Usual | null {
+  const pts = series.flatMap((s) => s.points.filter((p): p is [number, number] => p[1] !== null));
+  if (pts.length < minPoints) return null;
+  const times = pts.map((p) => p[0]);
+  const span = Math.max(...times) - Math.min(...times);
+  if (span < minSpan) return null;
+  const vals = pts.map((p) => p[1]).sort((a, b) => a - b);
+  return { lo: quantile(vals, 0.1), hi: quantile(vals, 0.9), spanSeconds: span };
+}

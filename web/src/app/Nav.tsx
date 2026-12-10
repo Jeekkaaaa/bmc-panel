@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import type { Status } from "@/shared/api/types";
 import { usePanelState } from "@/platform/state/StateProvider";
-import { NavIcon } from "./NavIcon";
 import { groupOf, NAV, type NavItem } from "./navItems";
 import styles from "./Nav.module.css";
 import { t } from "./i18n";
@@ -67,10 +66,9 @@ export function Nav() {
               aria-controls={`nav-${g.key}`}
               onClick={() => toggle(g.key)}
             >
-              <NavIcon name={g.icon} />
               <span className={styles.groupTitle}>{g.title}</span>
               {!expanded && groupMark && <Mark kind={groupMark} />}
-              <span className={styles.count}>{g.items.length}</span>
+              {!expanded && <span className={styles.count}>{g.items.length}</span>}
               <svg className={expanded ? styles.chevOpen : styles.chev} width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4.5 3l3 3-3 3" /></svg>
             </button>
             {expanded && (

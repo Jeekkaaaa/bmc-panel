@@ -5,13 +5,12 @@ import { t } from "./i18n";
 export type HealthKey = "cpu" | "memory" | "cooling" | "temps" | "voltages" | "psu" | "chassis" | "disks";
 
 export interface NavItem { to: string; label: string; end?: boolean; health?: HealthKey[] }
-export type NavIcon = "server" | "console" | "logs" | "bmc";
-export interface NavGroup { key: string; title: string; icon: NavIcon; items: NavItem[] }
+export interface NavGroup { key: string; title: string; items: NavItem[] }
 
 /** Меню по тому, к чему относится раздел: сам сервер, консоль, журналы, BMC. Учётка и настройки самой панели — в меню имени в шапке. */
 export const NAV: NavGroup[] = [
   {
-    key: "server", title: t("Сервер"), icon: "server",
+    key: "server", title: t("Сервер"),
     items: [
       { to: ROUTES.dashboard, label: t("Обзор"), end: true },
       { to: ROUTES.cpu, label: t("Процессоры и память"), health: ["cpu", "memory"] },
@@ -22,14 +21,14 @@ export const NAV: NavGroup[] = [
     ],
   },
   {
-    key: "console", title: t("Консоль и образы"), icon: "console",
+    key: "console", title: t("Консоль и образы"),
     items: [
       { to: ROUTES.console, label: t("Виртуальная консоль") },
       { to: ROUTES.media, label: t("Образы и приводы") },
     ],
   },
   {
-    key: "logs", title: t("Журналы"), icon: "logs",
+    key: "logs", title: t("Журналы"),
     items: [
       { to: ROUTES.events, label: t("События BMC") },
       { to: ROUTES.bmcLog, label: t("Входы в BMC") },
@@ -37,7 +36,7 @@ export const NAV: NavGroup[] = [
     ],
   },
   {
-    key: "bmc", title: "BMC", icon: "bmc",
+    key: "bmc", title: "BMC",
     items: [
       { to: ROUTES.settingsNetwork, label: t("Сеть и время") },
       { to: ROUTES.settingsServices, label: t("Службы") },

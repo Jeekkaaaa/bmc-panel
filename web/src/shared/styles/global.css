@@ -9,14 +9,16 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.4;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3 { margin: 0; }
+h1, h2, h3, h4 { margin: 0; font-weight: 600; }
 
-a { color: var(--accent-text); }
+a { color: var(--accent-text); text-decoration: none; }
+a:hover { text-decoration: underline; }
 
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -24,9 +26,16 @@ button:disabled { cursor: not-allowed; }
 
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 
-.mono { font-family: var(--mono); font-size: 12px; }
+::selection { background: rgba(156, 195, 236, 0.35); }
+
+.mono { font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+/* Крупные числа: моноширинные, разряды без широкого пробела моноширинного шрифта. */
+.num-tight { font-family: var(--mono); font-variant-numeric: tabular-nums; word-spacing: -0.32em; }
 .muted { color: var(--muted); }
+.faint { color: var(--faint); }
 .num { font-variant-numeric: tabular-nums; }
+/* Единица рядом с крупным числом: мельче и тусклее, обычным шрифтом. */
+.unit { font-family: var(--font); font-size: 0.55em; font-weight: 400; color: var(--muted); margin-left: 0.25em; letter-spacing: 0; }
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap;

@@ -1,8 +1,8 @@
 .wrap { position: relative; }
-.menu { position: absolute; right: 0; top: 38px; z-index: 20; width: 280px; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); padding: 4px 0; }
+.menu { position: absolute; right: 0; top: calc(var(--control-h) + 6px); z-index: 20; width: 290px; background: var(--raised); color: var(--text); border-radius: var(--radius); box-shadow: var(--shadow); padding: 4px 0; }
 .item { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 8px 14px; color: var(--text); }
 .item:hover:not(:disabled), .item:focus-visible { background: var(--nav-sel); }
 .item:disabled { color: var(--muted); }
 .hint { display: block; font-size: 12px; color: var(--muted); }
 .danger { color: var(--crit); }
-.sep { border-top: 1px solid var(--border-2); margin: 4px 0 0; padding: 8px 14px 2px; font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+.sep { border-top: 1px solid var(--border); margin: 4px 0 0; padding: 8px 14px 2px; font-size: 11px; font-weight: 500; color: var(--faint); letter-spacing: 0.06em; }

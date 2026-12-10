@@ -1,11 +1,12 @@
 .table { width: 100%; border-collapse: collapse; }
-.table th { padding: 7px 14px; font-weight: 500; font-size: 12px; text-align: left; color: var(--muted); }
-.table td { padding: 7px 14px; border-top: 1px solid var(--border-2); vertical-align: middle; }
+.table th { padding: 8px 20px 6px; font-weight: 400; font-size: 12px; text-align: left; color: var(--faint); white-space: nowrap; }
+.table td { padding: 8px 20px; border-top: 1px solid var(--border-2); vertical-align: middle; }
 .table thead td, .table thead th { border-top: 0; }
+.table tbody tr:last-child td { padding-bottom: 12px; }
 .kv td:first-child { color: var(--muted); width: 42%; }
 .kv tr:first-child td { border-top: 0; }
 .right { text-align: right !important; }
 .clickable tbody tr { cursor: pointer; }
-.clickable tbody tr:hover { background: var(--nav-sel); }
-.selected { background: var(--nav-sel); }
+.clickable tbody tr:hover { background: var(--panel-2); }
+.selected { background: var(--nav-sel); box-shadow: inset 3px 0 0 var(--accent); }
 .scroll { overflow-x: auto; }

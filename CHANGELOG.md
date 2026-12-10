@@ -6,6 +6,12 @@
 
 ### Changed
 
+- A new look: graphite with hierarchy. Every page opens with the state of its section in large type ("Healthy", "Cooling is normal"), an explanation below it and key figures on the right; colour only marks deviations and actions, normal is neutral. The top bar is gone: the server name, its state and power are at the top of the side menu, the account and "Sign out" at the bottom, "Virtual console" and "Power" at the top right of every page.
+- Overview: a subsystem health strip, a large CPU temperature chart with a "usually" band (10–90 % of readings over the week; drawn only when there is at least a day of history), small fan and power charts, recent events and server details.
+- Cooling: fans as cards with the RPM trend over 6 hours and a scale with the BMC critical threshold; temperatures grouped (CPUs, memory, board and chassis) with thresholds, margin to the warning level and a 6-hour mini chart. The sensor closest to its threshold is named in the page header.
+- CPUs and memory, Power and Storage also open with the state of the section; on Power the sensors get the same thresholds, margin and mini charts.
+- The Golos Text and JetBrains Mono fonts are bundled with the panel, nothing is loaded from the network.
+
 - The documents in `docs/` are translated into English. The Russian versions sit next to them as `*.ru.md`, with a language switch at the top of each document.
 - `CHANGELOG.md` and `CONTRIBUTING.md` are translated into English; the Russian versions sit next to them as `CHANGELOG.ru.md` and `CONTRIBUTING.ru.md`.
 
